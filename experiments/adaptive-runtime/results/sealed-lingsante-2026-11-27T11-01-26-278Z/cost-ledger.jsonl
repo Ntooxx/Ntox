@@ -1,0 +1,11 @@
+{"at":"2026-11-27T11:01:26.279Z","runId":"sealed-lingsante-2026-11-27T11-01-26-278Z","event":"start","callCostUsd":0,"runningCostUsd":0,"model":"inclusionai/lingsante-3.1-air-vl","store":"C:\\Users\\anton\\AppData\\Local\\Temp\\opencode\\adaptive-runtime-sealed-lingsante"}
+{"at":"2026-11-27T11:01:26.334Z","runId":"sealed-lingsante-2026-11-27T11-01-26-278Z","event":"freeze","callCostUsd":0,"runningCostUsd":0,"freezeId":"seal-628f045b","decisionsHash":"2b7b91d1dbc43203dad023b492990d8e4da386cce5a05af435b5eead9ec2f614"}
+{"at":"2026-11-27T11:01:31.638Z","runId":"sealed-lingsante-2026-11-27T11-01-26-278Z","event":"model_call","callCostUsd":0.00005598,"runningCostUsd":0.00005598,"taskId":"seal-01","tokens":421}
+{"at":"2026-11-27T11:01:34.863Z","runId":"sealed-lingsante-2026-11-27T11-01-26-278Z","event":"model_call","callCostUsd":0.0000513,"runningCostUsd":0.00010728,"taskId":"seal-02","tokens":389}
+{"at":"2026-11-27T11:01:36.856Z","runId":"sealed-lingsante-2026-11-27T11-01-26-278Z","event":"model_call","callCostUsd":0.00003654,"runningCostUsd":0.00014382,"taskId":"seal-03","tokens":329}
+{"at":"2026-11-27T11:01:38.426Z","runId":"sealed-lingsante-2026-11-27T11-01-26-278Z","event":"model_call","callCostUsd":0.00005736,"runningCostUsd":0.00020118,"taskId":"seal-04","tokens":444}
+{"at":"2026-11-27T11:01:40.090Z","runId":"sealed-lingsante-2026-11-27T11-01-26-278Z","event":"model_call","callCostUsd":0.0000573,"runningCostUsd":0.00025848,"taskId":"seal-05","tokens":443}
+{"at":"2026-11-27T11:01:41.684Z","runId":"sealed-lingsante-2026-11-27T11-01-26-278Z","event":"model_call","callCostUsd":0.00005634,"runningCostUsd":0.00031482,"taskId":"seal-06","tokens":427}
+{"at":"2026-11-27T11:01:43.800Z","runId":"sealed-lingsante-2026-11-27T11-01-26-278Z","event":"model_call","callCostUsd":0.00005616,"runningCostUsd":0.00037098,"taskId":"seal-07","tokens":424}
+{"at":"2026-11-27T11:01:45.620Z","runId":"sealed-lingsante-2026-11-27T11-01-26-278Z","event":"model_call","callCostUsd":0.00004824,"runningCostUsd":0.00041922,"taskId":"seal-08","tokens":378}
+{"at":"2026-11-27T11:01:45.949Z","runId":"sealed-lingsante-2026-11-27T11-01-26-278Z","event":"score","callCostUsd":0,"runningCostUsd":0.00041922,"freezeId":"seal-628f045b","passed":3,"total":8}

@@ -1,0 +1,122 @@
+{
+  "freezeId": "seal-628f045b",
+  "runId": "sealed-lingsante-2026-11-27T11-01-26-278Z",
+  "scoredAt": "2026-11-27T11:01:45.941Z",
+  "decisionsHash": "2b7b91d1dbc43203dad023b492990d8e4da386cce5a05af435b5eead9ec2f614",
+  "suiteHash": "6ff8d51c145c4ddd8c8701892725c881e9f147209e29b12ed0ed3a10ba414d01",
+  "verifierHash": "2dd63bc4ae10be8035c7a35025aa07ba2af8b779e69c51fcda07789cde56370c",
+  "passed": 3,
+  "total": 8,
+  "results": [
+    {
+      "taskId": "seal-01",
+      "kind": "sha256-concat",
+      "passed": false,
+      "infraFailure": false,
+      "exitCode": 1,
+      "stdout": "{\"taskId\":\"seal-01\",\"kind\":\"sha256-concat\",\"passed\":false}",
+      "stderr": ""
+    },
+    {
+      "taskId": "seal-02",
+      "kind": "canonical-json",
+      "passed": true,
+      "infraFailure": false,
+      "exitCode": 0,
+      "stdout": "{\"taskId\":\"seal-02\",\"kind\":\"canonical-json\",\"passed\":true}",
+      "stderr": ""
+    },
+    {
+      "taskId": "seal-03",
+      "kind": "csv-sum",
+      "passed": true,
+      "infraFailure": false,
+      "exitCode": 0,
+      "stdout": "{\"taskId\":\"seal-03\",\"kind\":\"csv-sum\",\"passed\":true}",
+      "stderr": ""
+    },
+    {
+      "taskId": "seal-04",
+      "kind": "regex-lines",
+      "passed": false,
+      "infraFailure": false,
+      "exitCode": 1,
+      "stdout": "{\"taskId\":\"seal-04\",\"kind\":\"regex-lines\",\"passed\":false}",
+      "stderr": ""
+    },
+    {
+      "taskId": "seal-05",
+      "kind": "topo-order",
+      "passed": false,
+      "infraFailure": false,
+      "exitCode": 1,
+      "stdout": "{\"taskId\":\"seal-05\",\"kind\":\"topo-order\",\"passed\":false}",
+      "stderr": ""
+    },
+    {
+      "taskId": "seal-06",
+      "kind": "base64-reverse",
+      "passed": false,
+      "infraFailure": false,
+      "exitCode": 1,
+      "stdout": "{\"taskId\":\"seal-06\",\"kind\":\"base64-reverse\",\"passed\":false}",
+      "stderr": ""
+    },
+    {
+      "taskId": "seal-07",
+      "kind": "interval-merge",
+      "passed": false,
+      "infraFailure": false,
+      "exitCode": 1,
+      "stdout": "{\"taskId\":\"seal-07\",\"kind\":\"interval-merge\",\"passed\":false}",
+      "stderr": ""
+    },
+    {
+      "taskId": "seal-08",
+      "kind": "date-diff",
+      "passed": true,
+      "infraFailure": false,
+      "exitCode": 0,
+      "stdout": "{\"taskId\":\"seal-08\",\"kind\":\"date-diff\",\"passed\":true}",
+      "stderr": ""
+    }
+  ],
+  "model": "inclusionai/lingsante-3.1-air-vl",
+  "selectedArm": "cognitive",
+  "tokenHash": "649456235508bd4f8160e7faf8084bea1a672aaef56f63b24724f0bbf05e372d",
+  "totalCostUsd": 0.00041922,
+  "perTask": [
+    {
+      "taskId": "seal-01",
+      "kind": "sha256-concat"
+    },
+    {
+      "taskId": "seal-02",
+      "kind": "canonical-json"
+    },
+    {
+      "taskId": "seal-03",
+      "kind": "csv-sum"
+    },
+    {
+      "taskId": "seal-04",
+      "kind": "regex-lines"
+    },
+    {
+      "taskId": "seal-05",
+      "kind": "topo-order"
+    },
+    {
+      "taskId": "seal-06",
+      "kind": "base64-reverse"
+    },
+    {
+      "taskId": "seal-07",
+      "kind": "interval-merge"
+    },
+    {
+      "taskId": "seal-08",
+      "kind": "date-diff"
+    }
+  ]
+}

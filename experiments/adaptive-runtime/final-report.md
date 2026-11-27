@@ -20,7 +20,8 @@ This document is bound by §1 of `road-to-adaptive-runtime.md`. No relative-perc
 | E1/E2 selection run | `e1e2-2026-11-27T10-30-44-399Z`, `results/<run>/selection-report.json`, `trials.jsonl` | 432 live trials, 2 models, 3 arms, 8 tasks, K=3, 3 seeds | no comparison cleared paired z ≥ 1.96 |
 | Sealed confirmation | freeze `seal-e9c642b1`, `results/<run>/sealed-report.json` | one score after decisions frozen | 6/8 tasks passed for the selected model/arm |
 | Six-model screening | `e1e2-2026-11-27T10-49-10-118Z`, `results/<run>/selection-report.json` | 432 trials, 6 models, 1 seed (documented deviation) | no comparison cleared z ≥ 1.96 |
-| Result reviews | `reviews/e1e2-run-senior-review.md`, `reviews/six-model-screening-review.md` | senior-engineering review skill | approve null reporting with conditions; reject any capability claim |
+| Lingsante sealed confirmation | `sealed-lingsante-2026-11-27T11-01-26-278Z`, `results/<run>/confirmation-report.json` | fresh freeze `seal-628f045b`, one score, 8 API calls | 3/8 tasks passed; USD 0.00041922 |
+| Result reviews | `reviews/e1e2-run-senior-review.md`, `reviews/six-model-screening-review.md`, `reviews/lingsante-sealed-review.md` | senior-engineering review skill | approve null/observation reporting with conditions; reject any capability claim |
 
 No evolved candidate was promoted. No cross-runtime arm was run: no DSH/Kilo CLI binaries were available.
 
@@ -82,6 +83,14 @@ Scored once after the decision file was frozen: freeze `seal-e9c642b1`, 6/8 task
 | nex-agi/nex-n2.6 | 15/24 | 15/24 | 15/24 | 0 | 0 |
 
 The largest positive paired z was +1.5275 (lingsante E1), below the pre-registered 1.96. `ling-3.0-flash` E1 had paired z −1.8209 with 95% CI [−0.5417, −0.0417], an observed degradation on that model. One infrastructure failure occurred in `tencent/hy4-flash::cognitive` and was counted in the denominator. No sealed score was requested in this screening. Full report: `results/e1e2-2026-11-27T10-49-10-118Z/run-report.md`.
+
+---
+
+## Lingsante sealed confirmation (fresh freeze)
+
+Run `sealed-lingsante-2026-11-27T11-01-26-278Z`, freeze `seal-628f045b`, model `inclusionai/lingsante-3.1-air-vl`, cognitive arm. Result: **3/8 tasks passed** (`seal-02`, `seal-03`, `seal-08`). Per-call cost was logged to `results/<run>/cost-ledger.jsonl`; total API cost **USD 0.00041922** across 8 calls (329–444 tokens each).
+
+This is a single sealed score with no paired baseline, and the model was selected on a screening z of 1.5275 that did not clear the threshold. It is reported as an observation only. No capability, transfer or improvement claim follows from it.
 
 ---
 
