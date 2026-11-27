@@ -1,0 +1,495 @@
+import { randomUUID } from "node:crypto";
+import { LOCAL_HASH_TAG, localEmbedder, type EmbeddedVector } from "../memory/embedding-service.js";
+import { MemoryStore } from "../memory/episodic.js";
+import { TheoryMemory } from "../memory/theory-memory.js";
+import { MistakeJournal } from "../meta/mistakes.js";
+import { classifyQuery, getStrategyPrompt } from "../meta/strategist.js";
+import { ProcedureStore } from "../memory/procedure-store.js";
+import { renderProcedureForPrompt } from "../memory/procedure-reuse.js";
+import { SkillRegistry } from "../skills/registry.js";
+import type { Episode, PrimitiveRepresentation, QueryType } from "../types/index.js";
+import { CognitiveKernel } from "./kernel.js";
+
+/**
+ * Backward compatible: the original `CognitiveEmbedder` returned a bare `number[]`
+ * (implicitly the local-hash space). New embedders may return a tagged `EmbeddedVector`.
+ */
+export type CognitiveEmbedderResult = EmbeddedVector | number[] | null;
+export type CognitiveEmbedder = (text: string) => CognitiveEmbedderResult | Promise<CognitiveEmbedderResult>;
+
+export interface CognitiveStepInput {
+  sessionId: string;
+  userMessage: string;
+  turnId?: string;
+  embedding?: number[] | null;
+  embeddingModel?: string;
+  workspace?: string;
+  metadata?: Record<string, string>;
+  includeSections?: boolean;
+}
+
+export interface CognitiveContextSection {
+  name: "strategy" | "patterns" | "memory" | "theories" | "corrections" | "recovery" | "procedures";
+  content: string;
+}
+
+export interface CognitiveStepContext {
+  sessionId: string;
+  turnId?: string;
+  queryType: QueryType;
+  primitive?: PrimitiveRepresentation;
+  embedding: number[] | null;
+  sections: CognitiveContextSection[];
+  prompt: string;
+  diagnostics: {
+    patternCount: number;
+    memoryIncluded: boolean;
+    theoryIncluded: boolean;
+    correctionIncluded: boolean;
+    recoveryIncluded: boolean;
+    proceduresIncluded: boolean;
+    errors: string[];
+  };
+}
+
+export interface CognitiveToolResult {
+  sessionId: string;
+  toolName: string;
+  success: boolean;
+  turnId?: string;
+  error?: string;
+  durationMs?: number;
+  metadata?: Record<string, string | number | boolean>;
+}
+
+export interface CognitiveCorrection {
+  correction: string;
+  topicKey?: string;
+  wrongAnswer?: string;
+}
+
+export interface CognitiveTurnResult {
+  sessionId: string;
+  userMessage: string;
+  assistantResponse: string;
+  turnId?: string;
+  embedding?: number[] | null;
+  embeddingModel?: string;
+  correction?: CognitiveCorrection;
+  /** Signed score from an external evaluator; null when the turn has no ground truth. */
+  objective?: number | null;
+}
+
+export interface CognitiveLearningResult {
+  sessionId: string;
+  turnId?: string;
+  memoryId?: string;
+  mistakeId?: string;
+  theoryUpdated: boolean;
+  compiledPatterns: { name: string; abstract: boolean }[];
+  toolOutcomes: CognitiveToolResult[];
+  review: {
+    gaps: string[];
+    shouldRetry: boolean;
+    correctionPrompt: string;
+  };
+  errors: string[];
+}
+
+export interface CognitiveLayer {
+  beforeStep(input: CognitiveStepInput): Promise<CognitiveStepContext>;
+  afterTool(result: CognitiveToolResult): Promise<void>;
+  afterTurn(turn: CognitiveTurnResult): Promise<CognitiveLearningResult>;
+}
+
+export interface CognitiveLayerOptions {
+  cognitionEnabled?: boolean;
+  memoryEnabled?: boolean;
+  theoryEnabled?: boolean;
+  mistakesEnabled?: boolean;
+  strategyEnabled?: boolean;
+  storeEnabled?: boolean;
+  proceduresEnabled?: boolean;
+  memoryRetrievalCount?: number;
+  maxToolOutcomesPerTurn?: number;
+  embed?: CognitiveEmbedder;
+}
+
+export interface CognitiveLayerServices {
+  kernel?: CognitiveKernel;
+  memory?: MemoryStore;
+  theoryMemory?: TheoryMemory;
+  mistakes?: MistakeJournal;
+  skillRegistry?: SkillRegistry;
+  procedureStore?: ProcedureStore;
+}
+
+interface PendingStep {
+  userMessage: string;
+  embedding: number[] | null;
+  embeddingModel?: string;
+}
+
+const EMPTY_REVIEW = {
+  gaps: [] as string[],
+  shouldRetry: false,
+  correctionPrompt: "",
+};
+
+function errorMessage(scope: string, error: unknown): string {
+  return `${scope}: ${error instanceof Error ? error.message : String(error)}`;
+}
+
+function turnKey(sessionId: string, turnId?: string): string {
+  return `${sessionId}:${turnId ?? "active"}`;
+}
+
+function renderPrompt(sections: CognitiveContextSection[]): string {
+  if (sections.length === 0) return "";
+  return `## NTOX Cognitive Context\n\n${sections.map((section) => section.content.trim()).join("\n\n")}`;
+}
+
+export class NtoxCognitiveLayer implements CognitiveLayer {
+  private readonly options: Required<Omit<CognitiveLayerOptions, "embed">>;
+  private readonly embed: CognitiveEmbedder;
+  private readonly kernel: CognitiveKernel;
+  private readonly memory: MemoryStore;
+  private readonly theoryMemory: TheoryMemory;
+  private readonly mistakes: MistakeJournal;
+  private readonly procedureStore?: ProcedureStore;
+  private readonly pendingSteps = new Map<string, PendingStep>();
+  private readonly toolOutcomes = new Map<string, CognitiveToolResult[]>();
+  private readonly recentToolFailures = new Map<string, CognitiveToolResult[]>();
+
+  constructor(options: CognitiveLayerOptions = {}, services: CognitiveLayerServices = {}) {
+    this.options = {
+      cognitionEnabled: options.cognitionEnabled ?? true,
+      memoryEnabled: options.memoryEnabled ?? true,
+      theoryEnabled: options.theoryEnabled ?? true,
+      mistakesEnabled: options.mistakesEnabled ?? true,
+      strategyEnabled: options.strategyEnabled ?? true,
+      storeEnabled: options.storeEnabled ?? true,
+      proceduresEnabled: options.proceduresEnabled ?? false,
+      memoryRetrievalCount: Math.max(1, options.memoryRetrievalCount ?? 5),
+      maxToolOutcomesPerTurn: Math.max(1, options.maxToolOutcomesPerTurn ?? 20),
+    };
+    this.embed = options.embed ?? ((text) => localEmbedder.embedSync(text));
+    const registry = services.skillRegistry ?? new SkillRegistry();
+    this.kernel = services.kernel ?? new CognitiveKernel(registry);
+    this.memory = services.memory ?? new MemoryStore();
+    this.theoryMemory = services.theoryMemory ?? new TheoryMemory();
+    this.mistakes = services.mistakes ?? new MistakeJournal();
+    this.procedureStore = services.procedureStore;
+    this.kernel.setEnabled(this.options.cognitionEnabled);
+  }
+
+  setStoreFlags(flags: {
+    cognitionEnabled?: boolean;
+    memoryEnabled?: boolean;
+    theoryEnabled?: boolean;
+    mistakesEnabled?: boolean;
+    strategyEnabled?: boolean;
+    storeEnabled?: boolean;
+    proceduresEnabled?: boolean;
+    memoryRetrievalCount?: number;
+  }): void {
+    if (flags.memoryRetrievalCount !== undefined) {
+      flags = { ...flags, memoryRetrievalCount: Math.max(1, flags.memoryRetrievalCount) };
+    }
+    Object.assign(this.options, flags);
+    if (flags.cognitionEnabled !== undefined) this.kernel.setEnabled(flags.cognitionEnabled);
+  }
+
+  async beforeStep(input: CognitiveStepInput): Promise<CognitiveStepContext> {
+    const errors: string[] = [];
+    const sections: CognitiveContextSection[] = [];
+    const includeSections = input.includeSections !== false;
+    const queryType = classifyQuery(input.userMessage);
+    const embedded = await this.resolveEmbedding(input.userMessage, input.embedding, input.embeddingModel, errors);
+    const embedding = embedded?.vector ?? null;
+    let primitive: PrimitiveRepresentation | undefined;
+    let patternCount = 0;
+
+    if (includeSections && this.options.strategyEnabled) {
+      sections.push({ name: "strategy", content: getStrategyPrompt(queryType) });
+    }
+
+    if (this.options.cognitionEnabled) {
+      try {
+        const result = this.kernel.process(input.userMessage);
+        primitive = result.primitive;
+        patternCount = result.patterns.length;
+        if (includeSections && result.cognitiveContext.trim()) {
+          sections.push({ name: "patterns", content: result.cognitiveContext });
+        }
+      } catch (error) {
+        errors.push(errorMessage("cognition", error));
+      }
+    }
+
+    let correctionIncluded = false;
+    if (includeSections && this.options.mistakesEnabled && this.options.storeEnabled) {
+      try {
+        const context = this.mistakes.buildMistakesContext(input.userMessage);
+        if (context.trim()) {
+          correctionIncluded = true;
+          sections.push({ name: "corrections", content: context });
+        }
+      } catch (error) {
+        errors.push(errorMessage("mistakes", error));
+      }
+    }
+
+    let proceduresIncluded = false;
+    if (includeSections && this.options.proceduresEnabled && this.options.storeEnabled && this.procedureStore) {
+      try {
+        const retrieved = this.procedureStore.retrieve(
+          { text: input.userMessage, embedding: embedding ?? undefined, embeddingModel: embedded?.model },
+          this.options.memoryRetrievalCount,
+        );
+        for (const item of retrieved.filter((entry) => entry.procedure.state === "verified").slice(0, 3)) {
+          proceduresIncluded = true;
+          sections.push({ name: "procedures", content: renderProcedureForPrompt(item.procedure) });
+        }
+      } catch (error) {
+        errors.push(errorMessage("procedures", error));
+      }
+    }
+
+    const failures = includeSections ? (this.recentToolFailures.get(input.sessionId) ?? []) : [];
+    let recoveryIncluded = false;
+    if (failures.length > 0) {
+      recoveryIncluded = true;
+      sections.push({ name: "recovery", content: this.renderToolRecovery(failures) });
+      this.recentToolFailures.delete(input.sessionId);
+    }
+
+    let memoryIncluded = false;
+    if (includeSections && this.options.memoryEnabled && this.options.storeEnabled) {
+      try {
+        const context = this.memory.buildMemoryContext(
+          embedding,
+          this.options.memoryRetrievalCount,
+          embedded?.model,
+          input.userMessage,
+        );
+        if (context.trim()) {
+          memoryIncluded = true;
+          sections.push({ name: "memory", content: context });
+        }
+      } catch (error) {
+        errors.push(errorMessage("memory", error));
+      }
+    }
+
+    let theoryIncluded = false;
+    if (includeSections && this.options.theoryEnabled && this.options.storeEnabled) {
+      try {
+        const context = this.theoryMemory.buildTheoryContext(input.userMessage);
+        if (context.trim()) {
+          theoryIncluded = true;
+          sections.push({ name: "theories", content: context });
+        }
+      } catch (error) {
+        errors.push(errorMessage("theory", error));
+      }
+    }
+
+    this.pendingSteps.set(turnKey(input.sessionId, input.turnId), {
+      userMessage: input.userMessage,
+      embedding,
+      embeddingModel: embedded?.model,
+    });
+
+    return {
+      sessionId: input.sessionId,
+      ...(input.turnId === undefined ? {} : { turnId: input.turnId }),
+      queryType,
+      ...(primitive === undefined ? {} : { primitive }),
+      embedding,
+      sections,
+      prompt: renderPrompt(sections),
+      diagnostics: {
+        patternCount,
+        memoryIncluded,
+        theoryIncluded,
+        correctionIncluded,
+        recoveryIncluded,
+        proceduresIncluded,
+        errors,
+      },
+    };
+  }
+
+  async afterTool(result: CognitiveToolResult): Promise<void> {
+    const key = turnKey(result.sessionId, result.turnId);
+    const outcomes = this.toolOutcomes.get(key) ?? [];
+    outcomes.push({ ...result });
+    this.toolOutcomes.set(key, outcomes.slice(-this.options.maxToolOutcomesPerTurn));
+  }
+
+  async afterTurn(turn: CognitiveTurnResult): Promise<CognitiveLearningResult> {
+    const key = turnKey(turn.sessionId, turn.turnId);
+    const pending = this.pendingSteps.get(key);
+    const errors: string[] = [];
+    const userMessage = turn.userMessage || pending?.userMessage || "";
+    const embedded = await this.resolveEmbedding(
+      userMessage,
+      turn.embedding === undefined ? pending?.embedding : turn.embedding,
+      turn.embeddingModel ?? pending?.embeddingModel,
+      errors,
+    );
+    let episode: Episode | undefined;
+    let memoryId: string | undefined;
+    let mistakeId: string | undefined;
+    let theoryUpdated = false;
+    let compiledPatterns: { name: string; abstract: boolean }[] = [];
+    let review = { ...EMPTY_REVIEW, gaps: [] as string[] };
+
+    if (this.options.memoryEnabled && this.options.storeEnabled) {
+      try {
+        episode = this.memory.addEpisode(
+          turn.sessionId,
+          userMessage,
+          turn.assistantResponse,
+          embedded?.vector ?? [],
+          embedded?.model,
+        );
+        memoryId = episode.id;
+      } catch (error) {
+        errors.push(errorMessage("memory", error));
+      }
+    }
+
+    if (this.options.theoryEnabled && this.options.storeEnabled) {
+      try {
+        const learningEpisode = episode ?? this.createEpisode(turn, userMessage, embedded);
+        this.theoryMemory.processEpisode(learningEpisode);
+        theoryUpdated = true;
+      } catch (error) {
+        errors.push(errorMessage("theory", error));
+      }
+    }
+
+    if (this.options.cognitionEnabled && this.options.storeEnabled) {
+      try {
+        const result = this.kernel.process(userMessage, turn.assistantResponse, turn.objective ?? null);
+        compiledPatterns = result.compiledPatterns;
+      } catch (error) {
+        errors.push(errorMessage("cognition", error));
+      }
+    }
+    if (this.options.cognitionEnabled) {
+      try {
+        review = this.kernel.review(userMessage, turn.assistantResponse);
+      } catch (error) {
+        errors.push(errorMessage("review", error));
+      }
+    }
+
+    if (this.options.mistakesEnabled && this.options.storeEnabled && turn.correction) {
+      try {
+        const mistake = this.mistakes.add(
+          turn.correction.topicKey ?? userMessage.slice(0, 80),
+          userMessage,
+          turn.correction.wrongAnswer ?? turn.assistantResponse,
+          turn.correction.correction,
+          "user-correction",
+        );
+        this.memory.applyCorrectionToDurableMemories(turn.correction);
+        mistakeId = mistake.id;
+      } catch (error) {
+        errors.push(errorMessage("mistakes", error));
+      }
+    }
+
+    const outcomes = this.toolOutcomes.get(key) ?? [];
+    const failures = outcomes.filter((outcome) => !outcome.success).slice(-3);
+    if (failures.length > 0) {
+      this.recentToolFailures.set(turn.sessionId, failures);
+    }
+    this.pendingSteps.delete(key);
+    this.toolOutcomes.delete(key);
+
+    return {
+      sessionId: turn.sessionId,
+      ...(turn.turnId === undefined ? {} : { turnId: turn.turnId }),
+      ...(memoryId === undefined ? {} : { memoryId }),
+      ...(mistakeId === undefined ? {} : { mistakeId }),
+      theoryUpdated,
+      compiledPatterns,
+      toolOutcomes: outcomes,
+      review,
+      errors,
+    };
+  }
+
+  private async resolveEmbedding(
+    text: string,
+    provided: number[] | null | undefined,
+    providedModel: string | undefined,
+    errors: string[],
+  ): Promise<EmbeddedVector | null> {
+    if (!this.options.storeEnabled || (!this.options.memoryEnabled && !this.options.theoryEnabled)) return null;
+    if (provided !== undefined) {
+      return provided === null ? null : { vector: provided, model: providedModel ?? LOCAL_HASH_TAG };
+    }
+    try {
+      const result = await this.embed(text);
+      if (result === null) return null;
+      // Legacy bare-vector embedders produce local-hash vectors; preserve their space.
+      return Array.isArray(result) ? { vector: result, model: LOCAL_HASH_TAG } : result;
+    } catch (error) {
+      errors.push(errorMessage("embedding", error));
+      return localEmbedder.embedSync(text);
+    }
+  }
+
+  private createEpisode(turn: CognitiveTurnResult, userMessage: string, embedded: EmbeddedVector | null): Episode {
+    return {
+      id: `turn_${randomUUID().slice(0, 8)}`,
+      timestamp: Date.now(),
+      sessionId: turn.sessionId,
+      userMessage,
+      assistantResponse: turn.assistantResponse,
+      summary: userMessage.replace(/\s+/g, " ").trim().slice(0, 120),
+      embedding: embedded?.vector ?? [],
+      ...(embedded ? { embeddingModel: embedded.model } : {}),
+    };
+  }
+
+  private renderToolRecovery(failures: CognitiveToolResult[]): string {
+    const lines = failures.map((failure) => {
+      const detail = failure.error ? `: ${failure.error.slice(0, 240)}` : "";
+      return `- ${failure.toolName} failed${detail}\n  Next step: ${this.nextToolRecoveryStep(failure)}`;
+    });
+    return `## Tool Recovery Guidance\n${lines.join("\n")}`;
+  }
+
+  private nextToolRecoveryStep(failure: CognitiveToolResult): string {
+    const error = `${failure.error ?? ""} ${Object.values(failure.metadata ?? {}).join(" ")}`.toLowerCase();
+    if (/enoent|no such file|cannot find path|not found/.test(error)) {
+      return "Verify the path or discover the file before retrying.";
+    }
+    if (/permission|access denied|eperm|eacces/.test(error)) {
+      return "Check permissions or choose an allowed location before retrying.";
+    }
+    if (/timeout|timed out|aborted/.test(error)) {
+      return "Retry with a narrower command or inspect partial output first.";
+    }
+    if (/parsererror|commandnotfound|not recognized|syntax/.test(error)) {
+      return "Correct the command syntax for this shell before retrying.";
+    }
+    if (/test|assert|expect|failed/.test(error)) {
+      return "Inspect the failing assertion or logs, then change the smallest relevant code path.";
+    }
+    return "Change inputs or use a fallback; do not repeat the same call unchanged.";
+  }
+}
+
+export function createCognitiveLayer(
+  options: CognitiveLayerOptions = {},
+  services: CognitiveLayerServices = {},
+): CognitiveLayer {
+  return new NtoxCognitiveLayer(options, services);
+}
