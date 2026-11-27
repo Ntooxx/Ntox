@@ -1,0 +1,113 @@
+{
+  "runId": "e2-tightened-2026-11-27T13-37-29-122Z",
+  "codeCommit": "4b1795700f760b70bbfe654b06f125f7da2a736d",
+  "decisionsFile": "preregistration-v12-e2-tightened.md",
+  "tokenizer": "gpt-tokenizer",
+  "contextTokens": 41,
+  "fillerTokens": 41,
+  "seed": 11,
+  "attemptsPerTask": 3,
+  "models": [
+    "openai/gpt-4o-mini",
+    "deepseek/deepseek-chat"
+  ],
+  "comparisons": [
+    {
+      "model": "openai/gpt-4o-mini",
+      "learning": {
+        "trials": 24,
+        "passed": 9,
+        "passRate": 0.375,
+        "promptTokens": 3639,
+        "completionTokens": 653,
+        "totalTokens": 4292,
+        "costUsd": 0.0009376499999999997,
+        "infraFailures": 0
+      },
+      "control": {
+        "trials": 24,
+        "passed": 9,
+        "passRate": 0.375,
+        "promptTokens": 3639,
+        "completionTokens": 466,
+        "totalTokens": 4105,
+        "costUsd": 0.0008254499999999998,
+        "infraFailures": 0
+      },
+      "primary": {
+        "pairedTrials": 24,
+        "pairedZ": 0,
+        "ci": {
+          "lower": -0.2083,
+          "upper": 0.2083,
+          "mean": 0
+        }
+      },
+      "thresholdCleared": false,
+      "promptTokensEqualTrials": 24,
+      "exploratoryCompletionMatched": {
+        "pairedTrials": 23,
+        "pairedZ": 0,
+        "ci": {
+          "lower": -0.2174,
+          "upper": 0.2174,
+          "mean": 0
+        }
+      }
+    },
+    {
+      "model": "deepseek/deepseek-chat",
+      "learning": {
+        "trials": 24,
+        "passed": 17,
+        "passRate": 0.7083333333333334,
+        "promptTokens": 3456,
+        "completionTokens": 636,
+        "totalTokens": 4092,
+        "costUsd": 0.0016434148999999996,
+        "infraFailures": 0
+      },
+      "control": {
+        "trials": 24,
+        "passed": 16,
+        "passRate": 0.6666666666666666,
+        "promptTokens": 3482,
+        "completionTokens": 728,
+        "totalTokens": 4210,
+        "costUsd": 0.0017148643,
+        "infraFailures": 0
+      },
+      "primary": {
+        "pairedTrials": 24,
+        "pairedZ": 0.5692,
+        "ci": {
+          "lower": -0.0833,
+          "upper": 0.2083,
+          "mean": 0.0417
+        }
+      },
+      "thresholdCleared": false,
+      "promptTokensEqualTrials": 7,
+      "exploratoryCompletionMatched": {
+        "pairedTrials": 22,
+        "pairedZ": 0.5684,
+        "ci": {
+          "lower": -0.0909,
+          "upper": 0.1818,
+          "mean": 0.0455
+        }
+      }
+    }
+  ],
+  "costUsd": 0.00512138,
+  "decision": "NULL: no model cleared the pre-registered threshold",
+  "limitations": [
+    "One seed and 24 trials per arm, smaller than the original 72",
+    "Fixed cognitive prefix, not per-trial adaptive state; no memory or evolution exercised",
+    "Input tokens are tokenizer-matched but provider tokenisation can still differ; both counts are logged",
+    "Completion tokens differ between arms; exact total-token equality is not claimed",
+    "Completion-token-matched sensitivity conditions on a post-treatment variable and is exploratory only",
+    "No sealed access, no second runtime, no promotion",
+    "Review is agent-performed under explicit operator delegation, not independent human review"
+  ]
+}

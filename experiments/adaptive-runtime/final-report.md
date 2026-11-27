@@ -4,7 +4,7 @@
 **Branch:** `adaptive-runtime`
 **Baseline:** `dcf1cfefdf6add291f5aefe4f5c3c2eb8e21b29e` (tag `baseline-v0`)
 **Live runs:** `e1e2-2026-11-27T10-30-44-399Z` (confirmatory design), `e1e2-2026-11-27T10-49-10-118Z` (six-model screening), `paired-sealed-2026-11-27T11-18-23-675Z` (paired sealed baseline), `e5-physiology-2026-11-27T11-25-06-762Z`, `e7-branching-2026-11-27T11-30-59-211Z` (degenerate), `e7-branching-v8-2026-11-27T11-50-36-527Z` (invalid, unscored), `e7-branching-v9-2026-11-27T12-42-08-962Z` (valid), `world-format-probe-2026-11-27T12-41-10-869Z` (pre-treatment capability check)
-**Status:** Engineering phases 0–6 are implemented. E1, E2, E5 and E7 have live paired null results; E7's v9 result is the first with a valid, differentiated treatment. Gate mechanics were exercised with a neutral candidate: G2 rejection was verified on real trial data, G3/G4 signing and rollback mechanics only synthetically. E6 has a model-judge fidelity observation with controls, not an independent-human evaluation. E3 as a gain, E4 and E8 as real results remain unevaluated. No capability claim is made.
+**Status:** Engineering phases 0–6 are implemented. E1, E2 (including a tightened-control replication), E5 and E7 have live paired null results. Gate mechanics were exercised with a neutral candidate: G2 rejection was verified on real trial data, G3/G4 signing and rollback mechanics only synthetically. E6 has a model-judge fidelity observation with controls, not an independent-human evaluation. E3 as a gain, E4 and E8 as real results remain unevaluated. No capability claim is made.
 
 This document is bound by §1 of `road-to-adaptive-runtime.md`. No relative-percentage improvement, unpaired significance claim, generalisation, capability label or "state of the art" claim appears below.
 
@@ -31,7 +31,8 @@ This document is bound by §1 of `road-to-adaptive-runtime.md`. No relative-perc
 | E7 v9 valid run | `e7-branching-v9-2026-11-27T12-42-08-962Z`, `results/<run>/e9-report.json` | pre-treatment format probe, v9 pre-registration, V1/V2 passed before scoring | both contrasts null; USD 0.00398932 |
 | E3/E8 gate mechanics | `e3-gate-mechanics-2026-11-27T13-16-01-296Z`, `results/<run>/gate-mechanics-report.json` | v10 pre-registration; 4 real-data rejection cases; synthetic signing/rollback track | G2 rejection verified; G3/G4 machinery exercised synthetically; 0 API calls; no promotion |
 | E6 model judge | `e6-judge-2026-11-27T13-28-50-605Z`, `results/<run>/e6-report.json` | v11 pre-registration; 6 synthetic traces; 6 judge calls; random + heuristic controls | judge mean r 0.9000 vs random −0.2000 and heuristic 0.6667; observation only |
-| Result reviews | `reviews/e1e2-run-senior-review.md`, `reviews/six-model-screening-review.md`, `reviews/lingsante-sealed-review.md`, `reviews/paired-sealed-senior-review.md`, `reviews/e5-physiology-senior-review.md`, `reviews/e7-branching-senior-review.md`, `reviews/e7-v8-invalid-run-review.md`, `reviews/e7-v9-senior-review.md`, `reviews/e3-gate-mechanics-senior-review.md`, `reviews/e6-judge-senior-review.md` | senior-engineering review skill, operator-delegated | approve null/observation/invalidity/mechanics reporting with conditions; reject any capability claim |
+| E2 tightened replication | `e2-tightened-2026-11-27T13-37-29-122Z`, `results/<run>/e2-report.json` | v12 pre-registration; exact tokenizer-level filler; 24 trials per arm per model | both comparisons null; USD 0.00512138; prompt/completion token split reported |
+| Result reviews | `reviews/e1e2-run-senior-review.md`, `reviews/six-model-screening-review.md`, `reviews/lingsante-sealed-review.md`, `reviews/paired-sealed-senior-review.md`, `reviews/e5-physiology-senior-review.md`, `reviews/e7-branching-senior-review.md`, `reviews/e7-v8-invalid-run-review.md`, `reviews/e7-v9-senior-review.md`, `reviews/e3-gate-mechanics-senior-review.md`, `reviews/e6-judge-senior-review.md`, `reviews/e2-tightened-senior-review.md` | senior-engineering review skill, operator-delegated | approve null/observation/invalidity/mechanics reporting with conditions; reject any capability claim |
 
 No evolved candidate was promoted. No cross-runtime arm was run: no DSH/Kilo CLI binaries were available.
 
@@ -43,7 +44,7 @@ No evolved candidate was promoted. No cross-runtime arm was run: no DSH/Kilo CLI
 |---|---|---|
 | E0 | Observed, pass | Baseline and post-engineering commands exit 0 |
 | E1 | **Run** | Null at the pre-registered threshold. Best paired z = 0.4237 (deepseek-chat, cognitive − kernel-only); gpt-4o-mini paired z = −1.0. Both CIs include 0. Paired sealed comparison also null (below) |
-| E2 | **Run** | Null. gpt-4o-mini z = 0, deepseek-chat z = −1.3229 (learning − equal-compute); both CIs include 0 |
+| E2 | **Run** | Null. gpt-4o-mini z = 0, deepseek-chat z = −1.3229; tightened-control replication also null (z = 0 and 0.5692). All CIs include 0 |
 | E3 | Not run | No evolved candidate; G2 not evaluated in a live run |
 | E4 | Not run | No DSH/Kilo binaries; no transfer claim |
 | E5 | **Run** | Null. lingsante 4/8 → 5/8 for both treatment contrasts (z = 1.0, CI [0, 0.375]); deepseek 6/8 → 6/8 (z = 0) |
@@ -135,6 +136,17 @@ Run `e6-judge-2026-11-27T13-28-50-605Z`, pre-registered in `preregistration-v11-
 
 6/6 traces were usable (threshold 4). The judge exceeded both controls on mean rank correlation but **tied** the heuristic on top-1 agreement. This is a model-judge observation on six synthetic traces, **not** an attribution-faithfulness result and **not** an independent-human evaluation. The ablation ranking is largely determined by which step failed, and the judge saw the success/failure labels, so the high correlation may reflect that visible pattern rather than counterfactual faithfulness in a stronger sense. A first run (`e6-judge-2026-11-27T13-28-28-313Z`) used a parser stricter than the pre-registered "ignore other text" rule and parsed only 1/6 responses; it is superseded and not cited as evidence.
 
+### E2 tightened equal-compute replication (v12)
+
+Run `e2-tightened-2026-11-27T13-37-29-122Z`, pre-registered in `preregistration-v12-e2-tightened.md`. The neutral filler was built from exactly 41 single-token `neutral` words to match the 41-token cognitive prefix under `gpt-tokenizer`, verified before any call. Selection suite, 2 models × 2 arms × 24 trials; no sealed access.
+
+| Model | learning | no-learning-equal-compute | Paired z | 95% CI | Prompt tokens | Completion tokens | Prompt-equal pairs |
+|---|---:|---:|---:|---|---:|---:|---:|
+| gpt-4o-mini | 9/24 | 9/24 | 0 | [−0.2083, 0.2083] | 3639 vs 3639 | 653 vs 466 | 24/24 |
+| deepseek-chat | 17/24 | 16/24 | +0.5692 | [−0.0833, 0.2083] | 3456 vs 3482 | 636 vs 728 | 7/24 |
+
+USD 0.00512138; 0 infra failures. Both null at z ≥ 1.96. Input tokens now match exactly at tokenizer level, but provider-reported prompt tokens drift by 1–2 tokens on deepseek (equal in only 7/24 pairs), and completion tokens differ substantially, so total API tokens are still not equal. That limitation is reported, not hidden; a completion-token-matched sensitivity analysis is exploratory only. One seed and 24 trials per arm are smaller than the original 72.
+
 ---
 
 ## Six-model screening (one seed, 24 trials per cell)
@@ -186,12 +198,13 @@ This was a single sealed score when written, and the model was selected on a scr
 | World-format probe cost | USD 0.00013059 (6 generic calls, no sealed task) |
 | E7 v9 valid-run cost | USD 0.00398932 (64 world imaginations + 16 answer tasks; 0 empty-response retries) |
 | E6 judge cost | USD 0.00014070 (superseded parser run) + USD 0.00013770 (cited run) |
-| Tracked spend | ≈ USD 0.0407 before v5; ≈ USD 0.0612 including v5–v11 |
+| E2 tightened replication cost | USD 0.00512138 (96 calls, prompt/completion split per call) |
+| Tracked spend | ≈ USD 0.0407 before v5; ≈ USD 0.0663 including v5–v12 |
 | Wall time | recorded in `results/<run>/run-e1e2-full.log`, `results/<run>/run-six-models.log` and `results/paired-sealed-run.log` |
 | Latency | not analysed as an outcome |
 | Memory store size / retry loops | not part of E1/E2; E5 not run |
 
-Filler matched the 32-whitespace-token cognitive context by estimate; total API tokens differ slightly between arms because model output length varies. This is a reported limitation, not a claim of exact compute matching. In v5 the imbalance was larger on one call (deepseek cognitive `seal-01` reached the 256-token completion cap versus 65 tokens in the kernel arm); it is recorded in the per-call ledger and not treated as an effect.
+The original E1/E2 filler matched the cognitive context by a 32-whitespace-token estimate; v12 replaced this with an exact 41-token `gpt-tokenizer` match. In both cases total API tokens differ between arms because model output length varies. This is a reported limitation, not a claim of exact compute matching. In v5 the imbalance was larger on one call (deepseek cognitive `seal-01` reached the 256-token completion cap versus 65 tokens in the kernel arm); it is recorded in the per-call ledger and not treated as an effect.
 
 ---
 
@@ -213,6 +226,7 @@ Filler matched the 32-whitespace-token cognitive context by estimate; total API 
 | Inert candidate rejected on real trials | run `e3-gate-mechanics-2026-11-27T13-16-01-296Z`, v10 pre-registration | 4/4 activation rejections; 0 API calls, 0 sealed access, 0 git operations; superseded first run disclosed |
 | Synthetic signing/rollback mechanics verified | same run, Track B | synthetic sealed-like object labelled; signatures valid; 2 byte-identical rollbacks; no real promotion |
 | E6 judge exceeds controls on synthetic traces | run `e6-judge-2026-11-27T13-28-50-605Z`, v11 pre-registration | 6/6 usable; judge r 0.9000 vs random −0.2000, heuristic 0.6667; superseded parser run and failure-pattern confound disclosed |
+| Tightened E2 control is null | run `e2-tightened-2026-11-27T13-37-29-122Z`, v12 pre-registration | 41-token filler verified before calls; both null; provider tokenisation drift and completion imbalance disclosed |
 | E5/E7 reviews approved observation reporting with conditions | `reviews/e5-physiology-senior-review.md`, `reviews/e7-branching-senior-review.md` | delegated agent reviews; E7 explicitly rejected as evidence about branching value |
 
 **No capability claim is made** for cognition, memory, harness evolution, branching or cross-runtime transfer.
@@ -241,7 +255,7 @@ Filler matched the 32-whitespace-token cognitive context by estimate; total API 
 
 1. E3 still needs a real candidate with a measured effect: G2 is now mechanically evaluated (inert candidate rejected on real trials) and G3/G4 signing/rollback machinery is verified synthetically, but no real candidate has cleared Two-Gate or been promoted. E6 has a model-judge observation, not an independent-human evaluation; a faithfulness claim still needs an independent judge and non-synthetic traces with non-visible ablation cues. E7 now has a valid null on two named models, but no capability or neutrality claim follows.
 2. E4 needs a working second runtime. `runtime-availability-check.md` finds that CLIs are obtainable but blocked by a DSH v4 message-format incompatibility and a Kilo protocol with no real implementation; no transfer claim is possible until both are resolved and a paired 2×2 grid is run.
-3. The equal-compute control should be tightened so API token totals match exactly, not approximately.
+3. **Partially addressed by v12:** the filler now matches the cognitive prefix exactly at tokenizer level, and prompt/completion tokens are logged separately. Provider prompt-token counts still drift by 1–2 tokens on one model, and completion-token length remains model-determined, so exact total-token equality is not achievable without controlling model output. This is reported as a limitation.
 4. **Closed by v5:** a paired sealed baseline now exists for both 6/8 and 3/8. It is null (deepseek z = 0; lingsante z = −1.0), so the earlier counts remain observations rather than effects. The sealed README's separate determinism pilot (same answers scored twice under two freezes) is still open.
 
 ---
