@@ -1,0 +1,1048 @@
+{
+  "runId": "e1e2-2026-11-27T10-49-10-118Z",
+  "generatedAt": "2026-11-27T10:54:58.491Z",
+  "commit": "3b8fe6c850ecf6f1dc00847dc22b1b8049b801b8",
+  "models": [
+    "tencent/hy4-flash",
+    "inclusionai/lingsante-3.1-air-vl",
+    "inclusionai/ling-3.1-flash",
+    "inclusionai/ling-3.0-flash",
+    "mistralai/mistral-nemo",
+    "nex-agi/nex-n2.6"
+  ],
+  "arms": {
+    "kernel-only": "no cognitive context and no filler",
+    "cognitive": "cognitive layer context injected",
+    "no-learning-equal-compute": "neutral filler matched to cognitive context tokens"
+  },
+  "design": {
+    "attemptsPerTask": 3,
+    "seeds": [
+      11
+    ],
+    "tasksPerCell": 24,
+    "sealedEnabled": false
+  },
+  "preRegistration": "preregistration-v1.md",
+  "contextTokens": 32,
+  "tokenEstimator": "whitespace-delimited tokens for filler; exact API usage for cost",
+  "armsSummary": {
+    "tencent/hy4-flash::kernel-only": {
+      "trials": 24,
+      "passRate": 0.625,
+      "infrastructureFailures": 0,
+      "tokens": 7023,
+      "costUsd": 0.001194,
+      "perTask": {
+        "sel-01": {
+          "passed": 0,
+          "total": 3,
+          "infra": 0
+        },
+        "sel-02": {
+          "passed": 3,
+          "total": 3,
+          "infra": 0
+        },
+        "sel-03": {
+          "passed": 3,
+          "total": 3,
+          "infra": 0
+        },
+        "sel-04": {
+          "passed": 3,
+          "total": 3,
+          "infra": 0
+        },
+        "sel-05": {
+          "passed": 3,
+          "total": 3,
+          "infra": 0
+        },
+        "sel-06": {
+          "passed": 0,
+          "total": 3,
+          "infra": 0
+        },
+        "sel-07": {
+          "passed": 0,
+          "total": 3,
+          "infra": 0
+        },
+        "sel-08": {
+          "passed": 3,
+          "total": 3,
+          "infra": 0
+        }
+      }
+    },
+    "tencent/hy4-flash::cognitive": {
+      "trials": 24,
+      "passRate": 0.5416666666666666,
+      "infrastructureFailures": 1,
+      "tokens": 7723,
+      "costUsd": 0.001147,
+      "perTask": {
+        "sel-01": {
+          "passed": 0,
+          "total": 3,
+          "infra": 1
+        },
+        "sel-02": {
+          "passed": 3,
+          "total": 3,
+          "infra": 0
+        },
+        "sel-03": {
+          "passed": 3,
+          "total": 3,
+          "infra": 0
+        },
+        "sel-04": {
+          "passed": 1,
+          "total": 3,
+          "infra": 0
+        },
+        "sel-05": {
+          "passed": 3,
+          "total": 3,
+          "infra": 0
+        },
+        "sel-06": {
+          "passed": 0,
+          "total": 3,
+          "infra": 0
+        },
+        "sel-07": {
+          "passed": 0,
+          "total": 3,
+          "infra": 0
+        },
+        "sel-08": {
+          "passed": 3,
+          "total": 3,
+          "infra": 0
+        }
+      }
+    },
+    "tencent/hy4-flash::no-learning-equal-compute": {
+      "trials": 24,
+      "passRate": 0.625,
+      "infrastructureFailures": 0,
+      "tokens": 7635,
+      "costUsd": 0.001237,
+      "perTask": {
+        "sel-01": {
+          "passed": 0,
+          "total": 3,
+          "infra": 0
+        },
+        "sel-02": {
+          "passed": 3,
+          "total": 3,
+          "infra": 0
+        },
+        "sel-03": {
+          "passed": 3,
+          "total": 3,
+          "infra": 0
+        },
+        "sel-04": {
+          "passed": 3,
+          "total": 3,
+          "infra": 0
+        },
+        "sel-05": {
+          "passed": 3,
+          "total": 3,
+          "infra": 0
+        },
+        "sel-06": {
+          "passed": 0,
+          "total": 3,
+          "infra": 0
+        },
+        "sel-07": {
+          "passed": 0,
+          "total": 3,
+          "infra": 0
+        },
+        "sel-08": {
+          "passed": 3,
+          "total": 3,
+          "infra": 0
+        }
+      }
+    },
+    "inclusionai/lingsante-3.1-air-vl::kernel-only": {
+      "trials": 24,
+      "passRate": 0.5,
+      "infrastructureFailures": 0,
+      "tokens": 8033,
+      "costUsd": 0.001013,
+      "perTask": {
+        "sel-01": {
+          "passed": 0,
+          "total": 3,
+          "infra": 0
+        },
+        "sel-02": {
+          "passed": 3,
+          "total": 3,
+          "infra": 0
+        },
+        "sel-03": {
+          "passed": 3,
+          "total": 3,
+          "infra": 0
+        },
+        "sel-04": {
+          "passed": 0,
+          "total": 3,
+          "infra": 0
+        },
+        "sel-05": {
+          "passed": 3,
+          "total": 3,
+          "infra": 0
+        },
+        "sel-06": {
+          "passed": 0,
+          "total": 3,
+          "infra": 0
+        },
+        "sel-07": {
+          "passed": 0,
+          "total": 3,
+          "infra": 0
+        },
+        "sel-08": {
+          "passed": 3,
+          "total": 3,
+          "infra": 0
+        }
+      }
+    },
+    "inclusionai/lingsante-3.1-air-vl::cognitive": {
+      "trials": 24,
+      "passRate": 0.4166666666666667,
+      "infrastructureFailures": 0,
+      "tokens": 9719,
+      "costUsd": 0.001153,
+      "perTask": {
+        "sel-01": {
+          "passed": 0,
+          "total": 3,
+          "infra": 0
+        },
+        "sel-02": {
+          "passed": 3,
+          "total": 3,
+          "infra": 0
+        },
+        "sel-03": {
+          "passed": 3,
+          "total": 3,
+          "infra": 0
+        },
+        "sel-04": {
+          "passed": 0,
+          "total": 3,
+          "infra": 0
+        },
+        "sel-05": {
+          "passed": 2,
+          "total": 3,
+          "infra": 0
+        },
+        "sel-06": {
+          "passed": 0,
+          "total": 3,
+          "infra": 0
+        },
+        "sel-07": {
+          "passed": 0,
+          "total": 3,
+          "infra": 0
+        },
+        "sel-08": {
+          "passed": 2,
+          "total": 3,
+          "infra": 0
+        }
+      }
+    },
+    "inclusionai/lingsante-3.1-air-vl::no-learning-equal-compute": {
+      "trials": 24,
+      "passRate": 0.4583333333333333,
+      "infrastructureFailures": 0,
+      "tokens": 8777,
+      "costUsd": 0.001018,
+      "perTask": {
+        "sel-01": {
+          "passed": 0,
+          "total": 3,
+          "infra": 0
+        },
+        "sel-02": {
+          "passed": 2,
+          "total": 3,
+          "infra": 0
+        },
+        "sel-03": {
+          "passed": 3,
+          "total": 3,
+          "infra": 0
+        },
+        "sel-04": {
+          "passed": 0,
+          "total": 3,
+          "infra": 0
+        },
+        "sel-05": {
+          "passed": 3,
+          "total": 3,
+          "infra": 0
+        },
+        "sel-06": {
+          "passed": 0,
+          "total": 3,
+          "infra": 0
+        },
+        "sel-07": {
+          "passed": 0,
+          "total": 3,
+          "infra": 0
+        },
+        "sel-08": {
+          "passed": 3,
+          "total": 3,
+          "infra": 0
+        }
+      }
+    },
+    "inclusionai/ling-3.1-flash::kernel-only": {
+      "trials": 24,
+      "passRate": 0.25,
+      "infrastructureFailures": 0,
+      "tokens": 8568,
+      "costUsd": 0.001394,
+      "perTask": {
+        "sel-01": {
+          "passed": 0,
+          "total": 3,
+          "infra": 0
+        },
+        "sel-02": {
+          "passed": 3,
+          "total": 3,
+          "infra": 0
+        },
+        "sel-03": {
+          "passed": 2,
+          "total": 3,
+          "infra": 0
+        },
+        "sel-04": {
+          "passed": 0,
+          "total": 3,
+          "infra": 0
+        },
+        "sel-05": {
+          "passed": 0,
+          "total": 3,
+          "infra": 0
+        },
+        "sel-06": {
+          "passed": 0,
+          "total": 3,
+          "infra": 0
+        },
+        "sel-07": {
+          "passed": 0,
+          "total": 3,
+          "infra": 0
+        },
+        "sel-08": {
+          "passed": 1,
+          "total": 3,
+          "infra": 0
+        }
+      }
+    },
+    "inclusionai/ling-3.1-flash::cognitive": {
+      "trials": 24,
+      "passRate": 0.2916666666666667,
+      "infrastructureFailures": 0,
+      "tokens": 9835,
+      "costUsd": 0.001509,
+      "perTask": {
+        "sel-01": {
+          "passed": 0,
+          "total": 3,
+          "infra": 0
+        },
+        "sel-02": {
+          "passed": 3,
+          "total": 3,
+          "infra": 0
+        },
+        "sel-03": {
+          "passed": 1,
+          "total": 3,
+          "infra": 0
+        },
+        "sel-04": {
+          "passed": 0,
+          "total": 3,
+          "infra": 0
+        },
+        "sel-05": {
+          "passed": 2,
+          "total": 3,
+          "infra": 0
+        },
+        "sel-06": {
+          "passed": 0,
+          "total": 3,
+          "infra": 0
+        },
+        "sel-07": {
+          "passed": 0,
+          "total": 3,
+          "infra": 0
+        },
+        "sel-08": {
+          "passed": 1,
+          "total": 3,
+          "infra": 0
+        }
+      }
+    },
+    "inclusionai/ling-3.1-flash::no-learning-equal-compute": {
+      "trials": 24,
+      "passRate": 0.4166666666666667,
+      "infrastructureFailures": 0,
+      "tokens": 9391,
+      "costUsd": 0.001426,
+      "perTask": {
+        "sel-01": {
+          "passed": 0,
+          "total": 3,
+          "infra": 0
+        },
+        "sel-02": {
+          "passed": 3,
+          "total": 3,
+          "infra": 0
+        },
+        "sel-03": {
+          "passed": 3,
+          "total": 3,
+          "infra": 0
+        },
+        "sel-04": {
+          "passed": 1,
+          "total": 3,
+          "infra": 0
+        },
+        "sel-05": {
+          "passed": 2,
+          "total": 3,
+          "infra": 0
+        },
+        "sel-06": {
+          "passed": 0,
+          "total": 3,
+          "infra": 0
+        },
+        "sel-07": {
+          "passed": 0,
+          "total": 3,
+          "infra": 0
+        },
+        "sel-08": {
+          "passed": 1,
+          "total": 3,
+          "infra": 0
+        }
+      }
+    },
+    "inclusionai/ling-3.0-flash::kernel-only": {
+      "trials": 24,
+      "passRate": 0.3333333333333333,
+      "infrastructureFailures": 0,
+      "tokens": 8225,
+      "costUsd": 0.00062,
+      "perTask": {
+        "sel-01": {
+          "passed": 0,
+          "total": 3,
+          "infra": 0
+        },
+        "sel-02": {
+          "passed": 1,
+          "total": 3,
+          "infra": 0
+        },
+        "sel-03": {
+          "passed": 3,
+          "total": 3,
+          "infra": 0
+        },
+        "sel-04": {
+          "passed": 0,
+          "total": 3,
+          "infra": 0
+        },
+        "sel-05": {
+          "passed": 1,
+          "total": 3,
+          "infra": 0
+        },
+        "sel-06": {
+          "passed": 0,
+          "total": 3,
+          "infra": 0
+        },
+        "sel-07": {
+          "passed": 0,
+          "total": 3,
+          "infra": 0
+        },
+        "sel-08": {
+          "passed": 3,
+          "total": 3,
+          "infra": 0
+        }
+      }
+    },
+    "inclusionai/ling-3.0-flash::cognitive": {
+      "trials": 24,
+      "passRate": 0.5833333333333334,
+      "infrastructureFailures": 0,
+      "tokens": 8610,
+      "costUsd": 0.000735,
+      "perTask": {
+        "sel-01": {
+          "passed": 0,
+          "total": 3,
+          "infra": 0
+        },
+        "sel-02": {
+          "passed": 3,
+          "total": 3,
+          "infra": 0
+        },
+        "sel-03": {
+          "passed": 3,
+          "total": 3,
+          "infra": 0
+        },
+        "sel-04": {
+          "passed": 3,
+          "total": 3,
+          "infra": 0
+        },
+        "sel-05": {
+          "passed": 2,
+          "total": 3,
+          "infra": 0
+        },
+        "sel-06": {
+          "passed": 0,
+          "total": 3,
+          "infra": 0
+        },
+        "sel-07": {
+          "passed": 0,
+          "total": 3,
+          "infra": 0
+        },
+        "sel-08": {
+          "passed": 3,
+          "total": 3,
+          "infra": 0
+        }
+      }
+    },
+    "inclusionai/ling-3.0-flash::no-learning-equal-compute": {
+      "trials": 24,
+      "passRate": 0.5416666666666666,
+      "infrastructureFailures": 0,
+      "tokens": 8688,
+      "costUsd": 0.000657,
+      "perTask": {
+        "sel-01": {
+          "passed": 0,
+          "total": 3,
+          "infra": 0
+        },
+        "sel-02": {
+          "passed": 2,
+          "total": 3,
+          "infra": 0
+        },
+        "sel-03": {
+          "passed": 2,
+          "total": 3,
+          "infra": 0
+        },
+        "sel-04": {
+          "passed": 2,
+          "total": 3,
+          "infra": 0
+        },
+        "sel-05": {
+          "passed": 3,
+          "total": 3,
+          "infra": 0
+        },
+        "sel-06": {
+          "passed": 0,
+          "total": 3,
+          "infra": 0
+        },
+        "sel-07": {
+          "passed": 1,
+          "total": 3,
+          "infra": 0
+        },
+        "sel-08": {
+          "passed": 3,
+          "total": 3,
+          "infra": 0
+        }
+      }
+    },
+    "mistralai/mistral-nemo::kernel-only": {
+      "trials": 24,
+      "passRate": 0.25,
+      "infrastructureFailures": 0,
+      "tokens": 3018,
+      "costUsd": 0.000083,
+      "perTask": {
+        "sel-01": {
+          "passed": 0,
+          "total": 3,
+          "infra": 0
+        },
+        "sel-02": {
+          "passed": 3,
+          "total": 3,
+          "infra": 0
+        },
+        "sel-03": {
+          "passed": 0,
+          "total": 3,
+          "infra": 0
+        },
+        "sel-04": {
+          "passed": 0,
+          "total": 3,
+          "infra": 0
+        },
+        "sel-05": {
+          "passed": 3,
+          "total": 3,
+          "infra": 0
+        },
+        "sel-06": {
+          "passed": 0,
+          "total": 3,
+          "infra": 0
+        },
+        "sel-07": {
+          "passed": 0,
+          "total": 3,
+          "infra": 0
+        },
+        "sel-08": {
+          "passed": 0,
+          "total": 3,
+          "infra": 0
+        }
+      }
+    },
+    "mistralai/mistral-nemo::cognitive": {
+      "trials": 24,
+      "passRate": 0.20833333333333334,
+      "infrastructureFailures": 0,
+      "tokens": 3961,
+      "costUsd": 0.000103,
+      "perTask": {
+        "sel-01": {
+          "passed": 0,
+          "total": 3,
+          "infra": 0
+        },
+        "sel-02": {
+          "passed": 2,
+          "total": 3,
+          "infra": 0
+        },
+        "sel-03": {
+          "passed": 0,
+          "total": 3,
+          "infra": 0
+        },
+        "sel-04": {
+          "passed": 0,
+          "total": 3,
+          "infra": 0
+        },
+        "sel-05": {
+          "passed": 3,
+          "total": 3,
+          "infra": 0
+        },
+        "sel-06": {
+          "passed": 0,
+          "total": 3,
+          "infra": 0
+        },
+        "sel-07": {
+          "passed": 0,
+          "total": 3,
+          "infra": 0
+        },
+        "sel-08": {
+          "passed": 0,
+          "total": 3,
+          "infra": 0
+        }
+      }
+    },
+    "mistralai/mistral-nemo::no-learning-equal-compute": {
+      "trials": 24,
+      "passRate": 0.25,
+      "infrastructureFailures": 0,
+      "tokens": 3748,
+      "costUsd": 0.00009,
+      "perTask": {
+        "sel-01": {
+          "passed": 0,
+          "total": 3,
+          "infra": 0
+        },
+        "sel-02": {
+          "passed": 3,
+          "total": 3,
+          "infra": 0
+        },
+        "sel-03": {
+          "passed": 0,
+          "total": 3,
+          "infra": 0
+        },
+        "sel-04": {
+          "passed": 0,
+          "total": 3,
+          "infra": 0
+        },
+        "sel-05": {
+          "passed": 3,
+          "total": 3,
+          "infra": 0
+        },
+        "sel-06": {
+          "passed": 0,
+          "total": 3,
+          "infra": 0
+        },
+        "sel-07": {
+          "passed": 0,
+          "total": 3,
+          "infra": 0
+        },
+        "sel-08": {
+          "passed": 0,
+          "total": 3,
+          "infra": 0
+        }
+      }
+    },
+    "nex-agi/nex-n2.6::kernel-only": {
+      "trials": 24,
+      "passRate": 0.625,
+      "infrastructureFailures": 0,
+      "tokens": 6218,
+      "costUsd": 0.001741,
+      "perTask": {
+        "sel-01": {
+          "passed": 0,
+          "total": 3,
+          "infra": 0
+        },
+        "sel-02": {
+          "passed": 3,
+          "total": 3,
+          "infra": 0
+        },
+        "sel-03": {
+          "passed": 3,
+          "total": 3,
+          "infra": 0
+        },
+        "sel-04": {
+          "passed": 3,
+          "total": 3,
+          "infra": 0
+        },
+        "sel-05": {
+          "passed": 3,
+          "total": 3,
+          "infra": 0
+        },
+        "sel-06": {
+          "passed": 0,
+          "total": 3,
+          "infra": 0
+        },
+        "sel-07": {
+          "passed": 0,
+          "total": 3,
+          "infra": 0
+        },
+        "sel-08": {
+          "passed": 3,
+          "total": 3,
+          "infra": 0
+        }
+      }
+    },
+    "nex-agi/nex-n2.6::cognitive": {
+      "trials": 24,
+      "passRate": 0.625,
+      "infrastructureFailures": 0,
+      "tokens": 7309,
+      "costUsd": 0.001895,
+      "perTask": {
+        "sel-01": {
+          "passed": 0,
+          "total": 3,
+          "infra": 0
+        },
+        "sel-02": {
+          "passed": 3,
+          "total": 3,
+          "infra": 0
+        },
+        "sel-03": {
+          "passed": 3,
+          "total": 3,
+          "infra": 0
+        },
+        "sel-04": {
+          "passed": 3,
+          "total": 3,
+          "infra": 0
+        },
+        "sel-05": {
+          "passed": 3,
+          "total": 3,
+          "infra": 0
+        },
+        "sel-06": {
+          "passed": 0,
+          "total": 3,
+          "infra": 0
+        },
+        "sel-07": {
+          "passed": 0,
+          "total": 3,
+          "infra": 0
+        },
+        "sel-08": {
+          "passed": 3,
+          "total": 3,
+          "infra": 0
+        }
+      }
+    },
+    "nex-agi/nex-n2.6::no-learning-equal-compute": {
+      "trials": 24,
+      "passRate": 0.625,
+      "infrastructureFailures": 0,
+      "tokens": 6762,
+      "costUsd": 0.001737,
+      "perTask": {
+        "sel-01": {
+          "passed": 0,
+          "total": 3,
+          "infra": 0
+        },
+        "sel-02": {
+          "passed": 3,
+          "total": 3,
+          "infra": 0
+        },
+        "sel-03": {
+          "passed": 3,
+          "total": 3,
+          "infra": 0
+        },
+        "sel-04": {
+          "passed": 3,
+          "total": 3,
+          "infra": 0
+        },
+        "sel-05": {
+          "passed": 3,
+          "total": 3,
+          "infra": 0
+        },
+        "sel-06": {
+          "passed": 0,
+          "total": 3,
+          "infra": 0
+        },
+        "sel-07": {
+          "passed": 0,
+          "total": 3,
+          "infra": 0
+        },
+        "sel-08": {
+          "passed": 3,
+          "total": 3,
+          "infra": 0
+        }
+      }
+    }
+  },
+  "comparisons": {
+    "tencent/hy4-flash::E1 cognitive-kernel": {
+      "pairedTasks": 8,
+      "pairedZ": 1,
+      "ci": {
+        "mean": 0.08333333333333334,
+        "lower": 0,
+        "upper": 0.25,
+        "confidence": 0.95,
+        "significant": false
+      }
+    },
+    "tencent/hy4-flash::E2 learning-equalcompute": {
+      "pairedTasks": 8,
+      "pairedZ": 1,
+      "ci": {
+        "mean": 0.08333333333333334,
+        "lower": 0,
+        "upper": 0.25,
+        "confidence": 0.95,
+        "significant": false
+      }
+    },
+    "inclusionai/lingsante-3.1-air-vl::E1 cognitive-kernel": {
+      "pairedTasks": 8,
+      "pairedZ": 1.5275,
+      "ci": {
+        "mean": 0.08333333333333334,
+        "lower": 0,
+        "upper": 0.16666666666666669,
+        "confidence": 0.95,
+        "significant": false
+      }
+    },
+    "inclusionai/lingsante-3.1-air-vl::E2 learning-equalcompute": {
+      "pairedTasks": 8,
+      "pairedZ": 0.5517,
+      "ci": {
+        "mean": 0.04166666666666667,
+        "lower": -0.08333333333333334,
+        "upper": 0.16666666666666669,
+        "confidence": 0.95,
+        "significant": false
+      }
+    },
+    "inclusionai/ling-3.1-flash::E1 cognitive-kernel": {
+      "pairedTasks": 8,
+      "pairedZ": -0.4237,
+      "ci": {
+        "mean": -0.041666666666666664,
+        "lower": -0.25,
+        "upper": 0.125,
+        "confidence": 0.95,
+        "significant": false
+      }
+    },
+    "inclusionai/ling-3.1-flash::E2 learning-equalcompute": {
+      "pairedTasks": 8,
+      "pairedZ": 1.4256,
+      "ci": {
+        "mean": 0.125,
+        "lower": 0,
+        "upper": 0.2916666666666667,
+        "confidence": 0.95,
+        "significant": false
+      }
+    },
+    "inclusionai/ling-3.0-flash::E1 cognitive-kernel": {
+      "pairedTasks": 8,
+      "pairedZ": -1.8209,
+      "ci": {
+        "mean": -0.25,
+        "lower": -0.5416666666666667,
+        "upper": -0.041666666666666664,
+        "confidence": 0.95,
+        "significant": true
+      }
+    },
+    "inclusionai/ling-3.0-flash::E2 learning-equalcompute": {
+      "pairedTasks": 8,
+      "pairedZ": -0.4237,
+      "ci": {
+        "mean": -0.041666666666666664,
+        "lower": -0.20833333333333337,
+        "upper": 0.125,
+        "confidence": 0.95,
+        "significant": false
+      }
+    },
+    "mistralai/mistral-nemo::E1 cognitive-kernel": {
+      "pairedTasks": 8,
+      "pairedZ": 1,
+      "ci": {
+        "mean": 0.04166666666666667,
+        "lower": 0,
+        "upper": 0.125,
+        "confidence": 0.95,
+        "significant": false
+      }
+    },
+    "mistralai/mistral-nemo::E2 learning-equalcompute": {
+      "pairedTasks": 8,
+      "pairedZ": 1,
+      "ci": {
+        "mean": 0.04166666666666667,
+        "lower": 0,
+        "upper": 0.125,
+        "confidence": 0.95,
+        "significant": false
+      }
+    },
+    "nex-agi/nex-n2.6::E1 cognitive-kernel": {
+      "pairedTasks": 8,
+      "pairedZ": 0,
+      "ci": {
+        "mean": 0,
+        "lower": 0,
+        "upper": 0,
+        "confidence": 0.95,
+        "significant": false
+      }
+    },
+    "nex-agi/nex-n2.6::E2 learning-equalcompute": {
+      "pairedTasks": 8,
+      "pairedZ": 0,
+      "ci": {
+        "mean": 0,
+        "lower": 0,
+        "upper": 0,
+        "confidence": 0.95,
+        "significant": false
+      }
+    }
+  },
+  "allTrials": 432
+}

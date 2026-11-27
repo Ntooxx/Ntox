@@ -1,0 +1,6 @@
+{
+  "selectedComparison": "inclusionai/lingsante-3.1-air-vl::E1 cognitive-kernel",
+  "pairedZ": 1.5275,
+  "decision": "sealed confirmation with the arm named first in the selected comparison",
+  "sealedNotReadDuringSelection": true
+}

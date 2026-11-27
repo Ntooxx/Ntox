@@ -3,7 +3,7 @@
 **Date:** 2026-11-27
 **Branch:** `adaptive-runtime`
 **Baseline:** `dcf1cfefdf6add291f5aefe4f5c3c2eb8e21b29e` (tag `baseline-v0`)
-**Live run:** `e1e2-2026-11-27T10-30-44-399Z`
+**Live runs:** `e1e2-2026-11-27T10-30-44-399Z` (confirmatory design), `e1e2-2026-11-27T10-49-10-118Z` (six-model screening)
 **Status:** Engineering phases 0–6 are implemented. E1/E2 and one sealed confirmation were executed. No cognitive-layer or learning effect was detected at the pre-registered threshold. E3–E8 remain unevaluated.
 
 This document is bound by §1 of `road-to-adaptive-runtime.md`. No relative-percentage improvement, unpaired significance claim, generalisation, capability label or "state of the art" claim appears below.
@@ -19,7 +19,8 @@ This document is bound by §1 of `road-to-adaptive-runtime.md`. No relative-perc
 | Visual regression | `baseline/visual-regression.jsonl`, `desktop/baselines/*` | four no-change reruns | zero material pixel differences |
 | E1/E2 selection run | `e1e2-2026-11-27T10-30-44-399Z`, `results/<run>/selection-report.json`, `trials.jsonl` | 432 live trials, 2 models, 3 arms, 8 tasks, K=3, 3 seeds | no comparison cleared paired z ≥ 1.96 |
 | Sealed confirmation | freeze `seal-e9c642b1`, `results/<run>/sealed-report.json` | one score after decisions frozen | 6/8 tasks passed for the selected model/arm |
-| Result review | `reviews/e1e2-run-senior-review.md` | senior-engineering review skill | approve with conditions for null reporting; reject any capability claim |
+| Six-model screening | `e1e2-2026-11-27T10-49-10-118Z`, `results/<run>/selection-report.json` | 432 trials, 6 models, 1 seed (documented deviation) | no comparison cleared z ≥ 1.96 |
+| Result reviews | `reviews/e1e2-run-senior-review.md`, `reviews/six-model-screening-review.md` | senior-engineering review skill | approve null reporting with conditions; reject any capability claim |
 
 No evolved candidate was promoted. No cross-runtime arm was run: no DSH/Kilo CLI binaries were available.
 
@@ -66,6 +67,21 @@ All four CIs include 0. No direction is consistent across the two models for E1,
 ### Sealed confirmation
 
 Scored once after the decision file was frozen: freeze `seal-e9c642b1`, 6/8 tasks passed, model `deepseek/deepseek-chat`, arm `cognitive`, timestamp `2026-11-27T10:33:14.769Z`. This is a single confirmation score with no paired sealed baseline, so it does not by itself support a capability claim.
+
+---
+
+## Six-model screening (one seed, 24 trials per cell)
+
+| Model | kernel-only | cognitive | equal-compute no-learning | E1 paired z | E2 paired z |
+|---|---:|---:|---:|---:|---:|
+| tencent/hy4-flash | 15/24 | 13/24 | 15/24 | +1.0000 | +1.0000 |
+| inclusionai/lingsante-3.1-air-vl | 12/24 | 10/24 | 11/24 | +1.5275 | +0.5517 |
+| inclusionai/ling-3.1-flash | 6/24 | 7/24 | 10/24 | −0.4237 | +1.4256 |
+| inclusionai/ling-3.0-flash | 8/24 | 14/24 | 13/24 | −1.8209 | −0.4237 |
+| mistralai/mistral-nemo | 6/24 | 5/24 | 6/24 | +1.0000 | +1.0000 |
+| nex-agi/nex-n2.6 | 15/24 | 15/24 | 15/24 | 0 | 0 |
+
+The largest positive paired z was +1.5275 (lingsante E1), below the pre-registered 1.96. `ling-3.0-flash` E1 had paired z −1.8209 with 95% CI [−0.5417, −0.0417], an observed degradation on that model. One infrastructure failure occurred in `tencent/hy4-flash::cognitive` and was counted in the denominator. No sealed score was requested in this screening. Full report: `results/e1e2-2026-11-27T10-49-10-118Z/run-report.md`.
 
 ---
 

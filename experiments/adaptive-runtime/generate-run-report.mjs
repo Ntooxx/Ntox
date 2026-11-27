@@ -52,26 +52,36 @@ if (sealed) {
 lines.push("## Interpretation and null-result treatment", "");
 const cleared = Object.entries(selection.comparisons).filter(([, cmp]) => cmp.pairedZ >= 1.96);
 if (cleared.length === 0) {
-  lines.push("No selection comparison cleared the pre-registered paired threshold. Both E1 and E2 are reported as null for this run; no cognitive-layer or learning claim is made.", "");
-} else {
+  lines.push("No selection comparison cleared the pre-registered paired threshold for a positive effect. E1 and E2 are reported as null for this run; no cognitive-layer or learning claim is made.", "");
+}
+const negative = Object.entries(selection.comparisons).filter(([, cmp]) => cmp.ci.upper < 0);
+if (negative.length) {
+  for (const [key, cmp] of negative) {
+    lines.push(`- ${key}: paired z ${safe(cmp.pairedZ)}, 95% CI [${safe(cmp.ci.lower)}, ${safe(cmp.ci.upper)}]. The direction is negative and the CI does not include 0; this is an observed degradation on this model, not a credit.`);
+  }
+  lines.push("");
+}
+if (cleared.length > 0) {
   for (const [key, cmp] of cleared) {
     lines.push(`- ${key}: paired z ${safe(cmp.pairedZ)}, 95% CI [${safe(cmp.ci.lower)}, ${safe(cmp.ci.upper)}]. This is a selection-set observation on the two tested models only; it is not generalised beyond them.`);
   }
   lines.push("");
 }
-lines.push("The sealed result is a single confirmation score, not a paired comparison. E3/E4 remain unevaluated: no evolved candidate was promoted and no cross-runtime arm was run (no DSH/Kilo binaries were available).", "");
+lines.push(sealed
+  ? "The sealed result is a single confirmation score, not a paired comparison. E3/E4 remain unevaluated: no evolved candidate was promoted and no cross-runtime arm was run (no DSH/Kilo binaries were available)."
+  : "No sealed score was requested in this screening. E3/E4 remain unevaluated: no evolved candidate was promoted and no cross-runtime arm was run (no DSH/Kilo binaries were available).", "");
 lines.push("## Cost accounting", "");
 lines.push("Costs are the API-reported `usage.cost` values summed per arm. No latency claim is made. Filler tokens were matched by whitespace-token estimate; exact API token counts are reported per arm.", "");
 lines.push("## Skeptical checklist", "");
 for (const item of [
   "Selection and sealed sets disjoint: yes (different IDs and inputs).",
-  "Sealed test read during selection: no; freeze happened after the selection decision was written.",
+  selection.design?.sealedEnabled ? "Sealed test read during selection: no; freeze happened after the selection decision was written." : "No sealed access in this screening; the scorer was not invoked.",
   "Equal-compute no-learning arm: present; token totals reported above.",
   "Paired per task with CI: yes for E1/E2 selection comparisons.",
-  "Seeds and attempts: 3 seeds, 3 attempts per task, pre-registered.",
+  `Seeds and attempts: ${selection.design?.seeds?.length ?? 3} seed(s), ${selection.design?.attemptsPerTask ?? 3} attempts per task.`,
   "Infra failures: counted in the denominator; no silent drops.",
   "Negative results: reported above when a comparison did not clear the threshold.",
-  "Generalisation: limited to the two named models; no runtime transfer claim.",
+  `Generalisation: limited to the ${selection.models.length} named models; no runtime transfer claim.`,
   "Forbidden language: none used; no relative-percentage or capability claim.",
 ]) lines.push(`- ${item}`);
 lines.push("");
