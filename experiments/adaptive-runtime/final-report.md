@@ -34,7 +34,7 @@ This document is bound by §1 of `road-to-adaptive-runtime.md`. No relative-perc
 | E2 tightened replication | `e2-tightened-2026-11-27T13-37-29-122Z`, `results/<run>/e2-report.json` | v12 pre-registration; exact tokenizer-level filler; 24 trials per arm per model | both comparisons null; USD 0.00512138; prompt/completion token split reported |
 | Result reviews | `reviews/e1e2-run-senior-review.md`, `reviews/six-model-screening-review.md`, `reviews/lingsante-sealed-review.md`, `reviews/paired-sealed-senior-review.md`, `reviews/e5-physiology-senior-review.md`, `reviews/e7-branching-senior-review.md`, `reviews/e7-v8-invalid-run-review.md`, `reviews/e7-v9-senior-review.md`, `reviews/e3-gate-mechanics-senior-review.md`, `reviews/e6-judge-senior-review.md`, `reviews/e2-tightened-senior-review.md` | senior-engineering review skill, operator-delegated | approve null/observation/invalidity/mechanics reporting with conditions; reject any capability claim |
 
-No evolved candidate was promoted. No cross-runtime arm was run: no DSH/Kilo CLI binaries were available.
+No real candidate was promoted. No cross-runtime arm was run; `runtime-availability-check.md` finds that real DSH/Kilo CLIs are obtainable but blocked by a DSH v4 message-format incompatibility and a Kilo protocol with no real implementation. Gate promotion and rollback mechanics were exercised only with a clearly synthetic candidate.
 
 ---
 
@@ -45,12 +45,12 @@ No evolved candidate was promoted. No cross-runtime arm was run: no DSH/Kilo CLI
 | E0 | Observed, pass | Baseline and post-engineering commands exit 0 |
 | E1 | **Run** | Null at the pre-registered threshold. Best paired z = 0.4237 (deepseek-chat, cognitive − kernel-only); gpt-4o-mini paired z = −1.0. Both CIs include 0. Paired sealed comparison also null (below) |
 | E2 | **Run** | Null. gpt-4o-mini z = 0, deepseek-chat z = −1.3229; tightened-control replication also null (z = 0 and 0.5692). All CIs include 0 |
-| E3 | Not run | No evolved candidate; G2 not evaluated in a live run |
-| E4 | Not run | No DSH/Kilo binaries; no transfer claim |
+| E3 | **Mechanics only** | No real candidate with a measured effect. G2 rejection verified on real trials; G3/G4 signing and rollback verified synthetically; no promotion |
+| E4 | Not run | No working second runtime. CLIs are obtainable but blocked by DSH v4 message format and Kilo protocol mismatch; no transfer claim |
 | E5 | **Run** | Null. lingsante 4/8 → 5/8 for both treatment contrasts (z = 1.0, CI [0, 0.375]); deepseek 6/8 → 6/8 (z = 0) |
 | E6 | **Run with model judge** | Judge mean rank r = 0.9000 vs random −0.2000 and heuristic 0.6667 on 6 synthetic traces; not an independent-human evaluation, no faithfulness claim |
 | E7 | **Run** | v7 degenerate, v8 invalid/unscored. v9 valid: deepseek 6/8 vs 6/8 (z = 0); gpt-4o-mini 3/8 vs 2/8 (z = −1.0, CI [−0.375, 0]). null, no capability claim |
-| E8 | Unit-level only | All promotion attempts in tests; no live promotion |
+| E8 | **Mechanics only** | Unit tests plus synthetic gate-mechanics run: signed candidates and byte-identical rollback verified; no real promotion |
 
 ### Absolute selection results (72 trials per cell)
 
