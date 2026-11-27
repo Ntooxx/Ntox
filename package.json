@@ -13,6 +13,10 @@
       "types": "./dist/cognition/index.d.ts",
       "import": "./dist/cognition/index.js"
     },
+    "./kernel": {
+      "types": "./dist/kernel/index.d.ts",
+      "import": "./dist/kernel/index.js"
+    },
     "./alive": {
       "types": "./dist/alive/index.d.ts",
       "import": "./dist/alive/index.js"
@@ -81,6 +85,8 @@
     "harness:build": "npm run build && npm run build --prefix harness/ntox-harness",
     "harness:test": "npm run harness:build && npm run test --prefix harness/ntox-harness",
     "harness:cli": "node harness/ntox-harness/dist/cli.js",
+    "runtime:build": "npm run build && npm run build --prefix integrations/deepseek-harness && npm run build --prefix integrations/kilo",
+    "runtime:test": "npm run runtime:build && npm run typecheck --prefix integrations/deepseek-harness && npm run typecheck --prefix integrations/kilo && npm run test --prefix integrations/deepseek-harness",
     "eval:dsh-proof": "npm run build --prefix integrations/deepseek-harness && node integrations/deepseek-harness/scripts/run-proof.mjs",
     "eval:dsh-proof-local": "npm run build --prefix integrations/deepseek-harness && node integrations/deepseek-harness/scripts/run-local-proof.mjs"
   },

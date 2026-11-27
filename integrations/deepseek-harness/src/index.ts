@@ -7,6 +7,7 @@ import type { ToolExecution, ToolExecutionResult } from "@deepseek-ai/dsh-tools"
 import z from "@deepseek-ai/schemastery";
 import { createCognitiveLayer, extractCorrection, isUserCorrection } from "ntox/cognition";
 import type { CognitiveLayer, CognitiveLayerOptions } from "ntox/cognition";
+import type { ExecutionRuntime } from "ntox/kernel";
 
 export const name = "ntox-cognition";
 export const inject = ["agents", "tools"];
@@ -72,6 +73,10 @@ function stateKey(sessionId: string, turn: number): string {
   return `${sessionId}:${turn}`;
 }
 
+function isRecordArgs(value: unknown): value is Record<string, unknown> {
+  return typeof value === "object" && value !== null && !Array.isArray(value);
+}
+
 function correctionFor(userMessage: string, previousAssistantResponse?: string): TurnState["correction"] {
   if (!isUserCorrection(userMessage)) return undefined;
   const assignmentKeys = [...userMessage.matchAll(/\b([a-z][a-z0-9_-]*)\s*=/gi)].map((match) => match[1]);
@@ -96,12 +101,17 @@ function layerOptions(config: Config): CognitiveLayerOptions {
   };
 }
 
-export function apply(ctx: Context, config: Config = {}): void {
+export function apply(ctx: Context, config: Config = {}, runtime?: ExecutionRuntime): void {
   const layer = createCognitiveLayer(layerOptions(config));
-  registerCognitiveLayer(ctx, layer);
+  registerCognitiveLayer(ctx, layer, runtime);
 }
 
-export function registerCognitiveLayer(ctx: Context, layer: CognitiveLayer): void {
+/**
+ * The optional runtime receives the same lifecycle steps the plugin already
+ * derives for `beforeStep`/`afterTool`/`afterTurn`. Event shaping, policy gating
+ * and recording live in the shared adapter; this plugin only translates.
+ */
+export function registerCognitiveLayer(ctx: Context, layer: CognitiveLayer, runtime?: ExecutionRuntime): void {
   const turns = new Map<string, TurnState>();
   const toolWork = new Map<string, Promise<void>>();
   const lastAssistantResponses = new Map<string, string>();
@@ -123,6 +133,13 @@ export function registerCognitiveLayer(ctx: Context, layer: CognitiveLayer): voi
       ctx.logger.warn(`ntox-cognition context completed with errors: ${context.diagnostics.errors.join("; ")}`);
     }
     const sessionId = String(agent.id);
+    runtime?.observe(`${sessionId}:${turn}`, {
+      kind: "beforeStep",
+      sessionId,
+      turnId,
+      userMessage,
+      attribution: { activeSections: context.sections.map((section) => section.name) },
+    });
     turns.set(stateKey(sessionId, turn), {
       userMessage,
       assistantResponse: "",
@@ -148,15 +165,25 @@ export function registerCognitiveLayer(ctx: Context, layer: CognitiveLayer): voi
     const key = stateKey(String(agent.id), turn);
     const previous = toolWork.get(key) ?? Promise.resolve();
     const next = previous
-      .then(() =>
-        layer.afterTool({
-          sessionId: String(agent.id),
+      .then(async () => {
+        const sessionId = String(agent.id);
+        await layer.afterTool({
+          sessionId,
           turnId: String(turn),
           toolName: exec.name,
           success: !result.isError,
           ...(result.isError ? { error: result.error.message } : {}),
-        }),
-      )
+        });
+        runtime?.observe(`${sessionId}:${turn}`, {
+          kind: "afterTool",
+          sessionId,
+          turnId: String(turn),
+          toolName: exec.name,
+          success: !result.isError,
+          ...(result.isError ? { error: result.error.message } : {}),
+          toolCall: { name: exec.name, args: isRecordArgs(exec.arguments) ? exec.arguments : {} },
+        });
+      })
       .catch((error: unknown) => {
         ctx.logger.warn(`ntox-cognition tool observer failed: ${String(error)}`);
       });
@@ -186,6 +213,14 @@ export function registerCognitiveLayer(ctx: Context, layer: CognitiveLayer): voi
         userMessage: state.userMessage,
         assistantResponse: state.assistantResponse,
         ...(state.correction ? { correction: state.correction } : {}),
+      });
+      runtime?.observe(`${String(session.id)}:${event.data.turn}`, {
+        kind: "afterTurn",
+        sessionId: String(session.id),
+        turnId: String(event.data.turn),
+        userMessage: state.userMessage,
+        assistantResponse: state.assistantResponse,
+        attribution: { memoryIds: learning.memoryId ? [learning.memoryId] : [] },
       });
       if (state.assistantResponse) {
         lastAssistantResponses.set(String(session.id), state.assistantResponse);
