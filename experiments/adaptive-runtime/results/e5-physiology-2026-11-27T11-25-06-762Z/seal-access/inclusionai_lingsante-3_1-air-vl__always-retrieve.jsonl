@@ -1,0 +1,10 @@
+{"at":"2026-11-27T11:25:06.816Z","action":"freeze","freezeId":"seal-b64dc6d7","decisionsHash":"6c7f041d03d05f8e5c75733b479ef1fa37b993766cb1e39acd1ace0cbdacca2f"}
+{"at":"2026-11-27T11:30:01.949Z","action":"verify","freezeId":"seal-b64dc6d7","taskId":"seal-01","passed":false,"infraFailure":false}
+{"at":"2026-11-27T11:30:01.986Z","action":"verify","freezeId":"seal-b64dc6d7","taskId":"seal-02","passed":true,"infraFailure":false}
+{"at":"2026-11-27T11:30:02.027Z","action":"verify","freezeId":"seal-b64dc6d7","taskId":"seal-03","passed":true,"infraFailure":false}
+{"at":"2026-11-27T11:30:02.065Z","action":"verify","freezeId":"seal-b64dc6d7","taskId":"seal-04","passed":false,"infraFailure":false}
+{"at":"2026-11-27T11:30:02.103Z","action":"verify","freezeId":"seal-b64dc6d7","taskId":"seal-05","passed":true,"infraFailure":false}
+{"at":"2026-11-27T11:30:02.140Z","action":"verify","freezeId":"seal-b64dc6d7","taskId":"seal-06","passed":false,"infraFailure":false}
+{"at":"2026-11-27T11:30:02.177Z","action":"verify","freezeId":"seal-b64dc6d7","taskId":"seal-07","passed":false,"infraFailure":false}
+{"at":"2026-11-27T11:30:02.215Z","action":"verify","freezeId":"seal-b64dc6d7","taskId":"seal-08","passed":true,"infraFailure":false}
+{"at":"2026-11-27T11:30:02.216Z","action":"score","freezeId":"seal-b64dc6d7","runId":"e5-physiology-2026-11-27T11-25-06-762Z::inclusionai/lingsante-3.1-air-vl::always-retrieve","passed":4,"total":8}

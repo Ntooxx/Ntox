@@ -1,0 +1,10 @@
+{"at":"2026-11-27T11:30:59.374Z","action":"freeze","freezeId":"seal-a259d973","decisionsHash":"7a40feedb0225e8585b5960db6c96746370250cb57c29e54bc905e87c05b0703"}
+{"at":"2026-11-27T11:36:41.852Z","action":"verify","freezeId":"seal-a259d973","taskId":"seal-01","passed":false,"infraFailure":false}
+{"at":"2026-11-27T11:36:41.888Z","action":"verify","freezeId":"seal-a259d973","taskId":"seal-02","passed":true,"infraFailure":false}
+{"at":"2026-11-27T11:36:41.923Z","action":"verify","freezeId":"seal-a259d973","taskId":"seal-03","passed":true,"infraFailure":false}
+{"at":"2026-11-27T11:36:41.957Z","action":"verify","freezeId":"seal-a259d973","taskId":"seal-04","passed":true,"infraFailure":false}
+{"at":"2026-11-27T11:36:41.993Z","action":"verify","freezeId":"seal-a259d973","taskId":"seal-05","passed":true,"infraFailure":false}
+{"at":"2026-11-27T11:36:42.029Z","action":"verify","freezeId":"seal-a259d973","taskId":"seal-06","passed":false,"infraFailure":false}
+{"at":"2026-11-27T11:36:42.066Z","action":"verify","freezeId":"seal-a259d973","taskId":"seal-07","passed":true,"infraFailure":false}
+{"at":"2026-11-27T11:36:42.101Z","action":"verify","freezeId":"seal-a259d973","taskId":"seal-08","passed":true,"infraFailure":false}
+{"at":"2026-11-27T11:36:42.102Z","action":"score","freezeId":"seal-a259d973","runId":"e7-branching-2026-11-27T11-30-59-211Z::deepseek/deepseek-chat::K3","passed":6,"total":8}

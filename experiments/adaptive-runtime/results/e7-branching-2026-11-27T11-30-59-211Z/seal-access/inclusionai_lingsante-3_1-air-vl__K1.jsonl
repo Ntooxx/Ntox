@@ -1,0 +1,10 @@
+{"at":"2026-11-27T11:30:59.258Z","action":"freeze","freezeId":"seal-e3407531","decisionsHash":"7a40feedb0225e8585b5960db6c96746370250cb57c29e54bc905e87c05b0703"}
+{"at":"2026-11-27T11:36:40.861Z","action":"verify","freezeId":"seal-e3407531","taskId":"seal-01","passed":false,"infraFailure":false}
+{"at":"2026-11-27T11:36:40.897Z","action":"verify","freezeId":"seal-e3407531","taskId":"seal-02","passed":true,"infraFailure":false}
+{"at":"2026-11-27T11:36:40.931Z","action":"verify","freezeId":"seal-e3407531","taskId":"seal-03","passed":true,"infraFailure":false}
+{"at":"2026-11-27T11:36:40.966Z","action":"verify","freezeId":"seal-e3407531","taskId":"seal-04","passed":true,"infraFailure":false}
+{"at":"2026-11-27T11:36:41.002Z","action":"verify","freezeId":"seal-e3407531","taskId":"seal-05","passed":true,"infraFailure":false}
+{"at":"2026-11-27T11:36:41.035Z","action":"verify","freezeId":"seal-e3407531","taskId":"seal-06","passed":false,"infraFailure":false}
+{"at":"2026-11-27T11:36:41.070Z","action":"verify","freezeId":"seal-e3407531","taskId":"seal-07","passed":true,"infraFailure":false}
+{"at":"2026-11-27T11:36:41.105Z","action":"verify","freezeId":"seal-e3407531","taskId":"seal-08","passed":true,"infraFailure":false}
+{"at":"2026-11-27T11:36:41.106Z","action":"score","freezeId":"seal-e3407531","runId":"e7-branching-2026-11-27T11-30-59-211Z::inclusionai/lingsante-3.1-air-vl::K1","passed":6,"total":8}

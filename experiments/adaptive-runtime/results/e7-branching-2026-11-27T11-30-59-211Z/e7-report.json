@@ -1,0 +1,505 @@
+{
+  "runId": "e7-branching-2026-11-27T11-30-59-211Z",
+  "codeCommit": "46d423fd1218c7df288f6c51be2c4ef6491708bb",
+  "artifactCommit": "e3cb5bfb312094b94cae6f127889e75c70f63c44",
+  "decisionsFile": "preregistration-v7-e7-branching.md",
+  "decisionsHash": "7a40feedb0225e8585b5960db6c96746370250cb57c29e54bc905e87c05b0703",
+  "tokenHash": "21f1aa93e6b1a89262d44328273f7b27892b45fc61d1ef003ef6253bad47a260",
+  "suiteHash": "6ff8d51c145c4ddd8c8701892725c881e9f147209e29b12ed0ed3a10ba414d01",
+  "verifierHash": "2dd63bc4ae10be8035c7a35025aa07ba2af8b779e69c51fcda07789cde56370c",
+  "suiteReviewedBy": "operator-authorized senior-engineering-review skill, 2026-11-27",
+  "design": {
+    "k": 3,
+    "tokensPerBranch": 12,
+    "riskWeight": 0.5,
+    "temperature": 0.5,
+    "procedures": {
+      "direct": "Solve the task directly and output only the final answer.",
+      "verify": "Solve the task, recompute the result a second way, then output only the final answer.",
+      "steps": "Work through the required steps briefly, then output only the final answer."
+    },
+    "worldSeed": 101,
+    "answerSeed": 101
+  },
+  "cells": [
+    {
+      "model": "inclusionai/lingsante-3.1-air-vl",
+      "arm": "K1",
+      "freezeId": "seal-e3407531",
+      "passed": 6,
+      "total": 8,
+      "perTask": [
+        {
+          "taskId": "seal-01",
+          "passed": false,
+          "infraFailure": false
+        },
+        {
+          "taskId": "seal-02",
+          "passed": true,
+          "infraFailure": false
+        },
+        {
+          "taskId": "seal-03",
+          "passed": true,
+          "infraFailure": false
+        },
+        {
+          "taskId": "seal-04",
+          "passed": true,
+          "infraFailure": false
+        },
+        {
+          "taskId": "seal-05",
+          "passed": true,
+          "infraFailure": false
+        },
+        {
+          "taskId": "seal-06",
+          "passed": false,
+          "infraFailure": false
+        },
+        {
+          "taskId": "seal-07",
+          "passed": true,
+          "infraFailure": false
+        },
+        {
+          "taskId": "seal-08",
+          "passed": true,
+          "infraFailure": false
+        }
+      ],
+      "harness": {
+        "equalBudget": false,
+        "tokens": 3005,
+        "paddedTokens": 192,
+        "memory": {
+          "planner": 32,
+          "worldModel": 32
+        }
+      }
+    },
+    {
+      "model": "inclusionai/lingsante-3.1-air-vl",
+      "arm": "K3",
+      "freezeId": "seal-3c2ea497",
+      "passed": 6,
+      "total": 8,
+      "perTask": [
+        {
+          "taskId": "seal-01",
+          "passed": false,
+          "infraFailure": false
+        },
+        {
+          "taskId": "seal-02",
+          "passed": true,
+          "infraFailure": false
+        },
+        {
+          "taskId": "seal-03",
+          "passed": true,
+          "infraFailure": false
+        },
+        {
+          "taskId": "seal-04",
+          "passed": true,
+          "infraFailure": false
+        },
+        {
+          "taskId": "seal-05",
+          "passed": true,
+          "infraFailure": false
+        },
+        {
+          "taskId": "seal-06",
+          "passed": false,
+          "infraFailure": false
+        },
+        {
+          "taskId": "seal-07",
+          "passed": true,
+          "infraFailure": false
+        },
+        {
+          "taskId": "seal-08",
+          "passed": true,
+          "infraFailure": false
+        }
+      ],
+      "harness": {
+        "equalBudget": false,
+        "tokens": 3096,
+        "paddedTokens": 0,
+        "memory": {
+          "planner": 32,
+          "worldModel": 32
+        }
+      }
+    },
+    {
+      "model": "deepseek/deepseek-chat",
+      "arm": "K1",
+      "freezeId": "seal-e286223c",
+      "passed": 6,
+      "total": 8,
+      "perTask": [
+        {
+          "taskId": "seal-01",
+          "passed": false,
+          "infraFailure": false
+        },
+        {
+          "taskId": "seal-02",
+          "passed": true,
+          "infraFailure": false
+        },
+        {
+          "taskId": "seal-03",
+          "passed": true,
+          "infraFailure": false
+        },
+        {
+          "taskId": "seal-04",
+          "passed": true,
+          "infraFailure": false
+        },
+        {
+          "taskId": "seal-05",
+          "passed": true,
+          "infraFailure": false
+        },
+        {
+          "taskId": "seal-06",
+          "passed": false,
+          "infraFailure": false
+        },
+        {
+          "taskId": "seal-07",
+          "passed": true,
+          "infraFailure": false
+        },
+        {
+          "taskId": "seal-08",
+          "passed": true,
+          "infraFailure": false
+        }
+      ],
+      "harness": {
+        "equalBudget": false,
+        "tokens": 1391,
+        "paddedTokens": 192,
+        "memory": {
+          "planner": 32,
+          "worldModel": 32
+        }
+      }
+    },
+    {
+      "model": "deepseek/deepseek-chat",
+      "arm": "K3",
+      "freezeId": "seal-a259d973",
+      "passed": 6,
+      "total": 8,
+      "perTask": [
+        {
+          "taskId": "seal-01",
+          "passed": false,
+          "infraFailure": false
+        },
+        {
+          "taskId": "seal-02",
+          "passed": true,
+          "infraFailure": false
+        },
+        {
+          "taskId": "seal-03",
+          "passed": true,
+          "infraFailure": false
+        },
+        {
+          "taskId": "seal-04",
+          "passed": true,
+          "infraFailure": false
+        },
+        {
+          "taskId": "seal-05",
+          "passed": true,
+          "infraFailure": false
+        },
+        {
+          "taskId": "seal-06",
+          "passed": false,
+          "infraFailure": false
+        },
+        {
+          "taskId": "seal-07",
+          "passed": true,
+          "infraFailure": false
+        },
+        {
+          "taskId": "seal-08",
+          "passed": true,
+          "infraFailure": false
+        }
+      ],
+      "harness": {
+        "equalBudget": false,
+        "tokens": 1567,
+        "paddedTokens": 0,
+        "memory": {
+          "planner": 32,
+          "worldModel": 32
+        }
+      }
+    }
+  ],
+  "chosenByModel": {
+    "inclusionai/lingsante-3.1-air-vl": [
+      {
+        "taskId": "seal-01",
+        "arm": "K1",
+        "chosen": "direct",
+        "k": 1
+      },
+      {
+        "taskId": "seal-02",
+        "arm": "K1",
+        "chosen": "direct",
+        "k": 1
+      },
+      {
+        "taskId": "seal-03",
+        "arm": "K1",
+        "chosen": "direct",
+        "k": 1
+      },
+      {
+        "taskId": "seal-04",
+        "arm": "K1",
+        "chosen": "direct",
+        "k": 1
+      },
+      {
+        "taskId": "seal-05",
+        "arm": "K1",
+        "chosen": "direct",
+        "k": 1
+      },
+      {
+        "taskId": "seal-06",
+        "arm": "K1",
+        "chosen": "direct",
+        "k": 1
+      },
+      {
+        "taskId": "seal-07",
+        "arm": "K1",
+        "chosen": "direct",
+        "k": 1
+      },
+      {
+        "taskId": "seal-08",
+        "arm": "K1",
+        "chosen": "direct",
+        "k": 1
+      },
+      {
+        "taskId": "seal-01",
+        "arm": "K3",
+        "chosen": "direct",
+        "k": 3
+      },
+      {
+        "taskId": "seal-02",
+        "arm": "K3",
+        "chosen": "direct",
+        "k": 3
+      },
+      {
+        "taskId": "seal-03",
+        "arm": "K3",
+        "chosen": "direct",
+        "k": 3
+      },
+      {
+        "taskId": "seal-04",
+        "arm": "K3",
+        "chosen": "direct",
+        "k": 3
+      },
+      {
+        "taskId": "seal-05",
+        "arm": "K3",
+        "chosen": "direct",
+        "k": 3
+      },
+      {
+        "taskId": "seal-06",
+        "arm": "K3",
+        "chosen": "direct",
+        "k": 3
+      },
+      {
+        "taskId": "seal-07",
+        "arm": "K3",
+        "chosen": "direct",
+        "k": 3
+      },
+      {
+        "taskId": "seal-08",
+        "arm": "K3",
+        "chosen": "direct",
+        "k": 3
+      }
+    ],
+    "deepseek/deepseek-chat": [
+      {
+        "taskId": "seal-01",
+        "arm": "K1",
+        "chosen": "direct",
+        "k": 1
+      },
+      {
+        "taskId": "seal-02",
+        "arm": "K1",
+        "chosen": "direct",
+        "k": 1
+      },
+      {
+        "taskId": "seal-03",
+        "arm": "K1",
+        "chosen": "direct",
+        "k": 1
+      },
+      {
+        "taskId": "seal-04",
+        "arm": "K1",
+        "chosen": "direct",
+        "k": 1
+      },
+      {
+        "taskId": "seal-05",
+        "arm": "K1",
+        "chosen": "direct",
+        "k": 1
+      },
+      {
+        "taskId": "seal-06",
+        "arm": "K1",
+        "chosen": "direct",
+        "k": 1
+      },
+      {
+        "taskId": "seal-07",
+        "arm": "K1",
+        "chosen": "direct",
+        "k": 1
+      },
+      {
+        "taskId": "seal-08",
+        "arm": "K1",
+        "chosen": "direct",
+        "k": 1
+      },
+      {
+        "taskId": "seal-01",
+        "arm": "K3",
+        "chosen": "direct",
+        "k": 3
+      },
+      {
+        "taskId": "seal-02",
+        "arm": "K3",
+        "chosen": "direct",
+        "k": 3
+      },
+      {
+        "taskId": "seal-03",
+        "arm": "K3",
+        "chosen": "direct",
+        "k": 3
+      },
+      {
+        "taskId": "seal-04",
+        "arm": "K3",
+        "chosen": "direct",
+        "k": 3
+      },
+      {
+        "taskId": "seal-05",
+        "arm": "K3",
+        "chosen": "direct",
+        "k": 3
+      },
+      {
+        "taskId": "seal-06",
+        "arm": "K3",
+        "chosen": "direct",
+        "k": 3
+      },
+      {
+        "taskId": "seal-07",
+        "arm": "K3",
+        "chosen": "direct",
+        "k": 3
+      },
+      {
+        "taskId": "seal-08",
+        "arm": "K3",
+        "chosen": "direct",
+        "k": 3
+      }
+    ]
+  },
+  "comparisons": [
+    {
+      "model": "inclusionai/lingsante-3.1-air-vl",
+      "baselinePassed": 6,
+      "treatmentPassed": 6,
+      "total": 8,
+      "meanDifference": 0,
+      "pairedZ": 0,
+      "ci": {
+        "lower": 0,
+        "upper": 0
+      },
+      "thresholdCleared": false
+    },
+    {
+      "model": "deepseek/deepseek-chat",
+      "baselinePassed": 6,
+      "treatmentPassed": 6,
+      "total": 8,
+      "meanDifference": 0,
+      "pairedZ": 0,
+      "ci": {
+        "lower": 0,
+        "upper": 0
+      },
+      "thresholdCleared": false
+    }
+  ],
+  "costUsd": 0.00616972,
+  "treatmentValidityDisclosure": {
+    "worldImaginations": 64,
+    "parseFallbacks": 32,
+    "parseFallbackModel": "inclusionai/lingsante-3.1-air-vl",
+    "worldRetrySuccesses": 64,
+    "answerRetrySuccesses": 9,
+    "chosenActions": { "inclusionai/lingsante-3.1-air-vl": "direct 16/16", "deepseek/deepseek-chat": "direct 16/16" },
+    "note": "All 32 lingsante world-model estimates were unparseable and fell back to progress=risk=0.5, so its three candidates tied and planBranching chose 'direct' by its declared tie-break. Deepseek's estimates parsed but also selected 'direct' on all 8 K=3 tasks. Consequently the K=3 arm applied the same procedure as K=1 on every task: the paired null compares extra world-model calls, not a change of selected procedure. Empty-content model responses were retried up to two times and charged; retry_success marks the first non-empty attempt. This run does not establish whether branch-based procedure selection helps."
+  },
+  "decision": "NULL: no model cleared the pre-registered threshold",
+  "limitations": [
+    "Eight hand-constructed deterministic tasks with unvalidated solvability and difficulty",
+    "Arms differ in both number of imagined branches and the procedure that may be selected; not a pure K manipulation",
+    "The world model is the same model that answers; imagination compute is part of the treatment",
+    "Equal budget holds at harness accounting level, not API token level; K=3 makes more model calls",
+    "Progress and risk estimates are self-reported and uncalibrated",
+    "K=1 answer per task; no latency analysis",
+    "Senior review is agent-performed under explicit operator delegation, not independent human review",
+    "No second runtime: no DSH/Kilo CLI binary available"
+  ]
+}

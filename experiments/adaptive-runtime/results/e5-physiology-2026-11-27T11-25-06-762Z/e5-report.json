@@ -1,0 +1,483 @@
+{
+  "runId": "e5-physiology-2026-11-27T11-25-06-762Z",
+  "codeCommit": "46d423fd1218c7df288f6c51be2c4ef6491708bb",
+  "artifactCommit": "e3cb5bfb312094b94cae6f127889e75c70f63c44",
+  "decisionsFile": "preregistration-v6-e5-physiology.md",
+  "decisionsHash": "6c7f041d03d05f8e5c75733b479ef1fa37b993766cb1e39acd1ace0cbdacca2f",
+  "tokenHash": "44173f02770f68cc6d5cab5be7c07d781d113842e73b0ff56284e7ce048082fd",
+  "suiteHash": "6ff8d51c145c4ddd8c8701892725c881e9f147209e29b12ed0ed3a10ba414d01",
+  "verifierHash": "2dd63bc4ae10be8035c7a35025aa07ba2af8b779e69c51fcda07789cde56370c",
+  "suiteReviewedBy": "operator-authorized senior-engineering-review skill, 2026-11-27",
+  "armOptions": {
+    "intervalTasks": 4,
+    "retrievalLimit": 3,
+    "retrievalCost": 0.2
+  },
+  "uncertaintySchedule": "0.9 for even task index, 0.1 for odd task index",
+  "episodes": [
+    "the ledger value for harbor is blue-ember",
+    "the ledger value for cedar is navy-ember",
+    "ledger verification guidance for ember"
+  ],
+  "cells": [
+    {
+      "model": "inclusionai/lingsante-3.1-air-vl",
+      "arm": "always-retrieve",
+      "freezeId": "seal-b64dc6d7",
+      "passed": 4,
+      "total": 8,
+      "perTask": [
+        {
+          "taskId": "seal-01",
+          "passed": false,
+          "infraFailure": false
+        },
+        {
+          "taskId": "seal-02",
+          "passed": true,
+          "infraFailure": false
+        },
+        {
+          "taskId": "seal-03",
+          "passed": true,
+          "infraFailure": false
+        },
+        {
+          "taskId": "seal-04",
+          "passed": false,
+          "infraFailure": false
+        },
+        {
+          "taskId": "seal-05",
+          "passed": true,
+          "infraFailure": false
+        },
+        {
+          "taskId": "seal-06",
+          "passed": false,
+          "infraFailure": false
+        },
+        {
+          "taskId": "seal-07",
+          "passed": false,
+          "infraFailure": false
+        },
+        {
+          "taskId": "seal-08",
+          "passed": true,
+          "infraFailure": false
+        }
+      ],
+      "harness": {
+        "equalCompute": true,
+        "tokens": 2843,
+        "storeSizeBytes": 294,
+        "retryLoops": 0,
+        "consolidation": []
+      }
+    },
+    {
+      "model": "inclusionai/lingsante-3.1-air-vl",
+      "arm": "gated",
+      "freezeId": "seal-003dcd3e",
+      "passed": 5,
+      "total": 8,
+      "perTask": [
+        {
+          "taskId": "seal-01",
+          "passed": false,
+          "infraFailure": false
+        },
+        {
+          "taskId": "seal-02",
+          "passed": true,
+          "infraFailure": false
+        },
+        {
+          "taskId": "seal-03",
+          "passed": true,
+          "infraFailure": false
+        },
+        {
+          "taskId": "seal-04",
+          "passed": true,
+          "infraFailure": false
+        },
+        {
+          "taskId": "seal-05",
+          "passed": true,
+          "infraFailure": false
+        },
+        {
+          "taskId": "seal-06",
+          "passed": false,
+          "infraFailure": false
+        },
+        {
+          "taskId": "seal-07",
+          "passed": false,
+          "infraFailure": false
+        },
+        {
+          "taskId": "seal-08",
+          "passed": true,
+          "infraFailure": false
+        }
+      ],
+      "harness": {
+        "equalCompute": true,
+        "tokens": 2971,
+        "storeSizeBytes": 294,
+        "retryLoops": 0,
+        "consolidation": []
+      }
+    },
+    {
+      "model": "inclusionai/lingsante-3.1-air-vl",
+      "arm": "gated+sleep",
+      "freezeId": "seal-8fd3e169",
+      "passed": 5,
+      "total": 8,
+      "perTask": [
+        {
+          "taskId": "seal-01",
+          "passed": false,
+          "infraFailure": false
+        },
+        {
+          "taskId": "seal-02",
+          "passed": true,
+          "infraFailure": false
+        },
+        {
+          "taskId": "seal-03",
+          "passed": true,
+          "infraFailure": false
+        },
+        {
+          "taskId": "seal-04",
+          "passed": true,
+          "infraFailure": false
+        },
+        {
+          "taskId": "seal-05",
+          "passed": true,
+          "infraFailure": false
+        },
+        {
+          "taskId": "seal-06",
+          "passed": false,
+          "infraFailure": false
+        },
+        {
+          "taskId": "seal-07",
+          "passed": false,
+          "infraFailure": false
+        },
+        {
+          "taskId": "seal-08",
+          "passed": true,
+          "infraFailure": false
+        }
+      ],
+      "harness": {
+        "equalCompute": true,
+        "tokens": 2876,
+        "storeSizeBytes": 191,
+        "retryLoops": 0,
+        "consolidation": [
+          {
+            "ran": true,
+            "reason": "consolidation interval reached at 4 tasks",
+            "clusters": 1,
+            "rulesPromoted": 1,
+            "rulesDecayed": 1,
+            "rulesDeleted": 0,
+            "episodesDeleted": 3,
+            "storeSizeBytes": 190,
+            "retryLoops": 0
+          },
+          {
+            "ran": true,
+            "reason": "consolidation interval reached at 8 tasks",
+            "clusters": 0,
+            "rulesPromoted": 0,
+            "rulesDecayed": 1,
+            "rulesDeleted": 0,
+            "episodesDeleted": 0,
+            "storeSizeBytes": 191,
+            "retryLoops": 0
+          }
+        ]
+      }
+    },
+    {
+      "model": "deepseek/deepseek-chat",
+      "arm": "always-retrieve",
+      "freezeId": "seal-0314820f",
+      "passed": 6,
+      "total": 8,
+      "perTask": [
+        {
+          "taskId": "seal-01",
+          "passed": false,
+          "infraFailure": false
+        },
+        {
+          "taskId": "seal-02",
+          "passed": true,
+          "infraFailure": false
+        },
+        {
+          "taskId": "seal-03",
+          "passed": true,
+          "infraFailure": false
+        },
+        {
+          "taskId": "seal-04",
+          "passed": true,
+          "infraFailure": false
+        },
+        {
+          "taskId": "seal-05",
+          "passed": true,
+          "infraFailure": false
+        },
+        {
+          "taskId": "seal-06",
+          "passed": false,
+          "infraFailure": false
+        },
+        {
+          "taskId": "seal-07",
+          "passed": true,
+          "infraFailure": false
+        },
+        {
+          "taskId": "seal-08",
+          "passed": true,
+          "infraFailure": false
+        }
+      ],
+      "harness": {
+        "equalCompute": true,
+        "tokens": 1162,
+        "storeSizeBytes": 294,
+        "retryLoops": 0,
+        "consolidation": []
+      }
+    },
+    {
+      "model": "deepseek/deepseek-chat",
+      "arm": "gated",
+      "freezeId": "seal-059abfe7",
+      "passed": 6,
+      "total": 8,
+      "perTask": [
+        {
+          "taskId": "seal-01",
+          "passed": false,
+          "infraFailure": false
+        },
+        {
+          "taskId": "seal-02",
+          "passed": true,
+          "infraFailure": false
+        },
+        {
+          "taskId": "seal-03",
+          "passed": true,
+          "infraFailure": false
+        },
+        {
+          "taskId": "seal-04",
+          "passed": true,
+          "infraFailure": false
+        },
+        {
+          "taskId": "seal-05",
+          "passed": true,
+          "infraFailure": false
+        },
+        {
+          "taskId": "seal-06",
+          "passed": false,
+          "infraFailure": false
+        },
+        {
+          "taskId": "seal-07",
+          "passed": true,
+          "infraFailure": false
+        },
+        {
+          "taskId": "seal-08",
+          "passed": true,
+          "infraFailure": false
+        }
+      ],
+      "harness": {
+        "equalCompute": true,
+        "tokens": 1348,
+        "storeSizeBytes": 294,
+        "retryLoops": 0,
+        "consolidation": []
+      }
+    },
+    {
+      "model": "deepseek/deepseek-chat",
+      "arm": "gated+sleep",
+      "freezeId": "seal-f8d3eb6f",
+      "passed": 6,
+      "total": 8,
+      "perTask": [
+        {
+          "taskId": "seal-01",
+          "passed": false,
+          "infraFailure": false
+        },
+        {
+          "taskId": "seal-02",
+          "passed": true,
+          "infraFailure": false
+        },
+        {
+          "taskId": "seal-03",
+          "passed": true,
+          "infraFailure": false
+        },
+        {
+          "taskId": "seal-04",
+          "passed": true,
+          "infraFailure": false
+        },
+        {
+          "taskId": "seal-05",
+          "passed": true,
+          "infraFailure": false
+        },
+        {
+          "taskId": "seal-06",
+          "passed": false,
+          "infraFailure": false
+        },
+        {
+          "taskId": "seal-07",
+          "passed": true,
+          "infraFailure": false
+        },
+        {
+          "taskId": "seal-08",
+          "passed": true,
+          "infraFailure": false
+        }
+      ],
+      "harness": {
+        "equalCompute": true,
+        "tokens": 1171,
+        "storeSizeBytes": 191,
+        "retryLoops": 0,
+        "consolidation": [
+          {
+            "ran": true,
+            "reason": "consolidation interval reached at 4 tasks",
+            "clusters": 1,
+            "rulesPromoted": 1,
+            "rulesDecayed": 1,
+            "rulesDeleted": 0,
+            "episodesDeleted": 3,
+            "storeSizeBytes": 190,
+            "retryLoops": 0
+          },
+          {
+            "ran": true,
+            "reason": "consolidation interval reached at 8 tasks",
+            "clusters": 0,
+            "rulesPromoted": 0,
+            "rulesDecayed": 1,
+            "rulesDeleted": 0,
+            "episodesDeleted": 0,
+            "storeSizeBytes": 191,
+            "retryLoops": 0
+          }
+        ]
+      }
+    }
+  ],
+  "comparisons": [
+    {
+      "model": "inclusionai/lingsante-3.1-air-vl",
+      "comparison": "gated_minus_always",
+      "baselinePassed": 4,
+      "treatmentPassed": 5,
+      "total": 8,
+      "meanDifference": 0.125,
+      "pairedZ": 1,
+      "ci": {
+        "lower": 0,
+        "upper": 0.375
+      },
+      "thresholdCleared": false
+    },
+    {
+      "model": "inclusionai/lingsante-3.1-air-vl",
+      "comparison": "sleep_minus_always",
+      "baselinePassed": 4,
+      "treatmentPassed": 5,
+      "total": 8,
+      "meanDifference": 0.125,
+      "pairedZ": 1,
+      "ci": {
+        "lower": 0,
+        "upper": 0.375
+      },
+      "thresholdCleared": false
+    },
+    {
+      "model": "deepseek/deepseek-chat",
+      "comparison": "gated_minus_always",
+      "baselinePassed": 6,
+      "treatmentPassed": 6,
+      "total": 8,
+      "meanDifference": 0,
+      "pairedZ": 0,
+      "ci": {
+        "lower": 0,
+        "upper": 0
+      },
+      "thresholdCleared": false
+    },
+    {
+      "model": "deepseek/deepseek-chat",
+      "comparison": "sleep_minus_always",
+      "baselinePassed": 6,
+      "treatmentPassed": 6,
+      "total": 8,
+      "meanDifference": 0,
+      "pairedZ": 0,
+      "ci": {
+        "lower": 0,
+        "upper": 0
+      },
+      "thresholdCleared": false
+    }
+  ],
+  "costUsd": 0.00341801,
+  "retryDisclosure": {
+    "answerCalls": 48,
+    "modelCallEvents": 66,
+    "retrySuccessEvents": 18,
+    "exceptionFailures": 0,
+    "note": "The runner retried empty model-content responses up to two times. Each retry was charged and logged; retry_success marks the first non-empty attempt. The per-task infraFailure flag only recorded thrown exceptions, so it understates empty-response retries. Empty responses were counted as failures of their attempt under the pre-registered rule and were never silently dropped; the final answer came from the last non-empty response."
+  },
+  "decision": "NULL: no contrast cleared the pre-registered threshold",
+  "limitations": [
+    "Eight hand-constructed deterministic tasks with unvalidated solvability and difficulty",
+    "Retrieved episodes are fixed synthetic text unrelated to the sealed tasks",
+    "Equal compute holds at harness context-token level, not API token level",
+    "Uncertainty schedule is an assumption, not a calibrated estimate",
+    "Keyword-based consolidation clustering; cluster noise unmeasured",
+    "K=1 per task; no latency analysis",
+    "Senior review is agent-performed under explicit operator delegation, not independent human review",
+    "No second runtime: no DSH/Kilo CLI binary available"
+  ]
+}
