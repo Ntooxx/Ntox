@@ -1,0 +1,6 @@
+Phase 0 implementation commit: fc68fa782c7fa1f4a99f9b5e04bf2eeb2149bbe1
+Baseline commit/tag: dcf1cfefdf6add291f5aefe4f5c3c2eb8e21b29e / baseline-v0
+Branch: adaptive-runtime
+
+The pre-registration was committed in the Phase 0 commit above, before any treatment run.
+Its hash is pinned by sealed/score.mjs freeze together with the external sealed suite hash.
