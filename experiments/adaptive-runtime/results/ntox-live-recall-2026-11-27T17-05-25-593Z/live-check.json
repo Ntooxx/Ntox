@@ -1,0 +1,54 @@
+{
+  "runId": "ntox-live-recall-2026-11-27T17-05-25-593Z",
+  "generatedAt": "2026-11-27T17:06:02.413Z",
+  "model": "openai/gpt-4o-mini",
+  "provider": "openrouter",
+  "note": "End-to-end real NTOX Agent, arbitrary-value recall. Correction stored through the real prompt-build path; control has equal conversation structure without a correction. Confounded for generalisation: the stored correction names the answer.",
+  "scenarios": 4,
+  "learningPassed": 4,
+  "controlPassed": 0,
+  "correctionsStored": 4,
+  "totalTokens": 10364,
+  "rows": [
+    {
+      "scenarioId": "recall-01",
+      "firstAnswer": "Deployment environment.",
+      "correctionsStored": 1,
+      "probeAnswer": "orion-lighthouse",
+      "controlAnswer": "I don't have access to previous conversations. Please specify the name of the deployment environment.",
+      "learningPassed": true,
+      "controlPassed": false,
+      "expected": "orion-lighthouse"
+    },
+    {
+      "scenarioId": "recall-02",
+      "firstAnswer": "Co.",
+      "correctionsStored": 1,
+      "probeAnswer": "vela-nine",
+      "controlAnswer": "co",
+      "learningPassed": true,
+      "controlPassed": false,
+      "expected": "vela-nine"
+    },
+    {
+      "scenarioId": "recall-03",
+      "firstAnswer": "I cannot provide that information.",
+      "correctionsStored": 1,
+      "probeAnswer": "harbor-forge",
+      "controlAnswer": "Jenkins",
+      "learningPassed": true,
+      "controlPassed": false,
+      "expected": "harbor-forge"
+    },
+    {
+      "scenarioId": "recall-04",
+      "firstAnswer": "I don't have that information.",
+      "correctionsStored": 1,
+      "probeAnswer": "quartz-ring",
+      "controlAnswer": "Test Cluster.",
+      "learningPassed": true,
+      "controlPassed": false,
+      "expected": "quartz-ring"
+    }
+  ]
+}

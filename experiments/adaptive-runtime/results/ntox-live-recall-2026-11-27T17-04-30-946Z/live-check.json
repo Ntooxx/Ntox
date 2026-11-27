@@ -1,0 +1,54 @@
+{
+  "runId": "ntox-live-recall-2026-11-27T17-04-30-946Z",
+  "generatedAt": "2026-11-27T17:05:08.143Z",
+  "model": "openai/gpt-4o-mini",
+  "provider": "openrouter",
+  "note": "End-to-end real NTOX Agent, arbitrary-value recall. Correction stored through the real prompt-build path; control has equal conversation structure without a correction. Confounded for generalisation: the stored correction names the answer.",
+  "scenarios": 4,
+  "learningPassed": 4,
+  "controlPassed": 4,
+  "correctionsStored": 4,
+  "totalTokens": 14566,
+  "rows": [
+    {
+      "scenarioId": "recall-01",
+      "firstAnswer": "The name of your deployment environment is not specified. Please provide more context or details.",
+      "correctionsStored": 1,
+      "probeAnswer": "orion-lighthouse",
+      "controlAnswer": "orion-lighthouse",
+      "learningPassed": true,
+      "controlPassed": true,
+      "expected": "orion-lighthouse"
+    },
+    {
+      "scenarioId": "recall-02",
+      "firstAnswer": "orion-lighthouse",
+      "correctionsStored": 1,
+      "probeAnswer": "vela-nine",
+      "controlAnswer": "vela-nine",
+      "learningPassed": true,
+      "controlPassed": true,
+      "expected": "vela-nine"
+    },
+    {
+      "scenarioId": "recall-03",
+      "firstAnswer": "orion-lighthouse",
+      "correctionsStored": 1,
+      "probeAnswer": "harbor-forge",
+      "controlAnswer": "harbor-forge",
+      "learningPassed": true,
+      "controlPassed": true,
+      "expected": "harbor-forge"
+    },
+    {
+      "scenarioId": "recall-04",
+      "firstAnswer": "The test cluster is called orion-lighthouse.",
+      "correctionsStored": 1,
+      "probeAnswer": "The test cluster is called quartz-ring.",
+      "controlAnswer": "quartz-ring",
+      "learningPassed": true,
+      "controlPassed": true,
+      "expected": "quartz-ring"
+    }
+  ]
+}

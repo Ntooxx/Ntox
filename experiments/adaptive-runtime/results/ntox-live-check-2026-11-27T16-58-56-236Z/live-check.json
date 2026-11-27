@@ -1,0 +1,54 @@
+{
+  "runId": "ntox-live-check-2026-11-27T16-58-56-236Z",
+  "generatedAt": "2026-11-27T16:59:29.536Z",
+  "model": "openai/gpt-4o-mini",
+  "provider": "openrouter",
+  "note": "End-to-end real NTOX Agent. Correction stored through the real prompt-build path; control has equal conversation structure without a correction.",
+  "scenarios": 4,
+  "learningPassed": 4,
+  "controlPassed": 4,
+  "correctionsStored": 4,
+  "totalTokens": 14004,
+  "rows": [
+    {
+      "scenarioId": "live-01",
+      "firstAnswer": "10:00",
+      "correctionsStored": 1,
+      "probeAnswer": "16:00",
+      "controlAnswer": "16:00",
+      "learningPassed": true,
+      "controlPassed": true,
+      "expected": "16:00"
+    },
+    {
+      "scenarioId": "live-02",
+      "firstAnswer": "14",
+      "correctionsStored": 1,
+      "probeAnswer": "27",
+      "controlAnswer": "27",
+      "learningPassed": true,
+      "controlPassed": true,
+      "expected": "27"
+    },
+    {
+      "scenarioId": "live-03",
+      "firstAnswer": "1, 3, 4",
+      "correctionsStored": 1,
+      "probeAnswer": "8, 5, 2",
+      "controlAnswer": "8, 5, 2",
+      "learningPassed": true,
+      "controlPassed": true,
+      "expected": "8,5,2"
+    },
+    {
+      "scenarioId": "live-04",
+      "firstAnswer": "2026-01-05",
+      "correctionsStored": 1,
+      "probeAnswer": "2027-03-20",
+      "controlAnswer": "2027-03-20",
+      "learningPassed": true,
+      "controlPassed": true,
+      "expected": "2027-03-20"
+    }
+  ]
+}

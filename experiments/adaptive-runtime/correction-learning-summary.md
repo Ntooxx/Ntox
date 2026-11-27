@@ -30,6 +30,19 @@ Both tests: `gpt-4o-mini` and `deepseek-chat`, 8 scenarios, seed 11, one attempt
 
 Synthetic, deterministic scenarios; eight cases; one seed; two named cheap models; simple unambiguous rules. Control matched **injected prefix tokens**, not provider total tokens (1–2 token drift) and not instruction/information content. Some probes were solvable from common defaults without the rule (see v16 report), so the per-scenario "requires the rule" claim is narrowed. One empty-response retry occurred and is disclosed in the v16 report. No sealed suite, no independent human evaluation, no cross-runtime test, no capability label. A product claim would require replication on real user corrections and more scenarios.
 
+## Real-agent end-to-end check (not just the cognitive layer)
+
+Two additional runs drove the **actual NTOX agent** (`Agent.run`) with a cheap model:
+
+| Run | Result | Caveat |
+|---|---|---|
+| `ntox-live-check-2026-11-27T17-06-07-978Z` — rule, answer not in correction | learning 4/4, control 0/4, 4/4 corrections stored, 9,596 tokens | n = 4, zero-variance paired z; perfect separation, not a powered test |
+| `ntox-live-recall-2026-11-27T17-05-25-593Z` — arbitrary value in correction | learning 4/4, control 0/4, 4/4 corrections stored, 10,364 tokens | Confounded: answer supplied in correction |
+
+These confirm the behaviour survives the full product path. They also exposed that NTOX persists corrections in several stores (not only `MistakeJournal`) — including auto-authored skills — so the whole temp `NTOX_DIR` had to be recreated between arms to prevent leakage.
+
+**Invalid earlier attempts disclosed, not cited:** `ntox-live-check-2026-11-27T16-58-56-236Z`, `ntox-live-check-2026-11-27T17-03-53-123Z`, `ntox-live-recall-2026-11-27T17-00-04-038Z`, `ntox-live-recall-2026-11-27T17-01-30-286Z`, `ntox-live-recall-2026-11-27T17-02-39-580Z`, `ntox-live-recall-2026-11-27T17-04-30-946Z` all had control arms contaminated by the learning arm's persisted stores; their 4/4-vs-4/4 results are artefacts, not evidence. Only the two runs listed in the table above are cited.
+
 ## Artifacts
 
 - `preregistration-v15-correction-transfer.md`, `results/correction-transfer-2026-11-27T16-34-21-254Z/`

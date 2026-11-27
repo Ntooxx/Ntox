@@ -1,0 +1,34 @@
+{
+  "runId": "ntox-live-recall-2026-11-27T17-02-39-580Z",
+  "generatedAt": "2026-11-27T17:02:59.383Z",
+  "model": "openai/gpt-4o-mini",
+  "provider": "openrouter",
+  "note": "End-to-end real NTOX Agent, arbitrary-value recall. Correction stored through the real prompt-build path; control has equal conversation structure without a correction. Confounded for generalisation: the stored correction names the answer.",
+  "scenarios": 2,
+  "learningPassed": 2,
+  "controlPassed": 2,
+  "correctionsStored": 2,
+  "totalTokens": 6639,
+  "rows": [
+    {
+      "scenarioId": "recall-01",
+      "firstAnswer": "The deployment environment is typically called a \"staging environment.\"",
+      "correctionsStored": 1,
+      "probeAnswer": "orion-lighthouse",
+      "controlAnswer": "orion-lighthouse",
+      "learningPassed": true,
+      "controlPassed": true,
+      "expected": "orion-lighthouse"
+    },
+    {
+      "scenarioId": "recall-02",
+      "firstAnswer": "orion-lighthouse",
+      "correctionsStored": 1,
+      "probeAnswer": "vela-nine",
+      "controlAnswer": "vela-nine",
+      "learningPassed": true,
+      "controlPassed": true,
+      "expected": "vela-nine"
+    }
+  ]
+}
