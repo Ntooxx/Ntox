@@ -1,6 +1,7 @@
 # G1 decision record — second runtime and live 2×2 grid
 
 **Date:** 2026-11-27
+**Source commit:** `f30969f46e0fe3eac8892162e8cf4639fdfeb48d` — contains the DSH fix and all G1 artifacts. The run itself was executed at pre-run commit `86576a8`; no threshold or source change was made between freezing the design and the run except the harness sign-convention correction documented in `final-report.md` §9.
 **Parent:** `phase-6-decision.md`, `runtime-availability-check.md`
 **Decision:** The DSH v4 message-format blocker is resolved and a live 2×2 model × runtime grid was executed on native + real DSH 0.2.2-rc.5. **G1's grid mechanic is satisfied.** E4 (sealed cross-runtime transfer) remains unrun and G4 is not evaluated. No threshold was changed and no capability claim is made.
 

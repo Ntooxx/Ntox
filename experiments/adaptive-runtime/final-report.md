@@ -278,6 +278,6 @@ A delegated senior-engineering review of the G1 artifacts (`reviews/g1-grid-seni
 - **G1 §1/§2/§3 rows and `g1-grid-v14-…/g1-report.json`, `run-report.md`, `g1-decision.md`:** native − dsh values are now −0.125 (z = −0.5517, CI [−0.500, 0.250]) and −0.250 (z = −1.5275, CI [−0.625, 0]) — the negations of the first draft. DSH passed more tasks in the observed pairs; both remain null.
 - **Harness fixes:** `run-e1e2.mjs` and `run-g1-grid-v14.mjs` now pass arms in the order that makes the computed difference match the label, with a comment recording the convention.
 - **Stale statements removed:** the earlier "no cross-runtime arm was run" and "no second runtime" wording in §1 and gate G4 is replaced by the actual G1 status.
-- **Provenance:** the cited commit must include the DSH fix; the G1 artifacts are committed together with it.
+- **Provenance:** the DSH fix, corrected harness and all G1 artifacts are committed in `f30969f46e0fe3eac8892162e8cf4639fdfeb48d`. The pre-run commit `86576a81349e31d1ac8f05ae63c95054954f03f8` is retained in the run artifacts as execution-time metadata; the `sourceCommit` fields recording `f30969f…` are added in the following commit.
 
 No result in this report changes from null to significant, and no capability claim is added. The other findings of the review (cost wording, validity-gate recording, preflight disclosure) are addressed in the G1 run report.

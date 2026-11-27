@@ -21,5 +21,7 @@
       "answerSource": "stdout-fallback",
       "attempts": 1
     }
-  ]
+  ],
+  "sourceCommit": "f30969f46e0fe3eac8892162e8cf4639fdfeb48d",
+  "provenanceNote": "Pre-run commit 86576a81349e31d1ac8f05ae63c95054954f03f8 is retained in the original run fields; the DSH fix and artifacts are committed in sourceCommit. No threshold changed."
 }

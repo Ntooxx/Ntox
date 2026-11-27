@@ -74,5 +74,7 @@
   "infraFailures": 0,
   "allTrials": 32,
   "costNote": "native usage is provider-reported; DSH-side token/cost reporting is not exposed by the headless CLI in this run, so DSH cost is NOT claimed. No aggregate USD total is asserted.",
-  "comparisonConvention": "native-minus-dsh: pairedDifferences(dsh, native) returns native - dsh, because pairedDifferences(baseline, treatment) = treatment - baseline."
+  "comparisonConvention": "native-minus-dsh: pairedDifferences(dsh, native) returns native - dsh, because pairedDifferences(baseline, treatment) = treatment - baseline.",
+  "sourceCommit": "f30969f46e0fe3eac8892162e8cf4639fdfeb48d",
+  "provenanceNote": "Pre-run commit 86576a81349e31d1ac8f05ae63c95054954f03f8 is retained in the original run fields; the DSH fix and artifacts are committed in sourceCommit. No threshold changed."
 }

@@ -2,7 +2,7 @@
 
 **Run ID:** `g1-grid-v14-2026-11-27T14-13-24-482Z`
 **Date:** 2026-11-27
-**Commit:** `86576a81349e31d1ac8f05ae63c95054954f03f8` (pre-run commit; no threshold or source change after the run)
+**Commit:** `86576a81349e31d1ac8f05ae63c95054954f03f8` is the pre-run commit used in `g1-report.json` at execution time. The DSH fix, corrected harness and all artifacts are committed in `f30969f46e0fe3eac8892162e8cf4639fdfeb48d`; no threshold was changed, and the only post-run source correction was the paired-sign convention recorded in `final-report.md` §9.
 **Pre-registration:** `preregistration-v14-g1-grid-corrected.md` (written before any v14 call)
 **Status:** **Executed and valid.** All 32 trials scored, 0 infrastructure failures. Both paired comparisons are **null** at |z| ≥ 1.96. No capability or transfer claim.
 
