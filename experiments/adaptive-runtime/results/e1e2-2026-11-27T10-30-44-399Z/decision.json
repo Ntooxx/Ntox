@@ -1,0 +1,6 @@
+{
+  "selectedComparison": "deepseek/deepseek-chat::E1 cognitive-kernel",
+  "pairedZ": 0.4237,
+  "decision": "sealed confirmation with the arm named first in the selected comparison",
+  "sealedNotReadDuringSelection": true
+}

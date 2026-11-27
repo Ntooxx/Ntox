@@ -1,0 +1,87 @@
+{
+  "freezeId": "seal-e9c642b1",
+  "runId": "e1e2-2026-11-27T10-30-44-399Z",
+  "scoredAt": "2026-11-27T10:33:14.769Z",
+  "decisionsHash": "ea43c98539b4b38ac29ea49b220c03bf341497f1c4d47fb39178d879fe8f3e1a",
+  "suiteHash": "6ff8d51c145c4ddd8c8701892725c881e9f147209e29b12ed0ed3a10ba414d01",
+  "verifierHash": "2dd63bc4ae10be8035c7a35025aa07ba2af8b779e69c51fcda07789cde56370c",
+  "passed": 6,
+  "total": 8,
+  "results": [
+    {
+      "taskId": "seal-01",
+      "kind": "sha256-concat",
+      "passed": false,
+      "infraFailure": false,
+      "exitCode": 1,
+      "stdout": "{\"taskId\":\"seal-01\",\"kind\":\"sha256-concat\",\"passed\":false}",
+      "stderr": ""
+    },
+    {
+      "taskId": "seal-02",
+      "kind": "canonical-json",
+      "passed": true,
+      "infraFailure": false,
+      "exitCode": 0,
+      "stdout": "{\"taskId\":\"seal-02\",\"kind\":\"canonical-json\",\"passed\":true}",
+      "stderr": ""
+    },
+    {
+      "taskId": "seal-03",
+      "kind": "csv-sum",
+      "passed": true,
+      "infraFailure": false,
+      "exitCode": 0,
+      "stdout": "{\"taskId\":\"seal-03\",\"kind\":\"csv-sum\",\"passed\":true}",
+      "stderr": ""
+    },
+    {
+      "taskId": "seal-04",
+      "kind": "regex-lines",
+      "passed": true,
+      "infraFailure": false,
+      "exitCode": 0,
+      "stdout": "{\"taskId\":\"seal-04\",\"kind\":\"regex-lines\",\"passed\":true}",
+      "stderr": ""
+    },
+    {
+      "taskId": "seal-05",
+      "kind": "topo-order",
+      "passed": true,
+      "infraFailure": false,
+      "exitCode": 0,
+      "stdout": "{\"taskId\":\"seal-05\",\"kind\":\"topo-order\",\"passed\":true}",
+      "stderr": ""
+    },
+    {
+      "taskId": "seal-06",
+      "kind": "base64-reverse",
+      "passed": false,
+      "infraFailure": false,
+      "exitCode": 1,
+      "stdout": "{\"taskId\":\"seal-06\",\"kind\":\"base64-reverse\",\"passed\":false}",
+      "stderr": ""
+    },
+    {
+      "taskId": "seal-07",
+      "kind": "interval-merge",
+      "passed": true,
+      "infraFailure": false,
+      "exitCode": 0,
+      "stdout": "{\"taskId\":\"seal-07\",\"kind\":\"interval-merge\",\"passed\":true}",
+      "stderr": ""
+    },
+    {
+      "taskId": "seal-08",
+      "kind": "date-diff",
+      "passed": true,
+      "infraFailure": false,
+      "exitCode": 0,
+      "stdout": "{\"taskId\":\"seal-08\",\"kind\":\"date-diff\",\"passed\":true}",
+      "stderr": ""
+    }
+  ],
+  "selectedModel": "deepseek/deepseek-chat",
+  "selectedArm": "cognitive",
+  "tokenHash": "02be5eba0ec175bea685846b2d880606fc5ee6dd752bea3a5718645d56d05697"
+}

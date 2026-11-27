@@ -1,0 +1,100 @@
+{
+  "runId": "e1e2-2026-11-27T10-30-31-818Z",
+  "generatedAt": "2026-11-27T10:30:36.640Z",
+  "commit": "70b8b6dc78f8802cfe06886d8d8b005f69281580",
+  "models": [
+    "openai/gpt-4o-mini"
+  ],
+  "arms": {
+    "kernel-only": "no cognitive context and no filler",
+    "cognitive": "cognitive layer context injected",
+    "no-learning-equal-compute": "neutral filler matched to cognitive context tokens"
+  },
+  "preRegistration": "preregistration-v1.md",
+  "contextTokens": 32,
+  "tokenEstimator": "whitespace-delimited tokens for filler; exact API usage for cost",
+  "armsSummary": {
+    "openai/gpt-4o-mini::kernel-only": {
+      "trials": 2,
+      "passRate": 0.5,
+      "infrastructureFailures": 0,
+      "tokens": 239,
+      "costUsd": 0.000053,
+      "perTask": {
+        "sel-01": {
+          "passed": 0,
+          "total": 1,
+          "infra": 0
+        },
+        "sel-02": {
+          "passed": 1,
+          "total": 1,
+          "infra": 0
+        }
+      }
+    },
+    "openai/gpt-4o-mini::cognitive": {
+      "trials": 2,
+      "passRate": 0.5,
+      "infrastructureFailures": 0,
+      "tokens": 370,
+      "costUsd": 0.000094,
+      "perTask": {
+        "sel-01": {
+          "passed": 0,
+          "total": 1,
+          "infra": 0
+        },
+        "sel-02": {
+          "passed": 1,
+          "total": 1,
+          "infra": 0
+        }
+      }
+    },
+    "openai/gpt-4o-mini::no-learning-equal-compute": {
+      "trials": 2,
+      "passRate": 0.5,
+      "infrastructureFailures": 0,
+      "tokens": 352,
+      "costUsd": 0.000091,
+      "perTask": {
+        "sel-01": {
+          "passed": 0,
+          "total": 1,
+          "infra": 0
+        },
+        "sel-02": {
+          "passed": 1,
+          "total": 1,
+          "infra": 0
+        }
+      }
+    }
+  },
+  "comparisons": {
+    "openai/gpt-4o-mini::E1 cognitive-kernel": {
+      "pairedTasks": 2,
+      "pairedZ": 0,
+      "ci": {
+        "mean": 0,
+        "lower": 0,
+        "upper": 0,
+        "confidence": 0.95,
+        "significant": false
+      }
+    },
+    "openai/gpt-4o-mini::E2 learning-equalcompute": {
+      "pairedTasks": 2,
+      "pairedZ": 0,
+      "ci": {
+        "mean": 0,
+        "lower": 0,
+        "upper": 0,
+        "confidence": 0.95,
+        "significant": false
+      }
+    }
+  },
+  "allTrials": 6
+}

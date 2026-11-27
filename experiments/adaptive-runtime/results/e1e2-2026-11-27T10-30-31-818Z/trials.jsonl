@@ -1,0 +1,6 @@
+{"taskId":"sel-01","arm":"kernel-only","model":"openai/gpt-4o-mini","attempt":1,"seed":11,"passed":false,"infraFailure":false,"tokens":120,"cost":0.00002565,"contextTokens":0}
+{"taskId":"sel-02","arm":"kernel-only","model":"openai/gpt-4o-mini","attempt":1,"seed":11,"passed":true,"infraFailure":false,"tokens":119,"cost":0.0000273,"contextTokens":0}
+{"taskId":"sel-01","arm":"cognitive","model":"openai/gpt-4o-mini","attempt":1,"seed":11,"passed":false,"infraFailure":false,"tokens":209,"cost":0.00006015,"contextTokens":32}
+{"taskId":"sel-02","arm":"cognitive","model":"openai/gpt-4o-mini","attempt":1,"seed":11,"passed":true,"infraFailure":false,"tokens":161,"cost":0.0000336,"contextTokens":32}
+{"taskId":"sel-01","arm":"no-learning-equal-compute","model":"openai/gpt-4o-mini","attempt":1,"seed":11,"passed":false,"infraFailure":false,"tokens":200,"cost":0.0000588,"contextTokens":32}
+{"taskId":"sel-02","arm":"no-learning-equal-compute","model":"openai/gpt-4o-mini","attempt":1,"seed":11,"passed":true,"infraFailure":false,"tokens":152,"cost":0.00003225,"contextTokens":32}

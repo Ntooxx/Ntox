@@ -1,0 +1,360 @@
+{
+  "runId": "e1e2-2026-11-27T10-30-44-399Z",
+  "generatedAt": "2026-11-27T10:33:01.245Z",
+  "commit": "7e7d6186181e1aaea1919e300944f96606a65e02",
+  "models": [
+    "openai/gpt-4o-mini",
+    "deepseek/deepseek-chat"
+  ],
+  "arms": {
+    "kernel-only": "no cognitive context and no filler",
+    "cognitive": "cognitive layer context injected",
+    "no-learning-equal-compute": "neutral filler matched to cognitive context tokens"
+  },
+  "preRegistration": "preregistration-v1.md",
+  "contextTokens": 32,
+  "tokenEstimator": "whitespace-delimited tokens for filler; exact API usage for cost",
+  "armsSummary": {
+    "openai/gpt-4o-mini::kernel-only": {
+      "trials": 72,
+      "passRate": 0.3611111111111111,
+      "infrastructureFailures": 0,
+      "tokens": 9170,
+      "costUsd": 0.00195,
+      "perTask": {
+        "sel-01": {
+          "passed": 0,
+          "total": 9,
+          "infra": 0
+        },
+        "sel-02": {
+          "passed": 9,
+          "total": 9,
+          "infra": 0
+        },
+        "sel-03": {
+          "passed": 8,
+          "total": 9,
+          "infra": 0
+        },
+        "sel-04": {
+          "passed": 0,
+          "total": 9,
+          "infra": 0
+        },
+        "sel-05": {
+          "passed": 0,
+          "total": 9,
+          "infra": 0
+        },
+        "sel-06": {
+          "passed": 0,
+          "total": 9,
+          "infra": 0
+        },
+        "sel-07": {
+          "passed": 0,
+          "total": 9,
+          "infra": 0
+        },
+        "sel-08": {
+          "passed": 9,
+          "total": 9,
+          "infra": 0
+        }
+      }
+    },
+    "openai/gpt-4o-mini::cognitive": {
+      "trials": 72,
+      "passRate": 0.375,
+      "infrastructureFailures": 0,
+      "tokens": 12302,
+      "costUsd": 0.002469,
+      "perTask": {
+        "sel-01": {
+          "passed": 0,
+          "total": 9,
+          "infra": 0
+        },
+        "sel-02": {
+          "passed": 9,
+          "total": 9,
+          "infra": 0
+        },
+        "sel-03": {
+          "passed": 9,
+          "total": 9,
+          "infra": 0
+        },
+        "sel-04": {
+          "passed": 0,
+          "total": 9,
+          "infra": 0
+        },
+        "sel-05": {
+          "passed": 0,
+          "total": 9,
+          "infra": 0
+        },
+        "sel-06": {
+          "passed": 0,
+          "total": 9,
+          "infra": 0
+        },
+        "sel-07": {
+          "passed": 0,
+          "total": 9,
+          "infra": 0
+        },
+        "sel-08": {
+          "passed": 9,
+          "total": 9,
+          "infra": 0
+        }
+      }
+    },
+    "openai/gpt-4o-mini::no-learning-equal-compute": {
+      "trials": 72,
+      "passRate": 0.375,
+      "infrastructureFailures": 0,
+      "tokens": 12690,
+      "costUsd": 0.002993,
+      "perTask": {
+        "sel-01": {
+          "passed": 0,
+          "total": 9,
+          "infra": 0
+        },
+        "sel-02": {
+          "passed": 9,
+          "total": 9,
+          "infra": 0
+        },
+        "sel-03": {
+          "passed": 0,
+          "total": 9,
+          "infra": 0
+        },
+        "sel-04": {
+          "passed": 0,
+          "total": 9,
+          "infra": 0
+        },
+        "sel-05": {
+          "passed": 9,
+          "total": 9,
+          "infra": 0
+        },
+        "sel-06": {
+          "passed": 0,
+          "total": 9,
+          "infra": 0
+        },
+        "sel-07": {
+          "passed": 0,
+          "total": 9,
+          "infra": 0
+        },
+        "sel-08": {
+          "passed": 9,
+          "total": 9,
+          "infra": 0
+        }
+      }
+    },
+    "deepseek/deepseek-chat::kernel-only": {
+      "trials": 72,
+      "passRate": 0.6944444444444444,
+      "infrastructureFailures": 0,
+      "tokens": 9228,
+      "costUsd": 0.003911,
+      "perTask": {
+        "sel-01": {
+          "passed": 0,
+          "total": 9,
+          "infra": 0
+        },
+        "sel-02": {
+          "passed": 9,
+          "total": 9,
+          "infra": 0
+        },
+        "sel-03": {
+          "passed": 9,
+          "total": 9,
+          "infra": 0
+        },
+        "sel-04": {
+          "passed": 9,
+          "total": 9,
+          "infra": 0
+        },
+        "sel-05": {
+          "passed": 9,
+          "total": 9,
+          "infra": 0
+        },
+        "sel-06": {
+          "passed": 3,
+          "total": 9,
+          "infra": 0
+        },
+        "sel-07": {
+          "passed": 2,
+          "total": 9,
+          "infra": 0
+        },
+        "sel-08": {
+          "passed": 9,
+          "total": 9,
+          "infra": 0
+        }
+      }
+    },
+    "deepseek/deepseek-chat::cognitive": {
+      "trials": 72,
+      "passRate": 0.6805555555555556,
+      "infrastructureFailures": 0,
+      "tokens": 12411,
+      "costUsd": 0.004932,
+      "perTask": {
+        "sel-01": {
+          "passed": 0,
+          "total": 9,
+          "infra": 0
+        },
+        "sel-02": {
+          "passed": 9,
+          "total": 9,
+          "infra": 0
+        },
+        "sel-03": {
+          "passed": 9,
+          "total": 9,
+          "infra": 0
+        },
+        "sel-04": {
+          "passed": 9,
+          "total": 9,
+          "infra": 0
+        },
+        "sel-05": {
+          "passed": 9,
+          "total": 9,
+          "infra": 0
+        },
+        "sel-06": {
+          "passed": 4,
+          "total": 9,
+          "infra": 0
+        },
+        "sel-07": {
+          "passed": 0,
+          "total": 9,
+          "infra": 0
+        },
+        "sel-08": {
+          "passed": 9,
+          "total": 9,
+          "infra": 0
+        }
+      }
+    },
+    "deepseek/deepseek-chat::no-learning-equal-compute": {
+      "trials": 72,
+      "passRate": 0.625,
+      "infrastructureFailures": 0,
+      "tokens": 12330,
+      "costUsd": 0.005232,
+      "perTask": {
+        "sel-01": {
+          "passed": 0,
+          "total": 9,
+          "infra": 0
+        },
+        "sel-02": {
+          "passed": 9,
+          "total": 9,
+          "infra": 0
+        },
+        "sel-03": {
+          "passed": 8,
+          "total": 9,
+          "infra": 0
+        },
+        "sel-04": {
+          "passed": 6,
+          "total": 9,
+          "infra": 0
+        },
+        "sel-05": {
+          "passed": 9,
+          "total": 9,
+          "infra": 0
+        },
+        "sel-06": {
+          "passed": 4,
+          "total": 9,
+          "infra": 0
+        },
+        "sel-07": {
+          "passed": 0,
+          "total": 9,
+          "infra": 0
+        },
+        "sel-08": {
+          "passed": 9,
+          "total": 9,
+          "infra": 0
+        }
+      }
+    }
+  },
+  "comparisons": {
+    "openai/gpt-4o-mini::E1 cognitive-kernel": {
+      "pairedTasks": 8,
+      "pairedZ": -1,
+      "ci": {
+        "mean": -0.013888888888888895,
+        "lower": -0.041666666666666685,
+        "upper": 0,
+        "confidence": 0.95,
+        "significant": false
+      }
+    },
+    "openai/gpt-4o-mini::E2 learning-equalcompute": {
+      "pairedTasks": 8,
+      "pairedZ": 0,
+      "ci": {
+        "mean": 0,
+        "lower": -0.375,
+        "upper": 0.375,
+        "confidence": 0.95,
+        "significant": false
+      }
+    },
+    "deepseek/deepseek-chat::E1 cognitive-kernel": {
+      "pairedTasks": 8,
+      "pairedZ": 0.4237,
+      "ci": {
+        "mean": 0.013888888888888888,
+        "lower": -0.041666666666666664,
+        "upper": 0.08333333333333333,
+        "confidence": 0.95,
+        "significant": false
+      }
+    },
+    "deepseek/deepseek-chat::E2 learning-equalcompute": {
+      "pairedTasks": 8,
+      "pairedZ": -1.3229,
+      "ci": {
+        "mean": -0.055555555555555566,
+        "lower": -0.1388888888888889,
+        "upper": 0,
+        "confidence": 0.95,
+        "significant": false
+      }
+    }
+  },
+  "allTrials": 432
+}

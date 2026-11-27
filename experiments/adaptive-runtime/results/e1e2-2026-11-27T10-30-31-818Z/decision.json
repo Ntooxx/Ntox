@@ -1,0 +1,6 @@
+{
+  "selectedComparison": "openai/gpt-4o-mini::E1 cognitive-kernel",
+  "pairedZ": 0,
+  "decision": "sealed confirmation with the arm named first in the selected comparison",
+  "sealedNotReadDuringSelection": true
+}

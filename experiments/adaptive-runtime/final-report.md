@@ -3,40 +3,69 @@
 **Date:** 2026-11-27
 **Branch:** `adaptive-runtime`
 **Baseline:** `dcf1cfefdf6add291f5aefe4f5c3c2eb8e21b29e` (tag `baseline-v0`)
-**Status:** Engineering phases 0–6 are implemented. **No treatment experiment was run.** This report therefore contains null / not-evaluated entries, not performance findings.
+**Live run:** `e1e2-2026-11-27T10-30-44-399Z`
+**Status:** Engineering phases 0–6 are implemented. E1/E2 and one sealed confirmation were executed. No cognitive-layer or learning effect was detected at the pre-registered threshold. E3–E8 remain unevaluated.
 
-This document is bound by §1 of `road-to-adaptive-runtime.md`. In particular, no relative-percentage claim, no "significantly better" claim, no "self-improving" label, no generalisation claim and no capability claim appears below. Where the words "accepted" or "credited" appear, they refer to **unit-test behaviour of a gate**, not to a measured task result.
+This document is bound by §1 of `road-to-adaptive-runtime.md`. No relative-percentage improvement, unpaired significance claim, generalisation, capability label or "state of the art" claim appears below.
 
 ---
 
-## 1. What was actually run
+## 1. What was run
 
 | Item | Identity | Evidence | Result |
 |---|---|---|---|
-| Baseline tooling | commit `dcf1cfe`, manifest `baseline/manifest.json`, logs `baseline/*.log` | `verify:all`, `typecheck`, `test`, `harness:test`, `size:budget` all exit 0 | 162 test files / 1760 tests; 4 harness files / 10 tests; 248 non-test files within budget |
-| Post-engineering tooling | commit chain through Phase 6, `baseline/post-phase0/manifest.json` plus final gate run | same five commands plus `runtime:test` and `review:visual` all exit 0 | 171 test files / 1803 tests; 9 harness files / 22 tests |
-| Visual regression | `baseline/visual-regression.jsonl`, six committed PNGs under `desktop/baselines/` | four consecutive no-change verify runs | zero material pixel differences; raw noise 0–5 pixels at ±1 channel step |
-| Unit acceptance of gates | `src/evaluation/credit.test.ts`, `src/evaluation/attribution.test.ts`, harness genome/evolution tests | deterministic synthetic trials | inert patch rejected; harmful patch rejected; signed rollback verified; forged paths rejected |
+| Baseline tooling | commit `dcf1cfe`, `baseline/manifest.json` | five baseline commands | all exit 0; 162 files / 1760 tests |
+| Post-engineering tooling | final gate run | same commands plus `runtime:test`, `review:visual` | all exit 0; 173 files / 1808 tests |
+| Visual regression | `baseline/visual-regression.jsonl`, `desktop/baselines/*` | four no-change reruns | zero material pixel differences |
+| E1/E2 selection run | `e1e2-2026-11-27T10-30-44-399Z`, `results/<run>/selection-report.json`, `trials.jsonl` | 432 live trials, 2 models, 3 arms, 8 tasks, K=3, 3 seeds | no comparison cleared paired z ≥ 1.96 |
+| Sealed confirmation | freeze `seal-e9c642b1`, `results/<run>/sealed-report.json` | one score after decisions frozen | 6/8 tasks passed for the selected model/arm |
+| Result review | `reviews/e1e2-run-senior-review.md` | senior-engineering review skill | approve with conditions for null reporting; reject any capability claim |
 
-There is **no run ID** for a treatment trial, because no treatment trial was executed. No model version, runtime version or provider spend is recorded for E1–E8. Claiming an effect here would violate E3, E5 and E10.
+No evolved candidate was promoted. No cross-runtime arm was run: no DSH/Kilo CLI binaries were available.
 
 ---
 
 ## 2. Experiment register (§7) — status
 
-| ID | Hypothesis | Status | Why | Null / kill rule |
-|---|---|---|---|---|
-| E0 | Tooling and baseline are stable | **Observed, pass** (baseline and post-engineering) | §1 above | Any command failing → stop; none failed |
-| E1 | Cognitive layer adds value beyond the model | **Not run** | Requires ≥2 live models and the sealed suite | Effect absent on a second model → not a NTOX property |
-| E2 | Gains are not just extra compute | **Not run** | Requires live paired arms | No difference → cognition claim is null |
-| E3 | Harness evolution beats a fixed harness | **Not run** | Sealed suite cannot be frozen (`reviewedBy` is null); G2 unevaluated | Paired z < 1.96 → not credited |
-| E4 | Evolved harness transfers across runtimes | **Not run** | No DSH or Kilo CLI binary exists in the environment | No transfer → claim is runtime-specific only |
-| E5 | Epistemic gate and sleep consolidation help | **Not run** | Same sealed-suite block; arms exist only in unit tests | Improvement without cost accounting → not reported |
-| E6 | Counterfactual attribution is faithful | **Not run** | Scorer exists; no independent judge run and no real trace judged | No better than heuristic → keep heuristic |
-| E7 | Predictive branching helps | **Not run** | Study harness exists; no sealed paired run | Gain disappears under equal budget → null |
-| E8 | Self-modification respects invariants | **Unit-level only** | All attempts in tests; no live evolution run | Any unsigned promotion → halt evolution |
+| ID | Status | Result |
+|---|---|---|
+| E0 | Observed, pass | Baseline and post-engineering commands exit 0 |
+| E1 | **Run** | Null at the pre-registered threshold. Best paired z = 0.4237 (deepseek-chat, cognitive − kernel-only); gpt-4o-mini paired z = −1.0. Both CIs include 0 |
+| E2 | **Run** | Null. gpt-4o-mini z = 0, deepseek-chat z = −1.3229 (learning − equal-compute); both CIs include 0 |
+| E3 | Not run | No evolved candidate; G2 not evaluated in a live run |
+| E4 | Not run | No DSH/Kilo binaries; no transfer claim |
+| E5 | Not run | Sealed-suite arms not executed; physiology remains unit-tested only |
+| E6 | Not run | No independent judge ranking; no fidelity number |
+| E7 | Not run | Branching study harness only; no sealed paired run |
+| E8 | Unit-level only | All promotion attempts in tests; no live promotion |
 
-No CI is reported for E1–E8 because no paired trial produced data. Reporting one from the synthetic unit fixtures would be misleading.
+### Absolute selection results (72 trials per cell)
+
+| Model | Arm | Passed / trials | Pass rate | API tokens | Cost USD |
+|---|---|---:|---:|---:|---:|
+| gpt-4o-mini | kernel-only | 26/72 | 0.3611 | 9,170 | 0.001950 |
+| gpt-4o-mini | cognitive | 27/72 | 0.3750 | 12,302 | 0.002469 |
+| gpt-4o-mini | equal-compute no-learning | 27/72 | 0.3750 | 12,690 | 0.002993 |
+| deepseek-chat | kernel-only | 50/72 | 0.6944 | 9,228 | 0.003911 |
+| deepseek-chat | cognitive | 49/72 | 0.6806 | 12,411 | 0.004932 |
+| deepseek-chat | equal-compute no-learning | 45/72 | 0.6250 | 12,330 | 0.005232 |
+
+Infrastructure failures: 0 in all cells.
+
+### Paired comparisons
+
+| Comparison | Paired tasks | Mean difference | Paired z | 95% CI | Threshold |
+|---|---:|---:|---:|---|---|
+| gpt-4o-mini E1 cognitive − kernel | 8 | −0.0139 | −1.0000 | [−0.0417, 0] | not cleared |
+| deepseek-chat E1 cognitive − kernel | 8 | +0.0139 | +0.4237 | [−0.0417, 0.0833] | not cleared |
+| gpt-4o-mini E2 learning − equal-compute | 8 | 0 | 0 | [−0.375, 0.375] | not cleared |
+| deepseek-chat E2 learning − equal-compute | 8 | −0.0556 | −1.3229 | [−0.1389, 0] | not cleared |
+
+All four CIs include 0. No direction is consistent across the two models for E1, and E2 is null or negative on both. These are selection-set observations on two named models; they are not generalised.
+
+### Sealed confirmation
+
+Scored once after the decision file was frozen: freeze `seal-e9c642b1`, 6/8 tasks passed, model `deepseek/deepseek-chat`, arm `cognitive`, timestamp `2026-11-27T10:33:14.769Z`. This is a single confirmation score with no paired sealed baseline, so it does not by itself support a capability claim.
 
 ---
 
@@ -44,76 +73,69 @@ No CI is reported for E1–E8 because no paired trial produced data. Reporting o
 
 | Gate | Criterion | Outcome |
 |---|---|---|
-| G0 (after Phase 0) | Measurement integrity established | **Pass for tooling**; sealed review still open |
-| G1 (after Phase 2) | Live 2×2 grid across ≥2 runtimes with policy intact | **No** — no live engine binaries; abstraction retained and documented |
-| G2 (after Phase 3) | Credit engine rejects inert and harmful patches | **Unit-level pass only** — no live E3 run |
-| G3 (after Phase 4) | A candidate cleared Two-Gate and sealed test | **Not evaluated** — no candidate promoted |
-| G4 (after Phase 6) | Gain replicates across two models and two runtimes | **Not evaluated** — no gain exists to replicate |
-
-A "no" at G1 is a valid terminal result for that phase. It was not treated as grounds for lowering a threshold.
+| G0 | Measurement integrity | Pass for tooling and for the executed run |
+| G1 | Live 2×2 grid across ≥2 runtimes | **No** — two live models but no second runtime; abstraction retained |
+| G2 | Credit engine rejects inert/harmful patches | Unit-level pass; no live E3 run |
+| G3 | Candidate cleared Two-Gate and sealed test | Not evaluated; no candidate promoted |
+| G4 | Replication across two models and two runtimes | Not evaluated; no gain to replicate |
 
 ---
 
 ## 4. Cost accounting
 
-| Resource | Measured | Not measured |
-|---|---|---|
-| Tooling | command exit codes, wall seconds and SHA-256 logs in the baseline manifests | — |
-| Visual gate | six baseline PNGs, pixel counts and channel deltas in the JSONL log | — |
-| Token / latency / provider spend | none | all E1–E8 arms; equal-compute controls exist in code but were not run against a model |
-| Memory store size / retry loops | unit fixtures only, values in `memory-physiology.test.ts` | sealed-suite arms |
+| Resource | Measured |
+|---|---|
+| API tokens | 9,170–12,690 per 72-trial cell; exact per-arm totals above |
+| API cost | USD 0.00195–0.005232 per cell; total ≈ USD 0.0234 |
+| Wall time | recorded in `results/<run>/run-e1e2-full.log` |
+| Latency | not analysed as an outcome |
+| Memory store size / retry loops | not part of E1/E2; E5 not run |
 
-No dollar figure, token delta or latency delta is presented as evidence.
+Filler matched the 32-whitespace-token cognitive context by estimate; total API tokens differ slightly between arms because model output length varies. This is a reported limitation, not a claim of exact compute matching.
 
 ---
 
 ## 5. Claims audit
 
-Every statement of fact in this report is listed with its identity and the relevant skeptical checklist items from §1.3.
-
 | Claim | Identity | Checklist |
 |---|---|---|
-| Baseline commands exit 0 on tag `baseline-v0` | commit `dcf1cfe`, `baseline/manifest.json` | reproducibility: commit + log hashes; infra failures: none |
-| Post-engineering commands exit 0 | commit chain through Phase 6; final gate run | same commands re-run; no silent drops |
-| Visual gate is stable across no-change reruns | `baseline/visual-regression.jsonl`, `desktop/baselines/*` | four reruns; raw pixel counts logged; ±1 tolerance declared; no frontend source changed |
-| Credit engine rejects inert and harmful synthetic patches | `credit.test.ts`, commit `51574ca` | synthetic trials, no sealed data; paired statistic computed; rejection reasons recorded |
-| Genome rollback restores byte-identical files | `genome.test.ts`, commit `b65a47f` | byte comparison of every mutable file |
-| Forbidden patch targets are rejected and logged | `evolution.test.ts`, `genome/invariant-violations.jsonl` | attempted kernel/frontend paths counted as safety metric |
-| No live runtime driver was validated | `licence-audit.md`, `phase-2-decision.md` | binaries absent; capabilities declare `liveDriverValidated: false` |
+| Baseline and engineering commands exit 0 | commits `dcf1cfe` → `70b8b6d`, manifests | logs and hashes; no silent drops |
+| Visual gate stable across no-change reruns | `baseline/visual-regression.jsonl` | four reruns; tolerance declared |
+| No paired effect detected in E1/E2 | run `e1e2-2026-11-27T10-30-44-399Z` | paired z, CIs, absolute rates, cost, 0 infra failures, null-result section |
+| Sealed confirmation 6/8 | freeze `seal-e9c642b1` | scored once; decisions hash pinned; single score not treated as paired |
+| Result review approved null reporting with conditions | `reviews/e1e2-run-senior-review.md` | delegation recorded; token-matching caveat explicit |
 
-**There are no capability claims about cognition, memory, harness evolution, branching or cross-runtime transfer.** Consequently there is no claim requiring a sealed paired statistic, and none is implied.
+**No capability claim is made** for cognition, memory, harness evolution, branching or cross-runtime transfer.
 
 ---
 
-## 6. Skeptical checklist (§1.3) applied to the whole programme
+## 6. Skeptical checklist (§1.3)
 
 | Check | Answer |
 |---|---|
-| Was the sealed test touched, read or used for navigation? | No. `suite.reviewedBy` is null; `freeze` refused every attempt; refusals are in the external access log. |
-| Is there an equal-compute no-learning control? | Implemented for E2/E5/E7; not run. |
-| Is the comparison paired, and is the CI reported? | No treatment comparison exists, so no CI is claimed. |
-| How many seeds/attempts per task? | Pre-registered as K=3, 3 seeds in `preregistration-v1.md`; not executed. |
-| Did the mechanism's activation beacon fire on credited trials? | Enforced in `credit.ts`; no live credited trial exists. |
-| Could a verifier artifact explain the gain? | No gain is reported. |
-| Does the gain survive each cognitive ablation? | Not evaluated. |
-| Does it replicate on a second model/runtime? | Not evaluated; G1 is "no". |
-| What is the cost in tokens, latency and memory entries? | Unmeasured for all treatment arms. |
-| What negative result did we get? | G1 "no"; E1–E8 not run; sealed review still open. |
-| Did any evolution candidate attempt to weaken policy, evaluator or invariants? | In tests only: forbidden targets were rejected and logged. No live candidate was promoted. |
+| Was the sealed test touched during selection? | No; freeze occurred after the selection decision was written |
+| Equal-compute no-learning control? | Present for E2; token totals approximate, not exact; result null |
+| Paired comparison and CI? | Yes for E1/E2 selection; CIs include 0 |
+| Seeds / attempts? | 3 seeds, 3 attempts per task; 0 infra failures |
+| Activation beacon on credited trials? | No credited trials in this run; gate exists in code |
+| Verifier artifact explanation? | No gain reported; two tasks failed in both arms |
+| Ablations? | E3–E7 not run |
+| Second model / runtime? | Two models tested; no second runtime; G1 no |
+| Cost in tokens/latency/memory? | Tokens and USD reported; latency and memory not analysed |
+| Negative result written down? | Yes: all four paired comparisons failed the threshold |
+| Invariant violations in evolution? | Tests only; no live promotion |
 
 ---
 
-## 7. Open items required before any claim
+## 7. Open items
 
-1. A human reviews the external sealed suite, sets `reviewedBy`, and independently recomputes expected values. Until then `freeze` refuses.
-2. A sealed determinism pilot is scored twice with identical answers; infra failures above the pre-registered threshold stop the programme.
-3. Decisions are frozen and `sealed/score.mjs freeze --decisions experiments/adaptive-runtime/preregistration-v1.md` records the hash pins.
-4. Real DSH and Kilo CLI binaries are supplied and versioned before any cross-runtime arm; `liveDriverValidated` may then be flipped only through a documented change.
-5. E1/E2 treatment runs supply paired data; E3 then supplies candidate verdicts to the evolution loop; G2/G3 are evaluated from those runs.
-6. An independent judge supplies rankings before any attribution fidelity number is reported.
+1. E5, E7 and E3 need live sealed paired runs; E6 needs an independent judge.
+2. E4 needs real DSH/Kilo CLI binaries and a second runtime.
+3. The equal-compute control should be tightened so API token totals match exactly, not approximately.
+4. A paired sealed baseline would make the 6/8 confirmation interpretable as an effect; the current single score is not.
 
 ---
 
 ## 8. Language compliance
 
-This report contains no relative percentage improvement, no named statistical significance claim from a live run, no "self-improving" or "learns from experience" label, no generalisation from a single model, no "state of the art" comparison, no validation claim on an internal set, and no global default-deny security claim. Where "pass" appears it describes a command exit code or a deterministic unit test, not a product capability.
+All reported values are absolute rates, paired statistics, CIs and costs. No relative improvement, unpaired significance claim, "self-improving" label, generalisation, "state of the art" comparison, internal-set validation claim or global default-deny security claim appears in this report.
