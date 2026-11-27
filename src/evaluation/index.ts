@@ -115,3 +115,9 @@ export {
   variance,
 } from "./stats.js";
 export type { ConfidenceInterval, PowerInput, RegressionResult } from "./stats.js";
+export { DEFAULT_THRESHOLDS, evaluateCredit } from "./credit.js";
+export type { CreditInput, CreditTrial, CreditVerdict, GateResults, SealedReportLike, Thresholds } from "./credit.js";
+export { assertSelectionSafe, DEFAULT_SEALED_DIR, readSealedState } from "./sealed-gate.js";
+export type { SealedGateState } from "./sealed-gate.js";
+export { attributionFidelity, counterfactualAttribution, outcomeFromEvents } from "./attribution.js";
+export type { AttributionResult, FidelityResult } from "./attribution.js";
