@@ -3,7 +3,7 @@ import { resolve, relative, isAbsolute, join, dirname, basename } from "node:pat
 import type { NetworkPolicy, PolicyDecision, Tool, ToolContext, ToolResult, WorkspaceProfile } from "../types/index.js";
 import { checkpointTool } from "../tools/checkpoint.js";
 import { hasInteractiveApproval, requestInteractiveApproval } from "../tools/approval.js";
-import { CONFIG_PATH, NTOX_DIR, MEMORY_DIR, PROCEDURES_DIR, loadConfig, saveConfig } from "./config.js";
+import { CONFIG_PATH, EVENTS_DIR, NTOX_DIR, MEMORY_DIR, PROCEDURES_DIR, loadConfig, saveConfig } from "./config.js";
 import { MEDIA_DIR } from "./media.js";
 
 export interface PolicyRuntime {
@@ -197,25 +197,27 @@ function argPath(args: Record<string, unknown>, key: string, fallback: string): 
 }
 
 /**
- * Deciding layer for the procedural store (NTOX_DIR/procedures) — Phase 3 rule §5 review:
- * the verification boundary (procedures.json + the HMAC harness key) must live OUTSIDE the
- * agent's authority boundary. Verdict is "deny" for every operation (read/write/cwd/image)
- * at any depth, with NO profile grant that can open it — unlike memoryAccess there is no
- * "full" scope: the store is harness-authority-only. Procedure content reaches the model
- * exclusively through retrieval rendering (untrusted-data framing), which is not file
- * authority. Canonicalization failures fail closed, same as the memory verdict.
+ * Deciding layer for harness-authority-only stores: the procedural verification
+ * boundary (NTOX_DIR/procedures, including the signing key) and the Phase 1 durable
+ * event log (NTOX_DIR/events). Verdict is "deny" for every operation (read/write/cwd/
+ * image/checkpoint) at any depth, with NO profile grant that can open either store.
+ * Canonicalization failures fail closed, same as the memory verdict. These stores never
+ * reach the model through the file surface; procedure content is rendered as untrusted
+ * task data, and event content is read only by the credit engine.
  */
-function proceduresVerdict(path: string): MemoryVerdict {
+function protectedVerdict(path: string): MemoryVerdict {
   const canonical = canonicalize(path);
   if (!canonical) return "unresolved";
-  const canonicalProcedures = canonicalize(PROCEDURES_DIR);
-  if (!canonicalProcedures) return "unresolved"; // protected root identity unknown -> fail closed
-  if (!withinCanonical(canonical, canonicalProcedures)) return "outside";
-  return "deny";
+  for (const root of [PROCEDURES_DIR, EVENTS_DIR]) {
+    const canonicalRoot = canonicalize(root);
+    if (!canonicalRoot) return "unresolved"; // protected root identity unknown -> fail closed
+    if (withinCanonical(canonical, canonicalRoot)) return "deny";
+  }
+  return "outside";
 }
 
-function proceduresDenyReason(): string {
-  return "Procedural memory store is harness-authority-only (procedure verification boundary): agent access denied, no profile grant opens it";
+function protectedDenyReason(): string {
+  return "Protected store is harness-authority-only (procedure verification boundary or durable event log): agent access denied, no profile grant opens it";
 }
 
 function record(runtime: PolicyRuntime, tool: string, allowed: boolean, reason: string, path?: string): PolicyDecision {
@@ -355,9 +357,9 @@ function checkPaths(runtime: PolicyRuntime, tool: string, args: Record<string, u
         );
       // Procedural store verdict decides FIRST: the harness verification boundary (and its
       // HMAC key) is unreachable for agent tool calls — cwd, roots, and grants never reopen it.
-      const shellProc = proceduresVerdict(path);
+      const shellProc = protectedVerdict(path);
       if (shellProc === "deny" || shellProc === "unresolved") {
-        return deny(runtime, tool, proceduresDenyReason(), path);
+        return deny(runtime, tool, protectedDenyReason(), path);
       }
       // Memory verdict decides first: denial overrides workspace roots (memory may live
       // inside them); shell/process are never path-sandboxed beyond workdir — memory-isolated
@@ -418,9 +420,9 @@ function checkPaths(runtime: PolicyRuntime, tool: string, args: Record<string, u
         const scope: "read" | "write" = action === "rollback" ? "write" : "read";
         const roots = action === "rollback" ? runtime.profile.writeRoots : runtime.profile.readRoots;
         if (args.path) {
-          const cpProc = proceduresVerdict(path);
+          const cpProc = protectedVerdict(path);
           if (cpProc === "deny" || cpProc === "unresolved") {
-            return deny(runtime, tool, proceduresDenyReason(), path);
+            return deny(runtime, tool, protectedDenyReason(), path);
           }
           const mem = memoryVerdict(path, runtime.profile, scope);
           if (mem === "deny" || mem === "unresolved") {
@@ -448,9 +450,9 @@ function checkPaths(runtime: PolicyRuntime, tool: string, args: Record<string, u
     const roots = isWrite ? runtime.profile.writeRoots : runtime.profile.readRoots;
     const op: "read" | "write" = isWrite ? "write" : "read";
     // Harness-authority-only store: denial overrides roots exactly like the memory verdict.
-    const proc = proceduresVerdict(path);
+    const proc = protectedVerdict(path);
     if (proc === "deny" || proc === "unresolved") {
-      return deny(runtime, tool, proceduresDenyReason(), path);
+      return deny(runtime, tool, protectedDenyReason(), path);
     }
     const mem = memoryVerdict(path, runtime.profile, op);
     if (mem === "deny" || mem === "unresolved") {
@@ -526,9 +528,9 @@ function checkImageArg(runtime: PolicyRuntime, args: Record<string, unknown>): P
     return null;
   }
   const path = resolve(raw);
-  const proc = proceduresVerdict(path);
+  const proc = protectedVerdict(path);
   if (proc === "deny" || proc === "unresolved") {
-    return deny(runtime, "image", proceduresDenyReason(), path);
+    return deny(runtime, "image", protectedDenyReason(), path);
   }
   const mem = memoryVerdict(path, runtime.profile, "read");
   if (mem === "deny" || mem === "unresolved") {

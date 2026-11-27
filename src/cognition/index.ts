@@ -14,3 +14,10 @@ export type {
   CognitiveToolResult,
   CognitiveTurnResult,
 } from "./layer.js";
+export type {
+  EventAttribution,
+  ExecutionEvent,
+  ExecutionEventInput,
+  ExecutionEventKind,
+  PolicyDecisionAnnotation,
+} from "../kernel/execution-event.js";

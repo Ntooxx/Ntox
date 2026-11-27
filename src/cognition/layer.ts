@@ -9,6 +9,17 @@ import { renderProcedureForPrompt } from "../memory/procedure-reuse.js";
 import { SkillRegistry } from "../skills/registry.js";
 import type { Episode, PrimitiveRepresentation, QueryType } from "../types/index.js";
 import { CognitiveKernel } from "./kernel.js";
+import { emptyAttribution, type EventAttribution, type PolicyDecisionAnnotation } from "../kernel/execution-event.js";
+import type { EventLogWriter } from "../kernel/event-log.js";
+import { recordLayerEvent, type LayerEventInput } from "./event-recording.js";
+
+export type {
+  EventAttribution,
+  ExecutionEvent,
+  ExecutionEventInput,
+  ExecutionEventKind,
+  PolicyDecisionAnnotation,
+} from "../kernel/execution-event.js";
 
 /**
  * Backward compatible: the original `CognitiveEmbedder` returned a bare `number[]`
@@ -26,6 +37,11 @@ export interface CognitiveStepInput {
   workspace?: string;
   metadata?: Record<string, string>;
   includeSections?: boolean;
+  /** Correlation IDs supplied by the enclosing runtime. */
+  runId?: string;
+  attribution?: Partial<EventAttribution>;
+  policyDecision?: PolicyDecisionAnnotation;
+  modelCallIds?: string[];
 }
 
 export interface CognitiveContextSection {
@@ -60,6 +76,10 @@ export interface CognitiveToolResult {
   error?: string;
   durationMs?: number;
   metadata?: Record<string, string | number | boolean>;
+  runId?: string;
+  attribution?: Partial<EventAttribution>;
+  policyDecision?: PolicyDecisionAnnotation;
+  modelCallIds?: string[];
 }
 
 export interface CognitiveCorrection {
@@ -78,6 +98,10 @@ export interface CognitiveTurnResult {
   correction?: CognitiveCorrection;
   /** Signed score from an external evaluator; null when the turn has no ground truth. */
   objective?: number | null;
+  runId?: string;
+  attribution?: Partial<EventAttribution>;
+  policyDecision?: PolicyDecisionAnnotation;
+  modelCallIds?: string[];
 }
 
 export interface CognitiveLearningResult {
@@ -122,6 +146,9 @@ export interface CognitiveLayerServices {
   mistakes?: MistakeJournal;
   skillRegistry?: SkillRegistry;
   procedureStore?: ProcedureStore;
+  /** Optional Phase 1 recorder. When absent, the layer behaves exactly as before. */
+  eventLog?: EventLogWriter;
+  runId?: string;
 }
 
 interface PendingStep {
@@ -160,6 +187,8 @@ export class NtoxCognitiveLayer implements CognitiveLayer {
   private readonly pendingSteps = new Map<string, PendingStep>();
   private readonly toolOutcomes = new Map<string, CognitiveToolResult[]>();
   private readonly recentToolFailures = new Map<string, CognitiveToolResult[]>();
+  private readonly eventLog?: EventLogWriter;
+  private readonly runId: string;
 
   constructor(options: CognitiveLayerOptions = {}, services: CognitiveLayerServices = {}) {
     this.options = {
@@ -180,7 +209,13 @@ export class NtoxCognitiveLayer implements CognitiveLayer {
     this.theoryMemory = services.theoryMemory ?? new TheoryMemory();
     this.mistakes = services.mistakes ?? new MistakeJournal();
     this.procedureStore = services.procedureStore;
+    this.eventLog = services.eventLog;
+    this.runId = services.runId ?? `run_${randomUUID().slice(0, 8)}`;
     this.kernel.setEnabled(this.options.cognitionEnabled);
+  }
+
+  private record(input: LayerEventInput): string | null {
+    return recordLayerEvent(this.eventLog, this.runId, input);
   }
 
   setStoreFlags(flags: {
@@ -301,7 +336,7 @@ export class NtoxCognitiveLayer implements CognitiveLayer {
       embeddingModel: embedded?.model,
     });
 
-    return {
+    const context: CognitiveStepContext = {
       sessionId: input.sessionId,
       ...(input.turnId === undefined ? {} : { turnId: input.turnId }),
       queryType,
@@ -319,6 +354,27 @@ export class NtoxCognitiveLayer implements CognitiveLayer {
         errors,
       },
     };
+    const recordError = this.record({
+      ...(input.runId === undefined ? {} : { runId: input.runId }),
+      ...(input.turnId === undefined ? {} : { turnId: input.turnId }),
+      kind: "beforeStep",
+      payload: {
+        sessionId: input.sessionId,
+        userMessage: input.userMessage,
+        queryType,
+        sectionNames: sections.map((section) => section.name),
+        diagnostics: { ...context.diagnostics, errors: [...errors] },
+      },
+      ...(input.policyDecision === undefined ? {} : { policyDecision: input.policyDecision }),
+      ...(input.modelCallIds === undefined ? {} : { modelCallIds: input.modelCallIds }),
+      attribution: {
+        ...emptyAttribution(),
+        activeSections: sections.map((section) => section.name),
+        ...input.attribution,
+      },
+    });
+    if (recordError) errors.push(recordError);
+    return context;
   }
 
   async afterTool(result: CognitiveToolResult): Promise<void> {
@@ -326,6 +382,25 @@ export class NtoxCognitiveLayer implements CognitiveLayer {
     const outcomes = this.toolOutcomes.get(key) ?? [];
     outcomes.push({ ...result });
     this.toolOutcomes.set(key, outcomes.slice(-this.options.maxToolOutcomesPerTurn));
+    this.record({
+      ...(result.runId === undefined ? {} : { runId: result.runId }),
+      ...(result.turnId === undefined ? {} : { turnId: result.turnId }),
+      kind: "afterTool",
+      payload: {
+        sessionId: result.sessionId,
+        toolName: result.toolName,
+        success: result.success,
+        ...(result.error === undefined ? {} : { error: result.error }),
+        ...(result.durationMs === undefined ? {} : { durationMs: result.durationMs }),
+      },
+      ...(result.policyDecision === undefined ? {} : { policyDecision: result.policyDecision }),
+      ...(result.modelCallIds === undefined ? {} : { modelCallIds: result.modelCallIds }),
+      attribution: {
+        ...emptyAttribution(),
+        toolResultSequences: outcomes.map((_, index) => index),
+        ...result.attribution,
+      },
+    });
   }
 
   async afterTurn(turn: CognitiveTurnResult): Promise<CognitiveLearningResult> {
@@ -411,7 +486,7 @@ export class NtoxCognitiveLayer implements CognitiveLayer {
     this.pendingSteps.delete(key);
     this.toolOutcomes.delete(key);
 
-    return {
+    const learning: CognitiveLearningResult = {
       sessionId: turn.sessionId,
       ...(turn.turnId === undefined ? {} : { turnId: turn.turnId }),
       ...(memoryId === undefined ? {} : { memoryId }),
@@ -422,6 +497,32 @@ export class NtoxCognitiveLayer implements CognitiveLayer {
       review,
       errors,
     };
+    const recordError = this.record({
+      ...(turn.runId === undefined ? {} : { runId: turn.runId }),
+      ...(turn.turnId === undefined ? {} : { turnId: turn.turnId }),
+      kind: "afterTurn",
+      payload: {
+        sessionId: turn.sessionId,
+        userMessage: turn.userMessage,
+        assistantResponse: turn.assistantResponse,
+        memoryId: memoryId ?? null,
+        mistakeId: mistakeId ?? null,
+        theoryUpdated,
+        compiledPatternNames: compiledPatterns.map((pattern) => pattern.name),
+        toolOutcomeCount: outcomes.length,
+        review,
+      },
+      ...(turn.policyDecision === undefined ? {} : { policyDecision: turn.policyDecision }),
+      ...(turn.modelCallIds === undefined ? {} : { modelCallIds: turn.modelCallIds }),
+      attribution: {
+        ...emptyAttribution(),
+        memoryIds: memoryId ? [memoryId] : [],
+        predictionIds: compiledPatterns.map((pattern) => pattern.name),
+        ...turn.attribution,
+      },
+    });
+    if (recordError) errors.push(recordError);
+    return learning;
   }
 
   private async resolveEmbedding(

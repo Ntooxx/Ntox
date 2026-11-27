@@ -23,7 +23,14 @@ import { SelfAwareness } from "../meta/self-aware.js";
 import type { SessionContext } from "../meta/session-intent.js";
 import { SkillLibrary } from "../skills/library.js";
 import { TheoryMemory } from "../memory/theory-memory.js";
-import { DecisionKernel, InternalState, GoalQueue, IdentityLog, Verifier } from "../kernel/index.js";
+import {
+  DecisionKernel,
+  InternalState,
+  GoalQueue,
+  IdentityLog,
+  Verifier,
+  createEventLogWriter,
+} from "../kernel/index.js";
 import type {
   Message,
   CostUsage,
@@ -84,6 +91,8 @@ export interface AgentConfig {
   analytics: Analytics;
   proactive: ProactiveEngine;
   cognitiveKernel: CognitiveKernel;
+  /** Optional Phase 1 recorder override; defaults to the native durable event log. */
+  eventLog?: import("../kernel/event-log.js").EventLogWriter;
   observation?: ObservationEngine;
   mentalModel?: MentalModel;
   executive?: Executive;
@@ -230,6 +239,7 @@ export class Agent {
         theoryMemory: this.theoryMemory,
         mistakes: cfg.mistakes,
         procedureStore: cfg.procedureStore,
+        eventLog: cfg.eventLog ?? createEventLogWriter(),
       },
     );
   }

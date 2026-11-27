@@ -21,6 +21,8 @@ export const SKILLS_DIR = join(NTOX_DIR, "skills");
 export const COGNITION_DIR = join(NTOX_DIR, "cognition");
 /** Phase 3 procedural store — harness-authority-only (policy denies the agent tool surface). */
 export const PROCEDURES_DIR = join(NTOX_DIR, "procedures");
+/** Phase 1 durable event log — harness-authority-only, like the procedure store. */
+export const EVENTS_DIR = join(NTOX_DIR, "events");
 
 export function getMemoryDir(): string {
   if (!existsSync(MEMORY_DIR)) {

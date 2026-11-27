@@ -1,4 +1,8 @@
-import type { CognitiveCorrection } from "../../../dist/cognition/index.js";
+import type {
+  CognitiveCorrection,
+  EventAttribution,
+  PolicyDecisionAnnotation,
+} from "../../../dist/cognition/index.js";
 
 export interface HarnessCheck {
   target: string;
@@ -13,6 +17,10 @@ export interface PreStepInput {
   turnId?: string;
   embedding?: number[] | null;
   embeddingModel?: string;
+  runId?: string;
+  attribution?: Partial<EventAttribution>;
+  policyDecision?: PolicyDecisionAnnotation;
+  modelCallIds?: string[];
 }
 
 export interface ToolResultInput {
@@ -22,6 +30,10 @@ export interface ToolResultInput {
   turnId?: string;
   error?: string;
   durationMs?: number;
+  runId?: string;
+  attribution?: Partial<EventAttribution>;
+  policyDecision?: PolicyDecisionAnnotation;
+  modelCallIds?: string[];
 }
 
 export interface TurnToolCall {
@@ -39,6 +51,10 @@ export interface TurnEndInput {
   wasCorrection?: boolean;
   falseSuccess?: boolean;
   correction?: CognitiveCorrection;
+  runId?: string;
+  attribution?: Partial<EventAttribution>;
+  policyDecision?: PolicyDecisionAnnotation;
+  modelCallIds?: string[];
 }
 
 export interface NtoxHarnessConfig {

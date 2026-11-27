@@ -1,3 +1,4 @@
+/* global createImageBitmap */
 /**
  * Visual regression gate for the frozen frontend.
  *

@@ -6,6 +6,8 @@ import { SkillRegistry } from "../../../dist/skills/registry.js";
 import { ProcedureStore } from "../../../dist/memory/procedure-store.js";
 import { proposeProcedureCandidate } from "../../../dist/memory/procedure-candidates.js";
 import type { ProcedureStep } from "../../../dist/memory/procedure-store.js";
+import { emptyAttribution } from "../../../dist/kernel/execution-event.js";
+import type { EventLogWriter } from "../../../dist/kernel/event-log.js";
 import type {
   NtoxHarnessConfig,
   PreStepInput,
@@ -19,6 +21,8 @@ export interface NtoxHarnessServices {
   mistakes?: MistakeJournal;
   skillRegistry?: SkillRegistry;
   procedureStore?: ProcedureStore;
+  eventLog?: EventLogWriter;
+  runId?: string;
 }
 
 export interface TurnEndOutcome {
@@ -35,9 +39,13 @@ export class NtoxHarnessBridge {
   readonly layer: NtoxCognitiveLayer;
   readonly procedureStore: ProcedureStore;
   private readonly config: NtoxHarnessConfig;
+  private readonly eventLog?: EventLogWriter;
+  private readonly runId: string;
 
   constructor(config: NtoxHarnessConfig = {}, services: NtoxHarnessServices = {}) {
     this.config = config;
+    this.eventLog = services.eventLog;
+    this.runId = services.runId ?? `harness_${Date.now().toString(36)}`;
     this.procedureStore = services.procedureStore ?? new ProcedureStore();
     this.layer = new NtoxCognitiveLayer(
       {
@@ -50,6 +58,8 @@ export class NtoxHarnessBridge {
         mistakes: services.mistakes ?? new MistakeJournal(),
         skillRegistry: services.skillRegistry ?? new SkillRegistry(),
         procedureStore: this.procedureStore,
+        eventLog: this.eventLog,
+        runId: this.runId,
       },
     );
   }
@@ -62,6 +72,10 @@ export class NtoxHarnessBridge {
       embedding: input.embedding,
       embeddingModel: input.embeddingModel,
       workspace: this.config.workspaceRoot,
+      ...(input.runId === undefined ? {} : { runId: input.runId }),
+      ...(input.attribution === undefined ? {} : { attribution: input.attribution }),
+      ...(input.policyDecision === undefined ? {} : { policyDecision: input.policyDecision }),
+      ...(input.modelCallIds === undefined ? {} : { modelCallIds: input.modelCallIds }),
     });
   }
 
@@ -73,6 +87,10 @@ export class NtoxHarnessBridge {
       success: input.success,
       error: input.error,
       durationMs: input.durationMs,
+      ...(input.runId === undefined ? {} : { runId: input.runId }),
+      ...(input.attribution === undefined ? {} : { attribution: input.attribution }),
+      ...(input.policyDecision === undefined ? {} : { policyDecision: input.policyDecision }),
+      ...(input.modelCallIds === undefined ? {} : { modelCallIds: input.modelCallIds }),
     });
   }
 
@@ -83,6 +101,10 @@ export class NtoxHarnessBridge {
       userMessage: input.userMessage,
       assistantResponse: input.assistantResponse,
       correction: input.correction,
+      ...(input.runId === undefined ? {} : { runId: input.runId }),
+      ...(input.attribution === undefined ? {} : { attribution: input.attribution }),
+      ...(input.policyDecision === undefined ? {} : { policyDecision: input.policyDecision }),
+      ...(input.modelCallIds === undefined ? {} : { modelCallIds: input.modelCallIds }),
     });
 
     if (
@@ -113,6 +135,26 @@ export class NtoxHarnessBridge {
       steps,
       learnedScope: this.config.workspaceRoot ?? process.cwd(),
     });
+    try {
+      this.eventLog?.append({
+        runId: input.runId ?? this.runId,
+        ...(input.turnId === undefined ? {} : { turnId: input.turnId }),
+        kind: "procedureCandidate",
+        payload: {
+          sessionId: input.sessionId,
+          proposed: candidate.proposed,
+          procedureId: candidate.procedureId ?? null,
+          reason: candidate.reason,
+        },
+        attribution: {
+          ...emptyAttribution(),
+          procedureIds: candidate.procedureId ? [candidate.procedureId] : [],
+        },
+      });
+    } catch {
+      // Recording must not break the harness turn; the missing event is visible
+      // as a gap in the hash-chained log and is reported by verify().
+    }
     return { learning, candidate };
   }
 }

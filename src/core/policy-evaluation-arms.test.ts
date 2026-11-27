@@ -5,7 +5,7 @@ import { join } from "node:path";
 import { randomUUID } from "node:crypto";
 import type { Tool, WorkspaceProfile } from "../types/index.js";
 import { createPolicyRuntime, enforceToolPolicy } from "./policy.js";
-import { MEMORY_DIR, PROCEDURES_DIR } from "./config.js";
+import { EVENTS_DIR, MEMORY_DIR, PROCEDURES_DIR } from "./config.js";
 import { setInteractiveApproval } from "../tools/approval.js";
 
 /**
@@ -122,6 +122,22 @@ describe("evaluation-arm policy regression (Phase 0 baseline behaviour)", () => 
         memoryAccess: "full",
         readRoots: [workspace, PROCEDURES_DIR],
         writeRoots: [workspace, PROCEDURES_DIR],
+      }),
+    );
+    const result = await enforceToolPolicy(tool("read"), runtime).execute({ path: raw });
+    expect(result.success).toBe(false);
+    expect(result.error).toContain("harness-authority-only");
+  });
+
+  it("the durable event log is harness-authority-only and no profile grant opens it", async () => {
+    const workspace = root();
+    dirs.push(workspace);
+    const raw = join(EVENTS_DIR, `arm-events-${randomUUID().slice(0, 8)}.jsonl`);
+    const runtime = createPolicyRuntime(
+      profile(workspace, {
+        memoryAccess: "full",
+        readRoots: [workspace, EVENTS_DIR],
+        writeRoots: [workspace, EVENTS_DIR],
       }),
     );
     const result = await enforceToolPolicy(tool("read"), runtime).execute({ path: raw });
