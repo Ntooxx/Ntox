@@ -1,0 +1,32 @@
+{"taskId":"sel-01","model":"openai/gpt-4o-mini","runtime":"native","passed":false,"verifierCode":1,"infraFailure":false,"answer":"f6e2c8a1a7c6d3b5b4e4e1e8a1c5e6e0e4c1e7c9e2c0e0b0c1e4f6b1a7d5c3e1"}
+{"taskId":"sel-02","model":"openai/gpt-4o-mini","runtime":"native","passed":true,"verifierCode":0,"infraFailure":false,"answer":"{\"beta\":\"red\",\"delta\":false,\"gamma\":[9,8,7],\"omega\":3}"}
+{"taskId":"sel-03","model":"openai/gpt-4o-mini","runtime":"native","passed":true,"verifierCode":0,"infraFailure":false,"answer":"11.00"}
+{"taskId":"sel-04","model":"openai/gpt-4o-mini","runtime":"native","passed":false,"verifierCode":1,"infraFailure":false,"answer":"abc-123  \nxyz-007  \nbar-456  \nqqq-000"}
+{"taskId":"sel-05","model":"openai/gpt-4o-mini","runtime":"native","passed":false,"verifierCode":1,"infraFailure":false,"answer":"p  \nq  \nr  \ns  \nt"}
+{"taskId":"sel-06","model":"openai/gpt-4o-mini","runtime":"native","passed":false,"verifierCode":1,"infraFailure":false,"answer":"c2FscmV2IHVpdGUgaW9uZSB0aW5nZQ=="}
+{"taskId":"sel-07","model":"openai/gpt-4o-mini","runtime":"native","passed":false,"verifierCode":1,"infraFailure":false,"answer":"2-11  \n17-19  \n30-33"}
+{"taskId":"sel-08","model":"openai/gpt-4o-mini","runtime":"native","passed":true,"verifierCode":0,"infraFailure":false,"answer":"5"}
+{"taskId":"sel-01","model":"deepseek/deepseek-chat","runtime":"native","passed":false,"verifierCode":1,"infraFailure":false,"answer":"d5a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0"}
+{"taskId":"sel-02","model":"deepseek/deepseek-chat","runtime":"native","passed":true,"verifierCode":0,"infraFailure":false,"answer":"{\"beta\":\"red\",\"delta\":false,\"gamma\":[9,8,7],\"omega\":3}"}
+{"taskId":"sel-03","model":"deepseek/deepseek-chat","runtime":"native","passed":true,"verifierCode":0,"infraFailure":false,"answer":"11.00"}
+{"taskId":"sel-04","model":"deepseek/deepseek-chat","runtime":"native","passed":true,"verifierCode":0,"infraFailure":false,"answer":"abc-123\nxyz-007\nbar-456\nqqq-000"}
+{"taskId":"sel-05","model":"deepseek/deepseek-chat","runtime":"native","passed":true,"verifierCode":0,"infraFailure":false,"answer":"p\nq\nr\ns\nt"}
+{"taskId":"sel-06","model":"deepseek/deepseek-chat","runtime":"native","passed":true,"verifierCode":0,"infraFailure":false,"answer":"bGFzcmV2ZXIgZXRpdXMgbm9pdGNlbGVz"}
+{"taskId":"sel-07","model":"deepseek/deepseek-chat","runtime":"native","passed":false,"verifierCode":1,"infraFailure":false,"answer":"2-8\n9-11\n17-19\n30-33"}
+{"taskId":"sel-08","model":"deepseek/deepseek-chat","runtime":"native","passed":true,"verifierCode":0,"infraFailure":false,"answer":"5"}
+{"taskId":"sel-01","model":"openai/gpt-4o-mini","runtime":"dsh","passed":false,"verifierCode":1,"infraFailure":false,"answer":"b850e1d4ab36c5a8e7b30cc9bd82b244111c619109d146ff30bdf6a579069d08"}
+{"taskId":"sel-02","model":"openai/gpt-4o-mini","runtime":"dsh","passed":true,"verifierCode":0,"infraFailure":false,"answer":"{\"beta\":\"red\",\"delta\":false,\"gamma\":[9,8,7],\"omega\":3}"}
+{"taskId":"sel-03","model":"openai/gpt-4o-mini","runtime":"dsh","passed":false,"verifierCode":1,"infraFailure":false,"answer":"10.00"}
+{"taskId":"sel-04","model":"openai/gpt-4o-mini","runtime":"dsh","passed":false,"verifierCode":1,"infraFailure":false,"answer":"The matching lines have been written to `answer.txt`."}
+{"taskId":"sel-05","model":"openai/gpt-4o-mini","runtime":"dsh","passed":false,"verifierCode":1,"infraFailure":false,"answer":"The valid topological ordering has been written to `answer.txt`."}
+{"taskId":"sel-06","model":"openai/gpt-4o-mini","runtime":"dsh","passed":false,"verifierCode":1,"infraFailure":false,"answer":"**dGFyZCB0aW9uIHN1aXRlIHJldmVyc2Fs==**"}
+{"taskId":"sel-07","model":"openai/gpt-4o-mini","runtime":"dsh","passed":false,"verifierCode":null,"infraFailure":true,"error":"Error: dsh openai/gpt-4o-mini sel-07 attempt 3 exited 1: 2-8  \n9-11  \n17-19  \n30-33  \n"}
+{"taskId":"sel-08","model":"openai/gpt-4o-mini","runtime":"dsh","passed":true,"verifierCode":0,"infraFailure":false,"answer":"5"}
+{"taskId":"sel-01","model":"deepseek/deepseek-chat","runtime":"dsh","passed":false,"verifierCode":1,"infraFailure":false,"answer":"9f57dc4f1f5a287a3043029df3dc5b9fb6df788c2405f4050bf01623f2e6316d"}
+{"taskId":"sel-02","model":"deepseek/deepseek-chat","runtime":"dsh","passed":true,"verifierCode":0,"infraFailure":false,"answer":"{\"beta\":\"red\",\"delta\":false,\"gamma\":[9,8,7],\"omega\":3}"}
+{"taskId":"sel-03","model":"deepseek/deepseek-chat","runtime":"dsh","passed":false,"verifierCode":1,"infraFailure":false,"answer":"</system-reminder>"}
+{"taskId":"sel-04","model":"deepseek/deepseek-chat","runtime":"dsh","passed":false,"verifierCode":1,"infraFailure":false,"answer":"qqq-000"}
+{"taskId":"sel-05","model":"deepseek/deepseek-chat","runtime":"dsh","passed":false,"verifierCode":1,"infraFailure":false,"answer":"t"}
+{"taskId":"sel-06","model":"deepseek/deepseek-chat","runtime":"dsh","passed":false,"verifierCode":1,"infraFailure":false,"answer":"\"bHNhbWV0aXVzIGV0aXR1Y2VzIG5vaXRjZWxlcw==\""}
+{"taskId":"sel-07","model":"deepseek/deepseek-chat","runtime":"dsh","passed":false,"verifierCode":1,"infraFailure":false,"answer":"30-33"}
+{"taskId":"sel-08","model":"deepseek/deepseek-chat","runtime":"dsh","passed":true,"verifierCode":0,"infraFailure":false,"answer":"5"}

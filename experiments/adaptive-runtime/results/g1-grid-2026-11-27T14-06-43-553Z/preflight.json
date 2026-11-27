@@ -1,0 +1,21 @@
+{
+  "runId": "g1-grid-2026-11-27T14-06-43-553Z",
+  "commit": "86576a81349e31d1ac8f05ae63c95054954f03f8",
+  "dshVersion": "0.2.2-rc.5",
+  "preflight": [
+    {
+      "model": "openai/gpt-4o-mini",
+      "taskId": "sel-01",
+      "rawTail": "a6c4c9bd6a8017be719fc9f646c115b92f2649e0026a5b36bc1f9b9052041b3",
+      "answer": "a6c4c9bd6a8017be719fc9f646c115b92f2649e0026a5b36bc1f9b9052041b3",
+      "nonEmpty": true
+    },
+    {
+      "model": "deepseek/deepseek-chat",
+      "taskId": "sel-01",
+      "rawTail": "deltaquartzharborembercedar",
+      "answer": "deltaquartzharborembercedar",
+      "nonEmpty": true
+    }
+  ]
+}

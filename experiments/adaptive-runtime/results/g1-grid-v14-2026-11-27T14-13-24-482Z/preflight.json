@@ -1,0 +1,25 @@
+{
+  "runId": "g1-grid-v14-2026-11-27T14-13-24-482Z",
+  "commit": "86576a81349e31d1ac8f05ae63c95054954f03f8",
+  "dshVersion": "0.2.2-rc.5",
+  "preflight": [
+    {
+      "model": "openai/gpt-4o-mini",
+      "taskId": "sel-01",
+      "rawTail": "3c0062d860365d198c319ba7bb42874fa52f3b8887d99cc9a9e4b0b115e4ad6b",
+      "answer": "3c0062d860365d198c319ba7bb42874fa52f3b8887d99cc9a9e4b0b115e4ad6b",
+      "nonEmpty": true,
+      "answerSource": "answer.txt",
+      "attempts": 1
+    },
+    {
+      "model": "deepseek/deepseek-chat",
+      "taskId": "sel-01",
+      "rawTail": "testickýMonochromatic cord, homogeneous color scheme across all elements. One predominant hue, no gradients or additional colors. High contrast for visibility.",
+      "answer": "testickýMonochromatic cord, homogeneous color scheme across all elements. One predominant hue, no gradients or additional colors. High contrast for visibility.",
+      "nonEmpty": true,
+      "answerSource": "stdout-fallback",
+      "attempts": 1
+    }
+  ]
+}

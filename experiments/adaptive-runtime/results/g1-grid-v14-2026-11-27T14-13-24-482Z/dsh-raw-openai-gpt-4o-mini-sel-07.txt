@@ -1,0 +1,6 @@
+The intervals have been merged and written to `answer.txt`.
+---ARTIFACT---
+2-8
+9-11
+17-19
+30-33

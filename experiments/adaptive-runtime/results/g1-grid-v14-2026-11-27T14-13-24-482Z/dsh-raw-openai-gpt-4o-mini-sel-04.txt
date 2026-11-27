@@ -1,0 +1,6 @@
+The lines that matched the given regular expression have been successfully written to `answer.txt`.
+---ARTIFACT---
+abc-123
+xyz-007
+bar-456
+qqq-000

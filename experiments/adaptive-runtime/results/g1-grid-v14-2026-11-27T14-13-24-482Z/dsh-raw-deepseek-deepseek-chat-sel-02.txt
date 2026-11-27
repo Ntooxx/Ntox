@@ -1,0 +1,2 @@
+{"beta":"red","delta":false,"gamma":[9,8,7],"omega":3}
+---ARTIFACT---

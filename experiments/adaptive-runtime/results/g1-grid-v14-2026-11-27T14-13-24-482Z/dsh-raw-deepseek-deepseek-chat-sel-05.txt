@@ -1,0 +1,12 @@
+plaintext
+p
+q
+r
+s
+t
+---ARTIFACT---
+p
+q
+r
+s
+t

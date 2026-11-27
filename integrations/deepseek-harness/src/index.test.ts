@@ -120,7 +120,7 @@ describe("registerCognitiveLayer", () => {
     expect(decision.kind).toBe("enter");
     if (decision.kind === "enter") {
       expect(decision.messages).toHaveLength(3);
-      expect(decision.messages[2].source.kind).toBe("plugin");
+      expect(decision.messages[2].source.kind).toBe("ntox-cognition");
     }
 
     const toolResult = handlers.get("tools/result") as unknown as (

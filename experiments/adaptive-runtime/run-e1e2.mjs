@@ -196,6 +196,12 @@ function summarize(trials) {
   };
 }
 
+/**
+ * pairedDifferences(baseline, treatment) returns treatment - baseline, so
+ * pairedCompare(A, B) yields B - A. Callers pass (second-named arm, first-named
+ * arm) to report the first-named comparison, e.g. (kernel, cognitive) for
+ * "cognitive - kernel".
+ */
 function pairedCompare(trialsA, trialsB) {
   const perTask = (trials) => {
     const map = new Map();
@@ -241,13 +247,14 @@ for (const model of MODELS) {
 }
 const comparisons = {};
 for (const model of MODELS) {
+  // pairedCompare(A, B) computes B - A; pass the second-named arm first.
   comparisons[`${model}::E1 cognitive-kernel`] = pairedCompare(
-    trials.filter((t) => t.model === model && t.arm === "cognitive"),
     trials.filter((t) => t.model === model && t.arm === "kernel-only"),
+    trials.filter((t) => t.model === model && t.arm === "cognitive"),
   );
   comparisons[`${model}::E2 learning-equalcompute`] = pairedCompare(
-    trials.filter((t) => t.model === model && t.arm === "cognitive"),
     trials.filter((t) => t.model === model && t.arm === "no-learning-equal-compute"),
+    trials.filter((t) => t.model === model && t.arm === "cognitive"),
   );
 }
 

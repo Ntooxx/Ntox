@@ -1,0 +1,78 @@
+{
+  "runId": "g1-grid-v14-2026-11-27T14-13-24-482Z",
+  "generatedAt": "2026-11-27T14:16:09.667Z",
+  "commit": "86576a81349e31d1ac8f05ae63c95054954f03f8",
+  "preRegistration": "preregistration-v14-g1-grid-corrected.md",
+  "dshVersion": "0.2.2-rc.5",
+  "suite": "selection/suite.json",
+  "suiteHash": "41735a46a057df0e78d9fec12ac1aaad5272a5f50f55e353cb68fc88be075069",
+  "design": {
+    "models": [
+      "openai/gpt-4o-mini",
+      "deepseek/deepseek-chat"
+    ],
+    "runtimes": [
+      "native",
+      "dsh"
+    ],
+    "tasks": 8,
+    "seed": 11,
+    "attempts": 1
+  },
+  "cells": {
+    "native::openai/gpt-4o-mini": {
+      "trials": 8,
+      "passed": 3,
+      "passRate": 0.375,
+      "infraFailures": 0
+    },
+    "native::deepseek/deepseek-chat": {
+      "trials": 8,
+      "passed": 4,
+      "passRate": 0.5,
+      "infraFailures": 0
+    },
+    "dsh::openai/gpt-4o-mini": {
+      "trials": 8,
+      "passed": 4,
+      "passRate": 0.5,
+      "infraFailures": 0
+    },
+    "dsh::deepseek/deepseek-chat": {
+      "trials": 8,
+      "passed": 6,
+      "passRate": 0.75,
+      "infraFailures": 0
+    }
+  },
+  "comparisons": {
+    "openai/gpt-4o-mini::native-minus-dsh": {
+      "pairedTasks": 8,
+      "meanDifference": -0.125,
+      "pairedZ": -0.5517,
+      "ci": {
+        "mean": -0.125,
+        "lower": -0.5,
+        "upper": 0.25,
+        "confidence": 0.95,
+        "significant": false
+      }
+    },
+    "deepseek/deepseek-chat::native-minus-dsh": {
+      "pairedTasks": 8,
+      "meanDifference": -0.25,
+      "pairedZ": -1.5275,
+      "ci": {
+        "mean": -0.25,
+        "lower": -0.625,
+        "upper": 0,
+        "confidence": 0.95,
+        "significant": false
+      }
+    }
+  },
+  "infraFailures": 0,
+  "allTrials": 32,
+  "costNote": "native usage is provider-reported; DSH-side token/cost reporting is not exposed by the headless CLI in this run, so DSH cost is NOT claimed. No aggregate USD total is asserted.",
+  "comparisonConvention": "native-minus-dsh: pairedDifferences(dsh, native) returns native - dsh, because pairedDifferences(baseline, treatment) = treatment - baseline."
+}

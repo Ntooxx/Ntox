@@ -1,0 +1,7 @@
+The topological ordering has been written to `answer.txt`.
+---ARTIFACT---
+p
+q
+r
+s
+t

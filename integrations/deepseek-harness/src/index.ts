@@ -1,7 +1,7 @@
 import type { Context } from "@deepseek-ai/cordis";
 import type { Agent, PreStepDecision } from "@deepseek-ai/dsh-agent";
 import { createUserMessage } from "@deepseek-ai/dsh-llm";
-import type { ContentBlock, UserMessage } from "@deepseek-ai/dsh-llm";
+import type { ContentBlock, ContextFormed, UserMessage } from "@deepseek-ai/dsh-llm";
 import type { Session, SessionEvent } from "@deepseek-ai/dsh-session";
 import type { ToolExecution, ToolExecutionResult } from "@deepseek-ai/dsh-tools";
 import z from "@deepseek-ai/schemastery";
@@ -10,6 +10,21 @@ import type { CognitiveLayer, CognitiveLayerOptions } from "ntox/cognition";
 import type { ExecutionRuntime } from "ntox/kernel";
 
 export const name = "ntox-cognition";
+
+/**
+ * DSH v4 session format admits producer-owned source kinds only: the retired
+ * catch-all `plugin` kind is rejected on admission. NTOX declares its own kind
+ * through the same `MessageSourceMap` merge-extensibility every DSH producer
+ * uses, so injected context survives both the 0.1.0-rc.6 types we build against
+ * and the 0.2.2-rc.5 runtime that persists sessions as format v4.
+ */
+export const COGNITION_SOURCE_KIND = "ntox-cognition";
+
+declare module "@deepseek-ai/dsh-llm" {
+  interface MessageSourceMap {
+    "ntox-cognition": { kind: "ntox-cognition" } & ContextFormed;
+  }
+}
 export const inject = ["agents", "tools"];
 
 export interface Config {
@@ -54,7 +69,7 @@ function blocksToText(content: readonly ContentBlock[]): string {
 function latestUserText(messages: readonly UserMessage[]): string {
   for (let index = messages.length - 1; index >= 0; index--) {
     const message = messages[index];
-    if (message.source.kind === "plugin" && message.source.plugin === name) continue;
+    if (message.source.kind === COGNITION_SOURCE_KIND) continue;
     const text = blocksToText(message.content).trim();
     if (text) return text;
   }
@@ -149,8 +164,7 @@ export function registerCognitiveLayer(ctx: Context, layer: CognitiveLayer, runt
     const cognitiveMessage = createUserMessage({
       content: [{ type: "text", text: context.prompt }],
       source: {
-        kind: "plugin",
-        plugin: name,
+        kind: COGNITION_SOURCE_KIND,
         form: "snapshot",
         sections: context.sections.map((section) => ({ name: section.name, text: section.content })),
       },
