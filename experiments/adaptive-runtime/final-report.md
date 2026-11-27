@@ -3,8 +3,8 @@
 **Date:** 2026-11-27
 **Branch:** `adaptive-runtime`
 **Baseline:** `dcf1cfefdf6add291f5aefe4f5c3c2eb8e21b29e` (tag `baseline-v0`)
-**Live runs:** `e1e2-2026-11-27T10-30-44-399Z` (confirmatory design), `e1e2-2026-11-27T10-49-10-118Z` (six-model screening)
-**Status:** Engineering phases 0–6 are implemented. E1/E2 and one sealed confirmation were executed. No cognitive-layer or learning effect was detected at the pre-registered threshold. E3–E8 remain unevaluated.
+**Live runs:** `e1e2-2026-11-27T10-30-44-399Z` (confirmatory design), `e1e2-2026-11-27T10-49-10-118Z` (six-model screening), `paired-sealed-2026-11-27T11-18-23-675Z` (paired sealed baseline)
+**Status:** Engineering phases 0–6 are implemented. E1/E2 and sealed confirmations were executed, including a paired sealed baseline. No cognitive-layer or learning effect was detected at the pre-registered threshold. E3–E8 remain unevaluated.
 
 This document is bound by §1 of `road-to-adaptive-runtime.md`. No relative-percentage improvement, unpaired significance claim, generalisation, capability label or "state of the art" claim appears below.
 
@@ -16,12 +16,14 @@ This document is bound by §1 of `road-to-adaptive-runtime.md`. No relative-perc
 |---|---|---|---|
 | Baseline tooling | commit `dcf1cfe`, `baseline/manifest.json` | five baseline commands | all exit 0; 162 files / 1760 tests |
 | Post-engineering tooling | final gate run | same commands plus `runtime:test`, `review:visual` | all exit 0; 173 files / 1808 tests |
+| Gate rerun after v5 | commit `46d423f` plus two new artifacts | `verify:all`, `typecheck`, `test`, `harness:test`, `size:budget`, `runtime:test`, `review:visual` | all seven exit 0; 173 test files / 1808 tests; 265 non-test files within budget; frozen frontend screenshots unchanged |
 | Visual regression | `baseline/visual-regression.jsonl`, `desktop/baselines/*` | four no-change reruns | zero material pixel differences |
 | E1/E2 selection run | `e1e2-2026-11-27T10-30-44-399Z`, `results/<run>/selection-report.json`, `trials.jsonl` | 432 live trials, 2 models, 3 arms, 8 tasks, K=3, 3 seeds | no comparison cleared paired z ≥ 1.96 |
 | Sealed confirmation | freeze `seal-e9c642b1`, `results/<run>/sealed-report.json` | one score after decisions frozen | 6/8 tasks passed for the selected model/arm |
 | Six-model screening | `e1e2-2026-11-27T10-49-10-118Z`, `results/<run>/selection-report.json` | 432 trials, 6 models, 1 seed (documented deviation) | no comparison cleared z ≥ 1.96 |
 | Lingsante sealed confirmation | `sealed-lingsante-2026-11-27T11-01-26-278Z`, `results/<run>/confirmation-report.json` | fresh freeze `seal-628f045b`, one score, 8 API calls | 3/8 tasks passed; USD 0.00041922 |
-| Result reviews | `reviews/e1e2-run-senior-review.md`, `reviews/six-model-screening-review.md`, `reviews/lingsante-sealed-review.md` | senior-engineering review skill | approve null/observation reporting with conditions; reject any capability claim |
+| Paired sealed baseline | `paired-sealed-2026-11-27T11-18-23-675Z`, `results/<run>/paired-sealed-report.json` | v5 pre-registration, 4 fresh freezes before any call, one score each, 32 API calls | both paired comparisons null; USD 0.00185266; 0 infra failures |
+| Result reviews | `reviews/e1e2-run-senior-review.md`, `reviews/six-model-screening-review.md`, `reviews/lingsante-sealed-review.md`, `reviews/paired-sealed-senior-review.md` | senior-engineering review skill, operator-delegated | approve null/observation reporting with conditions; reject any capability claim |
 
 No evolved candidate was promoted. No cross-runtime arm was run: no DSH/Kilo CLI binaries were available.
 
@@ -32,7 +34,7 @@ No evolved candidate was promoted. No cross-runtime arm was run: no DSH/Kilo CLI
 | ID | Status | Result |
 |---|---|---|
 | E0 | Observed, pass | Baseline and post-engineering commands exit 0 |
-| E1 | **Run** | Null at the pre-registered threshold. Best paired z = 0.4237 (deepseek-chat, cognitive − kernel-only); gpt-4o-mini paired z = −1.0. Both CIs include 0 |
+| E1 | **Run** | Null at the pre-registered threshold. Best paired z = 0.4237 (deepseek-chat, cognitive − kernel-only); gpt-4o-mini paired z = −1.0. Both CIs include 0. Paired sealed comparison also null (below) |
 | E2 | **Run** | Null. gpt-4o-mini z = 0, deepseek-chat z = −1.3229 (learning − equal-compute); both CIs include 0 |
 | E3 | Not run | No evolved candidate; G2 not evaluated in a live run |
 | E4 | Not run | No DSH/Kilo binaries; no transfer claim |
@@ -67,7 +69,18 @@ All four CIs include 0. No direction is consistent across the two models for E1,
 
 ### Sealed confirmation
 
-Scored once after the decision file was frozen: freeze `seal-e9c642b1`, 6/8 tasks passed, model `deepseek/deepseek-chat`, arm `cognitive`, timestamp `2026-11-27T10:33:14.769Z`. This is a single confirmation score with no paired sealed baseline, so it does not by itself support a capability claim.
+Scored once after the decision file was frozen: freeze `seal-e9c642b1`, 6/8 tasks passed, model `deepseek/deepseek-chat`, arm `cognitive`, timestamp `2026-11-27T10:33:14.769Z`. At the time it had no paired sealed baseline, so it did not by itself support a capability claim. The paired baseline was added by v5 below.
+
+### Paired sealed baseline (v5)
+
+Run `paired-sealed-2026-11-27T11-18-23-675Z`, pre-registered in `preregistration-v5-paired-sealed.md` (decisions hash `5b5f8aa9969ddf45af06e67f9f5b9397880439fc7b3198e803e2f73276d63c24`). Because the scorer permits one score per freeze, each model × arm cell used a distinct fresh store and freeze; all four freezes were written before any model call and all pin the same decisions, suite and verifier hashes. Each freeze was scored exactly once. This is disclosed as a design feature, not a re-score of an earlier freeze.
+
+| Model | Kernel-only | Cognitive | Paired tasks | Mean difference | Paired z | 95% CI | Threshold |
+|---|---:|---:|---:|---:|---:|---|---|
+| inclusionai/lingsante-3.1-air-vl | 4/8 | 3/8 | 8 | −0.1250 | −1.0000 | [−0.3750, 0] | not cleared |
+| deepseek/deepseek-chat | 6/8 | 6/8 | 8 | 0 | 0 | [0, 0] | not cleared |
+
+0 infrastructure failures; USD 0.00185266 across 32 calls. The lingsante cognitive count reproduces v4's 3/8 (same tasks `seal-02`, `seal-03`, `seal-08`) under a fresh freeze; this is an observation, **not** the sealed README's "same answers scored twice" determinism pilot, which remains open. Neither comparison clears z ≥ 1.96, both CIs include 0, and the two models do not show a consistent direction. No E1 capability claim follows.
 
 ---
 
@@ -90,7 +103,7 @@ The largest positive paired z was +1.5275 (lingsante E1), below the pre-register
 
 Run `sealed-lingsante-2026-11-27T11-01-26-278Z`, freeze `seal-628f045b`, model `inclusionai/lingsante-3.1-air-vl`, cognitive arm. Result: **3/8 tasks passed** (`seal-02`, `seal-03`, `seal-08`). Per-call cost was logged to `results/<run>/cost-ledger.jsonl`; total API cost **USD 0.00041922** across 8 calls (329–444 tokens each).
 
-This is a single sealed score with no paired baseline, and the model was selected on a screening z of 1.5275 that did not clear the threshold. It is reported as an observation only. No capability, transfer or improvement claim follows from it.
+This was a single sealed score when written, and the model was selected on a screening z of 1.5275 that did not clear the threshold. The paired baseline added by v5 found 4/8 for kernel-only versus 3/8 for cognitive (z = −1.0), so it remains an observation only. No capability, transfer or improvement claim follows from it.
 
 ---
 
@@ -111,12 +124,15 @@ This is a single sealed score with no paired baseline, and the model was selecte
 | Resource | Measured |
 |---|---|
 | API tokens | 9,170–12,690 per 72-trial cell; exact per-arm totals above |
-| API cost | USD 0.00195–0.005232 per cell; total ≈ USD 0.0234 |
-| Wall time | recorded in `results/<run>/run-e1e2-full.log` |
+| API cost | USD 0.00195–0.005232 per cell; the original total ≈ USD 0.0234 predates the screening and sealed runs |
+| Sealed confirmation cost | USD 0.00041922 (v4, 8 calls) |
+| Paired sealed baseline cost | USD 0.00185266 (v5, 32 calls), with prompt/completion token split per call |
+| Tracked spend | ≈ USD 0.0407 before v5; ≈ USD 0.0426 including v5 |
+| Wall time | recorded in `results/<run>/run-e1e2-full.log`, `results/<run>/run-six-models.log` and `results/paired-sealed-run.log` |
 | Latency | not analysed as an outcome |
 | Memory store size / retry loops | not part of E1/E2; E5 not run |
 
-Filler matched the 32-whitespace-token cognitive context by estimate; total API tokens differ slightly between arms because model output length varies. This is a reported limitation, not a claim of exact compute matching.
+Filler matched the 32-whitespace-token cognitive context by estimate; total API tokens differ slightly between arms because model output length varies. This is a reported limitation, not a claim of exact compute matching. In v5 the imbalance was larger on one call (deepseek cognitive `seal-01` reached the 256-token completion cap versus 65 tokens in the kernel arm); it is recorded in the per-call ledger and not treated as an effect.
 
 ---
 
@@ -129,6 +145,8 @@ Filler matched the 32-whitespace-token cognitive context by estimate; total API 
 | No paired effect detected in E1/E2 | run `e1e2-2026-11-27T10-30-44-399Z` | paired z, CIs, absolute rates, cost, 0 infra failures, null-result section |
 | Sealed confirmation 6/8 | freeze `seal-e9c642b1` | scored once; decisions hash pinned; single score not treated as paired |
 | Result review approved null reporting with conditions | `reviews/e1e2-run-senior-review.md` | delegation recorded; token-matching caveat explicit |
+| Paired sealed comparisons are null | run `paired-sealed-2026-11-27T11-18-23-675Z`, v5 pre-registration, four access logs | 4 freezes before calls; one score each; absolute rates, paired z, CI, 32-call cost ledger |
+| Paired sealed review approved observation reporting with conditions | `reviews/paired-sealed-senior-review.md` | delegated agent review, not independent human; four-freeze design and token imbalance disclosed |
 
 **No capability claim is made** for cognition, memory, harness evolution, branching or cross-runtime transfer.
 
@@ -138,9 +156,9 @@ Filler matched the 32-whitespace-token cognitive context by estimate; total API 
 
 | Check | Answer |
 |---|---|
-| Was the sealed test touched during selection? | No; freeze occurred after the selection decision was written |
+| Was the sealed test touched during selection? | No; v5 freezes were written before any v5 model call, and earlier freezes after their selection decisions |
 | Equal-compute no-learning control? | Present for E2; token totals approximate, not exact; result null |
-| Paired comparison and CI? | Yes for E1/E2 selection; CIs include 0 |
+| Paired comparison and CI? | Yes for E1/E2 selection and for the v5 sealed baseline; all CIs include 0 |
 | Seeds / attempts? | 3 seeds, 3 attempts per task; 0 infra failures |
 | Activation beacon on credited trials? | No credited trials in this run; gate exists in code |
 | Verifier artifact explanation? | No gain reported; two tasks failed in both arms |
@@ -157,7 +175,7 @@ Filler matched the 32-whitespace-token cognitive context by estimate; total API 
 1. E5, E7 and E3 need live sealed paired runs; E6 needs an independent judge.
 2. E4 needs real DSH/Kilo CLI binaries and a second runtime.
 3. The equal-compute control should be tightened so API token totals match exactly, not approximately.
-4. A paired sealed baseline would make the 6/8 confirmation interpretable as an effect; the current single score is not.
+4. **Closed by v5:** a paired sealed baseline now exists for both 6/8 and 3/8. It is null (deepseek z = 0; lingsante z = −1.0), so the earlier counts remain observations rather than effects. The sealed README's separate determinism pilot (same answers scored twice under two freezes) is still open.
 
 ---
 

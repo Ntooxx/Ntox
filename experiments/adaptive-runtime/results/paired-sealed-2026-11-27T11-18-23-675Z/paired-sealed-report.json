@@ -1,0 +1,321 @@
+{
+  "runId": "paired-sealed-2026-11-27T11-18-23-675Z",
+  "commit": "46d423fd1218c7df288f6c51be2c4ef6491708bb",
+  "decisionsFile": "preregistration-v5-paired-sealed.md",
+  "decisionsHash": "5b5f8aa9969ddf45af06e67f9f5b9397880439fc7b3198e803e2f73276d63c24",
+  "tokenHash": "aa0e16ccf1c049db0489031ab77c73d50ec100d1f8cf4ac911a866d07aaf1432",
+  "sourceStore": "C:\\Users\\anton\\AppData\\Local\\Temp\\opencode\\adaptive-runtime-sealed",
+  "suiteHash": "6ff8d51c145c4ddd8c8701892725c881e9f147209e29b12ed0ed3a10ba414d01",
+  "verifierHash": "2dd63bc4ae10be8035c7a35025aa07ba2af8b779e69c51fcda07789cde56370c",
+  "suiteReviewedBy": "operator-authorized senior-engineering-review skill, 2026-11-27",
+  "models": [
+    "inclusionai/lingsante-3.1-air-vl",
+    "deepseek/deepseek-chat"
+  ],
+  "arms": [
+    "kernel-only",
+    "cognitive"
+  ],
+  "design": {
+    "attemptsPerTask": 1,
+    "seed": 101,
+    "temperature": 0.2,
+    "maxTokens": 256,
+    "pairingUnit": "sealed task ID",
+    "statistic": "paired z + bootstrap percentile 95% CI (seed 1337, 2000 resamples)"
+  },
+  "cells": [
+    {
+      "model": "inclusionai/lingsante-3.1-air-vl",
+      "arm": "kernel-only",
+      "freezeId": "seal-61a7a7fb",
+      "frozenAt": "2026-11-27T11:18:23.719Z",
+      "scoredAt": "2026-11-27T11:19:42.192Z",
+      "decisionsHash": "5b5f8aa9969ddf45af06e67f9f5b9397880439fc7b3198e803e2f73276d63c24",
+      "suiteHash": "6ff8d51c145c4ddd8c8701892725c881e9f147209e29b12ed0ed3a10ba414d01",
+      "passed": 4,
+      "total": 8,
+      "perTask": [
+        {
+          "taskId": "seal-01",
+          "kind": "sha256-concat",
+          "passed": false,
+          "infraFailure": false
+        },
+        {
+          "taskId": "seal-02",
+          "kind": "canonical-json",
+          "passed": true,
+          "infraFailure": false
+        },
+        {
+          "taskId": "seal-03",
+          "kind": "csv-sum",
+          "passed": true,
+          "infraFailure": false
+        },
+        {
+          "taskId": "seal-04",
+          "kind": "regex-lines",
+          "passed": false,
+          "infraFailure": false
+        },
+        {
+          "taskId": "seal-05",
+          "kind": "topo-order",
+          "passed": true,
+          "infraFailure": false
+        },
+        {
+          "taskId": "seal-06",
+          "kind": "base64-reverse",
+          "passed": false,
+          "infraFailure": false
+        },
+        {
+          "taskId": "seal-07",
+          "kind": "interval-merge",
+          "passed": false,
+          "infraFailure": false
+        },
+        {
+          "taskId": "seal-08",
+          "kind": "date-diff",
+          "passed": true,
+          "infraFailure": false
+        }
+      ],
+      "infraFailures": 0
+    },
+    {
+      "model": "inclusionai/lingsante-3.1-air-vl",
+      "arm": "cognitive",
+      "freezeId": "seal-e311e3c1",
+      "frozenAt": "2026-11-27T11:18:23.760Z",
+      "scoredAt": "2026-11-27T11:19:42.518Z",
+      "decisionsHash": "5b5f8aa9969ddf45af06e67f9f5b9397880439fc7b3198e803e2f73276d63c24",
+      "suiteHash": "6ff8d51c145c4ddd8c8701892725c881e9f147209e29b12ed0ed3a10ba414d01",
+      "passed": 3,
+      "total": 8,
+      "perTask": [
+        {
+          "taskId": "seal-01",
+          "kind": "sha256-concat",
+          "passed": false,
+          "infraFailure": false
+        },
+        {
+          "taskId": "seal-02",
+          "kind": "canonical-json",
+          "passed": true,
+          "infraFailure": false
+        },
+        {
+          "taskId": "seal-03",
+          "kind": "csv-sum",
+          "passed": true,
+          "infraFailure": false
+        },
+        {
+          "taskId": "seal-04",
+          "kind": "regex-lines",
+          "passed": false,
+          "infraFailure": false
+        },
+        {
+          "taskId": "seal-05",
+          "kind": "topo-order",
+          "passed": false,
+          "infraFailure": false
+        },
+        {
+          "taskId": "seal-06",
+          "kind": "base64-reverse",
+          "passed": false,
+          "infraFailure": false
+        },
+        {
+          "taskId": "seal-07",
+          "kind": "interval-merge",
+          "passed": false,
+          "infraFailure": false
+        },
+        {
+          "taskId": "seal-08",
+          "kind": "date-diff",
+          "passed": true,
+          "infraFailure": false
+        }
+      ],
+      "infraFailures": 0
+    },
+    {
+      "model": "deepseek/deepseek-chat",
+      "arm": "kernel-only",
+      "freezeId": "seal-2f30b085",
+      "frozenAt": "2026-11-27T11:18:23.797Z",
+      "scoredAt": "2026-11-27T11:19:42.853Z",
+      "decisionsHash": "5b5f8aa9969ddf45af06e67f9f5b9397880439fc7b3198e803e2f73276d63c24",
+      "suiteHash": "6ff8d51c145c4ddd8c8701892725c881e9f147209e29b12ed0ed3a10ba414d01",
+      "passed": 6,
+      "total": 8,
+      "perTask": [
+        {
+          "taskId": "seal-01",
+          "kind": "sha256-concat",
+          "passed": false,
+          "infraFailure": false
+        },
+        {
+          "taskId": "seal-02",
+          "kind": "canonical-json",
+          "passed": true,
+          "infraFailure": false
+        },
+        {
+          "taskId": "seal-03",
+          "kind": "csv-sum",
+          "passed": true,
+          "infraFailure": false
+        },
+        {
+          "taskId": "seal-04",
+          "kind": "regex-lines",
+          "passed": true,
+          "infraFailure": false
+        },
+        {
+          "taskId": "seal-05",
+          "kind": "topo-order",
+          "passed": true,
+          "infraFailure": false
+        },
+        {
+          "taskId": "seal-06",
+          "kind": "base64-reverse",
+          "passed": false,
+          "infraFailure": false
+        },
+        {
+          "taskId": "seal-07",
+          "kind": "interval-merge",
+          "passed": true,
+          "infraFailure": false
+        },
+        {
+          "taskId": "seal-08",
+          "kind": "date-diff",
+          "passed": true,
+          "infraFailure": false
+        }
+      ],
+      "infraFailures": 0
+    },
+    {
+      "model": "deepseek/deepseek-chat",
+      "arm": "cognitive",
+      "freezeId": "seal-ce5f8123",
+      "frozenAt": "2026-11-27T11:18:23.835Z",
+      "scoredAt": "2026-11-27T11:19:43.182Z",
+      "decisionsHash": "5b5f8aa9969ddf45af06e67f9f5b9397880439fc7b3198e803e2f73276d63c24",
+      "suiteHash": "6ff8d51c145c4ddd8c8701892725c881e9f147209e29b12ed0ed3a10ba414d01",
+      "passed": 6,
+      "total": 8,
+      "perTask": [
+        {
+          "taskId": "seal-01",
+          "kind": "sha256-concat",
+          "passed": false,
+          "infraFailure": false
+        },
+        {
+          "taskId": "seal-02",
+          "kind": "canonical-json",
+          "passed": true,
+          "infraFailure": false
+        },
+        {
+          "taskId": "seal-03",
+          "kind": "csv-sum",
+          "passed": true,
+          "infraFailure": false
+        },
+        {
+          "taskId": "seal-04",
+          "kind": "regex-lines",
+          "passed": true,
+          "infraFailure": false
+        },
+        {
+          "taskId": "seal-05",
+          "kind": "topo-order",
+          "passed": true,
+          "infraFailure": false
+        },
+        {
+          "taskId": "seal-06",
+          "kind": "base64-reverse",
+          "passed": false,
+          "infraFailure": false
+        },
+        {
+          "taskId": "seal-07",
+          "kind": "interval-merge",
+          "passed": true,
+          "infraFailure": false
+        },
+        {
+          "taskId": "seal-08",
+          "kind": "date-diff",
+          "passed": true,
+          "infraFailure": false
+        }
+      ],
+      "infraFailures": 0
+    }
+  ],
+  "comparisons": [
+    {
+      "model": "inclusionai/lingsante-3.1-air-vl",
+      "pairedTasks": 8,
+      "kernelPassed": 4,
+      "cognitivePassed": 3,
+      "total": 8,
+      "meanDifference": -0.125,
+      "pairedZ": -1,
+      "ci": {
+        "mean": -0.125,
+        "lower": -0.375,
+        "upper": 0,
+        "confidence": 0.95
+      },
+      "thresholdCleared": false
+    },
+    {
+      "model": "deepseek/deepseek-chat",
+      "pairedTasks": 8,
+      "kernelPassed": 6,
+      "cognitivePassed": 6,
+      "total": 8,
+      "meanDifference": 0,
+      "pairedZ": 0,
+      "ci": {
+        "mean": 0,
+        "lower": 0,
+        "upper": 0,
+        "confidence": 0.95
+      },
+      "thresholdCleared": false
+    }
+  ],
+  "costUsd": 0.00185266,
+  "decision": "NULL: no model cleared the pre-registered paired threshold on the sealed suite",
+  "limitations": [
+    "Eight hand-constructed deterministic tasks with unvalidated solvability and difficulty",
+    "K=1 per task, unlike the K=3 selection design",
+    "The cognitive context is one fixed prefix, not per-task adaptive state",
+    "Output token totals can differ between arms; latency and memory not analysed",
+    "Senior review is agent-performed under explicit operator delegation, not independent human review",
+    "No second runtime: no DSH/Kilo CLI binary was available"
+  ]
+}
