@@ -17,6 +17,8 @@ This document is bound by §1 of `road-to-adaptive-runtime.md`. No relative-perc
 | Baseline tooling | commit `dcf1cfe`, `baseline/manifest.json` | five baseline commands | all exit 0; 162 files / 1760 tests |
 | Post-engineering tooling | final gate run | same commands plus `runtime:test`, `review:visual` | all exit 0; 173 files / 1808 tests |
 | Gate rerun after v5 | commit `46d423f` plus two new artifacts | `verify:all`, `typecheck`, `test`, `harness:test`, `size:budget`, `runtime:test`, `review:visual` | all seven exit 0; 173 test files / 1808 tests; 265 non-test files within budget; frozen frontend screenshots unchanged |
+| Runtime availability check | `runtime-availability-check.md` | PATH check, npm metadata, temp CLI install, real-DSH conformance attempt with local stub | G1 remains "no"; blockers refined to DSH v4 message format and Kilo protocol mismatch; no API spend |
+| Gate rerun after W6 | commit `1d43d1a` plus availability artifact | same seven commands | six exit 0; `review:visual` timed out once in `glyphs/review.cjs` (30 s waitForFunction) and passed on immediate rerun. No frontend source changed; recorded as a flaky gate, not a regression |
 | Visual regression | `baseline/visual-regression.jsonl`, `desktop/baselines/*` | four no-change reruns | zero material pixel differences |
 | E1/E2 selection run | `e1e2-2026-11-27T10-30-44-399Z`, `results/<run>/selection-report.json`, `trials.jsonl` | 432 live trials, 2 models, 3 arms, 8 tasks, K=3, 3 seeds | no comparison cleared paired z ≥ 1.96 |
 | Sealed confirmation | freeze `seal-e9c642b1`, `results/<run>/sealed-report.json` | one score after decisions frozen | 6/8 tasks passed for the selected model/arm |
@@ -136,7 +138,7 @@ This was a single sealed score when written, and the model was selected on a scr
 | Gate | Criterion | Outcome |
 |---|---|---|
 | G0 | Measurement integrity | Pass for tooling and for the executed run |
-| G1 | Live 2×2 grid across ≥2 runtimes | **No** — two live models but no second runtime; abstraction retained |
+| G1 | Live 2×2 grid across ≥2 runtimes | **No** — two live models but no second runtime. See `runtime-availability-check.md`: real CLIs are obtainable, but the DSH adapter is rejected by the current runtime's v4 message format and the Kilo adapter has no real protocol implementation |
 | G2 | Credit engine rejects inert/harmful patches | Unit-level pass; no live E3 run |
 | G3 | Candidate cleared Two-Gate and sealed test | Not evaluated; no candidate promoted |
 | G4 | Replication across two models and two runtimes | Not evaluated; no gain to replicate |
@@ -202,7 +204,7 @@ Filler matched the 32-whitespace-token cognitive context by estimate; total API 
 ## 7. Open items
 
 1. E3 needs a live sealed paired run; E6 needs an independent judge. E7 needs a rerun with a world-model format that parses reliably and a pre-registered check that K=3 actually selects a non-default procedure before any result counts as a branching test.
-2. E4 needs real DSH/Kilo CLI binaries and a second runtime.
+2. E4 needs a working second runtime. `runtime-availability-check.md` finds that CLIs are obtainable but blocked by a DSH v4 message-format incompatibility and a Kilo protocol with no real implementation; no transfer claim is possible until both are resolved and a paired 2×2 grid is run.
 3. The equal-compute control should be tightened so API token totals match exactly, not approximately.
 4. **Closed by v5:** a paired sealed baseline now exists for both 6/8 and 3/8. It is null (deepseek z = 0; lingsante z = −1.0), so the earlier counts remain observations rather than effects. The sealed README's separate determinism pilot (same answers scored twice under two freezes) is still open.
 
