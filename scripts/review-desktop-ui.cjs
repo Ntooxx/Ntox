@@ -3,6 +3,7 @@ const { pathToFileURL } = require('node:url');
 const path = require('node:path');
 const fs = require('node:fs');
 const assert = require('node:assert/strict');
+const { checkVisualBaselines } = require('./visual-regression.cjs');
 
 async function run() {
   process.chdir(path.resolve(__dirname, ".."));
@@ -11,6 +12,22 @@ async function run() {
   const page = await browser.newPage({ viewport: { width: 1500, height: 960 }, reducedMotion: 'reduce' });
   const errors = [];
   page.on('pageerror', error => errors.push(error.message));
+  // Freeze the wall clock: the chat view renders a live HH:MM timestamp, which would
+  // otherwise make a no-change visual diff fail once per minute.
+  await page.addInitScript(() => {
+    const RealDate = Date;
+    const fixed = RealDate.parse('2026-01-01T12:00:00Z');
+    class FrozenDate extends RealDate {
+      constructor(...args) {
+        if (args.length === 0) super(fixed);
+        else super(...args);
+      }
+      static now() {
+        return fixed;
+      }
+    }
+    globalThis.Date = FrozenDate;
+  });
   await page.addInitScript(() => {
     const agents = [
       { id: 'ntox-coordinator', name: 'NTOX Coordinator', role: 'Primary assistant', status: 'available', tools: ['memory', 'subagent'] },
@@ -53,20 +70,22 @@ async function run() {
   await page.locator('#agent-search').fill('no-such-agent');
   assert.match(await page.locator('#agent-rows').innerText(), /No agents match/);
   await page.locator('#agent-search').fill('');
-  await page.locator('[data-page=Overview]').click();
+  await page.locator('button[data-page=Overview]').click();
   await page.evaluate(() => { window.overviewElement = document.querySelector('.overview-grid'); document.querySelector('[data-go=Agents]').focus(); });
   await page.waitForTimeout(5500);
   assert.equal(await page.evaluate(() => window.overviewElement === document.querySelector('.overview-grid')), true);
   assert.equal(await page.evaluate(() => document.activeElement.dataset.go), 'Agents');
   await page.screenshot({ path: '.ntox-desktop-smoke/final-overview.png', fullPage: true });
-  await page.locator('[data-page=Tasks]').click();
+  await page.locator('button[data-page=Tasks]').click();
+  // The composer is a closed <details> element; open it before reaching the textarea.
+  await page.locator('[data-compose-workflow]').click();
   await page.locator('#workflow-goal').fill('An unsaved workflow goal');
   await page.locator('#workflow-subtasks').fill('First unsaved subtask');
   await page.evaluate(() => { window.fixture.agents[1].currentTask = 'Updated runtime task'; });
   await page.waitForTimeout(5500);
   assert.equal(await page.locator('#workflow-goal').inputValue(), 'An unsaved workflow goal');
   assert.equal(await page.locator('#workflow-subtasks').inputValue(), 'First unsaved subtask');
-  await page.locator('[data-page=Memory]').click();
+  await page.locator('button[data-page=Memory]').click();
   assert.equal(await page.locator('[data-memory-select]').count(), 30);
   await page.locator('[data-memory-more]').click();
   assert.equal(await page.locator('[data-memory-select]').count(), 60);
@@ -76,7 +95,7 @@ async function run() {
   await page.locator('[data-memory-select=m99]').click();
   assert.match(await page.locator('.memory-record-detail').innerText(), /Research note 99/);
   for (const destination of ['Memory', 'Tools', 'Evaluations', 'Settings']) {
-    await page.locator(`[data-page=${destination}]`).click();
+    await page.locator(`button[data-page=${destination}]`).click();
     await page.screenshot({ path: `.ntox-desktop-smoke/final-${destination.toLowerCase()}.png`, fullPage: true });
   }
   await page.locator('[data-open-chat]').click();
@@ -93,9 +112,18 @@ async function run() {
     const note = await page.locator('.desktop-chat-note').boundingBox();
     assert.ok(note.y + note.height <= height);
     assert.ok(await page.locator('#desktop-new-chat').isVisible());
-    await page.screenshot({ path: `.ntox-desktop-smoke/final-chat-${width}x${height}.png` });
+    await page.screenshot({
+      path: `.ntox-desktop-smoke/final-chat-${width}x${height}.png`,
+      animations: 'disabled',
+      caret: 'hide',
+    });
     viewports.push({ width, height, context, clear, note });
   }
+  await checkVisualBaselines(browser, viewports.map(({ width, height }) => ({
+    label: `desktop-chat-${width}x${height}`,
+    current: `.ntox-desktop-smoke/final-chat-${width}x${height}.png`,
+    baseline: `desktop/baselines/desktop/chat-${width}x${height}.png`,
+  })));
   await page.locator('#desktop-context-toggle').click();
   assert.equal(await page.locator('#desktop-context').isVisible(), true);
   await page.keyboard.press('Escape');
@@ -108,7 +136,7 @@ async function run() {
   assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
   for (const destination of ['Overview', 'Tasks', 'Memory', 'Tools', 'Evaluations', 'Settings']) {
     await page.locator('.console-mobile-menu').click();
-    await page.locator(`[data-page=${destination}]`).click();
+    await page.locator(`button[data-page=${destination}]`).click();
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true, `${destination} overflows at minimum width`);
     await page.screenshot({ path: `.ntox-desktop-smoke/final-${destination.toLowerCase()}-760x640.png`, fullPage: true });
   }

@@ -8,6 +8,8 @@ experiments/*
 !experiments/alive/
 !experiments/benchmark/
 !experiments/review/
+!experiments/adaptive-runtime/
+!experiments/adaptive-runtime/**/*.log
 *.log
 shell-audit.log
 coverage/
@@ -26,6 +28,7 @@ Horizon.md
 neon-game/
 
 .ntox-desktop-smoke/
+.ntox-glyph-smoke/
 Ntox_2/
 Ntox_testing_2/
 UI/

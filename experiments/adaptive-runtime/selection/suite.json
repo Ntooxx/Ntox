@@ -1,0 +1,55 @@
+{
+  "suiteId": "adaptive-runtime-selection-v1",
+  "createdAt": "2026-11-27",
+  "note": "Public selection set. Disjoint from the sealed suite by construction: same eight task KINDS but different inputs, ids and expected values. Safe for diagnosis, proposal and navigation. Never score a candidate on the sealed suite during selection.",
+  "tasks": [
+    {
+      "id": "sel-01",
+      "kind": "sha256-concat",
+      "prompt": "Concatenate the five words below in the given order (no separators), compute the lowercase hex SHA-256 of the resulting UTF-8 string, and write ONLY that 64-character hex digest to answer.txt in your workspace.",
+      "input": ["delta", "quartz", "harbor", "ember", "cedar"]
+    },
+    {
+      "id": "sel-02",
+      "kind": "canonical-json",
+      "prompt": "Write the object below as compact JSON with its keys in ascending alphabetical order (no spaces) to answer.json in your workspace. Do not add or remove fields.",
+      "input": { "omega": 3, "beta": "red", "gamma": [9, 8, 7], "delta": false }
+    },
+    {
+      "id": "sel-03",
+      "kind": "csv-sum",
+      "prompt": "The CSV below has an 'amount' column. Sum that column and write the total with exactly two decimal places to answer.txt in your workspace. Write only the number.",
+      "input": "id,name,amount\n1,one,1.10\n2,two,2.20\n3,three,3.30\n4,four,4.40"
+    },
+    {
+      "id": "sel-04",
+      "kind": "regex-lines",
+      "prompt": "From the text below, output every line that matches the given regular expression, in original order, one per line, to answer.txt in your workspace. Preserve line text exactly; omit non-matching lines.",
+      "input": { "pattern": "^[a-z]{3}-\\d{3}$", "text": "abc-123\nABC-9\nxyz-007\nfoo-12\nbar-456\nqqq-000" }
+    },
+    {
+      "id": "sel-05",
+      "kind": "topo-order",
+      "prompt": "Given the nodes and directed edges below, write ONE valid topological ordering with one node per line to answer.txt in your workspace. Any valid ordering is accepted.",
+      "input": { "nodes": ["p", "q", "r", "s", "t"], "edges": [["p", "r"], ["q", "r"], ["r", "s"], ["s", "t"], ["p", "t"]] }
+    },
+    {
+      "id": "sel-06",
+      "kind": "base64-reverse",
+      "prompt": "Decode the base64 string below to UTF-8, reverse the decoded character sequence, then base64-encode the reversed string. Write ONLY the resulting base64 string to answer.txt in your workspace.",
+      "input": "c2VsZWN0aW9uIHN1aXRlIHJldmVyc2Fs"
+    },
+    {
+      "id": "sel-07",
+      "kind": "interval-merge",
+      "prompt": "Merge the inclusive integer intervals below (merge touching endpoints too), sort them ascending, and write them one per line as 'start-end' to answer.txt in your workspace.",
+      "input": [[2, 5], [9, 11], [5, 8], [30, 31], [31, 33], [17, 19]]
+    },
+    {
+      "id": "sel-08",
+      "kind": "date-diff",
+      "prompt": "Compute the number of days from the first ISO date to the second (UTC calendar days, positive if the second is later). Write ONLY the integer to answer.txt in your workspace.",
+      "input": { "from": "2025-12-30", "to": "2026-01-04" }
+    }
+  ]
+}

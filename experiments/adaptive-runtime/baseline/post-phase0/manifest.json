@@ -1,0 +1,51 @@
+﻿{
+    "recordedAt":  "2026-11-27T08:35:39.1952001Z",
+    "commit":  "dcf1cfefdf6add291f5aefe4f5c3c2eb8e21b29e",
+    "branch":  "adaptive-runtime",
+    "node":  "v26.13.1",
+    "npm":  "11.20.0",
+    "os":  "Microsoft Windows NT 10.0.26300.0",
+    "environment":  "FORCE_COLOR=0; no live provider keys required by these five commands",
+    "results":  [
+                    {
+                        "id":  "verify-all",
+                        "command":  "npm run verify:all",
+                        "exitCode":  0,
+                        "seconds":  26.25,
+                        "log":  "verify-all.log",
+                        "sha256":  "e2e2a7e8ac7509bc08e8d95a5e868023eeb30860ac64492b2b651197cfc03b27"
+                    },
+                    {
+                        "id":  "typecheck",
+                        "command":  "npm run typecheck",
+                        "exitCode":  0,
+                        "seconds":  3.14,
+                        "log":  "typecheck.log",
+                        "sha256":  "789f5a31ec60adf69f220bd18995a8cda65b95b081294d70f8ceae4eb359a1e9"
+                    },
+                    {
+                        "id":  "test",
+                        "command":  "npm run test",
+                        "exitCode":  0,
+                        "seconds":  6.72,
+                        "log":  "test.log",
+                        "sha256":  "1640842aa5ce6b17d6700f4a31a878090a6c8c14a2e0733f251556b4dc879aff"
+                    },
+                    {
+                        "id":  "harness-test",
+                        "command":  "npm run harness:test",
+                        "exitCode":  0,
+                        "seconds":  6.18,
+                        "log":  "harness-test.log",
+                        "sha256":  "ba7eb69b5dc3b9708130517e14d9cdca1d9670d2bf5c7eb4ffad6ef41391771d"
+                    },
+                    {
+                        "id":  "size-budget",
+                        "command":  "npm run size:budget",
+                        "exitCode":  0,
+                        "seconds":  0.26,
+                        "log":  "size-budget.log",
+                        "sha256":  "8d493d4fe033355b3f6339646a6682403ebcdd0a8e29da34f18c712ee8205200"
+                    }
+                ]
+}

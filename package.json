@@ -61,6 +61,7 @@
     "size:budget": "node scripts/size-budget.mjs",
     "check:trust-anchor": "node scripts/check-trust-anchor.mjs",
     "review": "node scripts/review/index.mjs",
+    "review:visual": "node scripts/visual-regression.mjs",
     "bench:startup": "npm run build && node scripts/bench-startup.mjs",
     "bench:cognitive": "npm run build && node dist/benchmark/run-ci.js",
     "bench:alive": "npm run build && node scripts/bench-alive.mjs",

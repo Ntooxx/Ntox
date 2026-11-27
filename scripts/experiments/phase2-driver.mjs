@@ -7,6 +7,14 @@ import { readFileSync, writeFileSync, mkdirSync, existsSync, rmSync } from "node
 import { homedir } from "node:os";
 import { join } from "node:path";
 
+// Phase 0 quarantine: phase2-run.ts imports ../../src/arena/*, which does not
+// exist in this repository. The driver is retained only as evidence; it must
+// refuse to run rather than produce misleading partial reports.
+if (!existsSync(new URL("./phase2-run.ts", import.meta.url))) {
+  console.error("phase2-driver: quarantined (phase2-run.ts imports the non-existent src/arena module). Do not use this experiment as evidence.");
+  process.exit(2);
+}
+
 const REPO = "C:/Users/anton/Desktop/Ntox";
 const PHASE2 = join(homedir(), "AppData/Local/Temp/opencode/phase2");
 const OUT_DIR = join(REPO, "scripts/experiments");

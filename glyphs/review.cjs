@@ -3,9 +3,11 @@ const { pathToFileURL } = require('node:url');
 const { join } = require('node:path');
 const { mkdirSync, writeFileSync } = require('node:fs');
 const assert = require('node:assert/strict');
+const { checkVisualBaselines } = require('../scripts/visual-regression.cjs');
 
 async function review() {
-  const output = join(__dirname, 'previews');
+  // Scratch screenshots must not rewrite the committed glyph previews (frozen assets).
+  const output = join(__dirname, '..', '.ntox-glyph-smoke');
   mkdirSync(output, { recursive: true });
   const browser = await chromium.launch({ channel: 'msedge', headless: true });
   try {
@@ -70,6 +72,29 @@ async function review() {
       assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
       await page.screenshot({ path: join(output, `preview-${width}.png`) });
       viewports.push({ width, height, horizontalOverflow: false });
+    }
+    // A fresh reduced-motion page keeps the canvas at time=0. The interactive page above
+    // accumulates an animation clock, so its canvas is not pixel-stable across runs.
+    const baselinePage = await browser.newPage({ viewport: { width: 1440, height: 1000 }, reducedMotion: 'reduce' });
+    try {
+      await baselinePage.goto(pathToFileURL(join(__dirname, 'index.html')).href);
+      await baselinePage.waitForFunction(() => [...document.querySelectorAll('.glyph-grid img')].every(image => image.complete && image.naturalWidth > 0));
+      const baselinePairs = [];
+      for (const [width, height] of [[1440, 1000], [760, 800], [390, 844]]) {
+        await baselinePage.setViewportSize({ width, height });
+        await baselinePage.evaluate(() => window.scrollTo(0, 0));
+        await baselinePage.waitForTimeout(100);
+        const current = join(output, `baseline-preview-${width}.png`);
+        await baselinePage.screenshot({ path: current, animations: 'disabled', caret: 'hide' });
+        baselinePairs.push({
+          label: `glyphs-preview-${width}x${height}`,
+          current,
+          baseline: join(__dirname, '..', 'desktop', 'baselines', 'glyphs', `preview-${width}.png`),
+        });
+      }
+      await checkVisualBaselines(browser, baselinePairs);
+    } finally {
+      await baselinePage.close();
     }
     await page.locator('#next').focus();
     const before = await page.locator('#selected-label').innerText();
