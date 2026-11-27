@@ -1,0 +1,235 @@
+{
+  "runId": "e3-gate-mechanics-2026-11-27T13-16-01-296Z",
+  "codeCommit": "d78662e21a7acb961c43900ef76ca32103673e13",
+  "decisionsFile": "preregistration-v10-e3-gate-mechanics.md",
+  "apiCalls": 0,
+  "sealedAccess": 0,
+  "gitOperations": 0,
+  "realPromotion": false,
+  "trackA": {
+    "description": "real paired trials from v5 and v9, neutral candidate, no activation beacon",
+    "cases": [
+      {
+        "source": "v5-paired-sealed",
+        "model": "deepseek/deepseek-chat",
+        "baselineArm": "kernel-only",
+        "treatmentArm": "cognitive",
+        "baselinePassed": 6,
+        "treatmentPassed": 6,
+        "pairedTasks": 8,
+        "failureTasks": [
+          "seal-01",
+          "seal-06"
+        ],
+        "retainedTasks": [
+          "seal-02",
+          "seal-03",
+          "seal-04",
+          "seal-05",
+          "seal-07",
+          "seal-08"
+        ],
+        "adopted": false,
+        "gates": {
+          "validity": true,
+          "activation": false,
+          "significance": false
+        },
+        "reason": "activation gate: mechanism beacon never fired; raw mean difference is not credited",
+        "pairedZ": null
+      },
+      {
+        "source": "v5-paired-sealed",
+        "model": "inclusionai/lingsante-3.1-air-vl",
+        "baselineArm": "kernel-only",
+        "treatmentArm": "cognitive",
+        "baselinePassed": 4,
+        "treatmentPassed": 3,
+        "pairedTasks": 8,
+        "failureTasks": [
+          "seal-01",
+          "seal-04",
+          "seal-06",
+          "seal-07"
+        ],
+        "retainedTasks": [
+          "seal-02",
+          "seal-03",
+          "seal-05",
+          "seal-08"
+        ],
+        "adopted": false,
+        "gates": {
+          "validity": true,
+          "activation": false,
+          "significance": false
+        },
+        "reason": "activation gate: mechanism beacon never fired; raw mean difference is not credited",
+        "pairedZ": null
+      },
+      {
+        "source": "v9-e7-valid",
+        "model": "deepseek/deepseek-chat",
+        "baselineArm": "K1",
+        "treatmentArm": "K3",
+        "baselinePassed": 6,
+        "treatmentPassed": 6,
+        "pairedTasks": 8,
+        "failureTasks": [
+          "seal-01",
+          "seal-06"
+        ],
+        "retainedTasks": [
+          "seal-02",
+          "seal-03",
+          "seal-04",
+          "seal-05",
+          "seal-07",
+          "seal-08"
+        ],
+        "adopted": false,
+        "gates": {
+          "validity": true,
+          "activation": false,
+          "significance": false
+        },
+        "reason": "activation gate: mechanism beacon never fired; raw mean difference is not credited",
+        "pairedZ": null
+      },
+      {
+        "source": "v9-e7-valid",
+        "model": "openai/gpt-4o-mini",
+        "baselineArm": "K1",
+        "treatmentArm": "K3",
+        "baselinePassed": 3,
+        "treatmentPassed": 2,
+        "pairedTasks": 8,
+        "failureTasks": [
+          "seal-01",
+          "seal-03",
+          "seal-04",
+          "seal-05",
+          "seal-06"
+        ],
+        "retainedTasks": [
+          "seal-02",
+          "seal-07",
+          "seal-08"
+        ],
+        "adopted": false,
+        "gates": {
+          "validity": true,
+          "activation": false,
+          "significance": false
+        },
+        "reason": "activation gate: mechanism beacon never fired; raw mean difference is not credited",
+        "pairedZ": null
+      }
+    ],
+    "expected": "activation-gate rejection in every case",
+    "pass": true,
+    "note": "G2 mechanically evaluated on real trial data; no significance or Two-Gate rejection can be tested without fabricating a beacon"
+  },
+  "trackB": {
+    "description": "synthetic credit verdict, synthetic sealed-like object, temporary genome and keys",
+    "credit": {
+      "adopted": true,
+      "gates": {
+        "validity": true,
+        "activation": true,
+        "significance": true
+      },
+      "pairedZ": 2.6457513110645907,
+      "failureTaskGain": 1,
+      "retainedTaskDrift": 0,
+      "admissionMargin": 1
+    },
+    "evolution": {
+      "runId": "evo-mwz08kvt",
+      "rounds": 2,
+      "accepted": [
+        {
+          "id": "f3f486511ef29ecca14dddc2f6f32f02e182eb13e0394346fdc1671090b352b5",
+          "where": "prompt",
+          "why": "neutral-mechanics",
+          "signature": "ntox-genome-v1:ed25519:3VZfVhZm1jwVI41fQ4GfaC25H6wSe82LrR9pmenpDOC4wM+SyYnFAR3ccmlKH50pssDcJqme+Gefp6CdMjNGDw==",
+          "evidenceHash": "a5bc9b0048e3d76928d46c565eacd9790597c9f29f70f8710d5f8031f3d122f3",
+          "sealedFreezeId": "synthetic-pipeline-not-a-real-freeze",
+          "gates": {
+            "validity": true,
+            "activation": true,
+            "significance": true
+          }
+        },
+        {
+          "id": "bb01cc2ebd95b9839c9cec47195de957d945166e1e660a856e1709217c09aa75",
+          "where": "prompt",
+          "why": "neutral-mechanics",
+          "signature": "ntox-genome-v1:ed25519:swstsUk/idaeJIa4NcaWvD6VgG+zHKKH5F+PPvwV5mq0eFptDDBCcyJB/M0iqCytn2zwLJlXiijPEs4AVvL+BQ==",
+          "evidenceHash": "302fe069b325636e2d87e315ed92a2879a267afc0b8bb743fcabac1f0052feed",
+          "sealedFreezeId": "synthetic-pipeline-not-a-real-freeze",
+          "gates": {
+            "validity": true,
+            "activation": true,
+            "significance": true
+          }
+        }
+      ],
+      "rejected": [],
+      "violations": [],
+      "stagnation": {
+        "stalled": false,
+        "reason": "round 2: 1 candidate(s) credited"
+      },
+      "archive": [
+        {
+          "label": "prompt×neutral-mechanics",
+          "eliteId": "f3f486511ef29ecca14dddc2f6f32f02e182eb13e0394346fdc1671090b352b5",
+          "score": 1
+        }
+      ],
+      "verdict": "accepted",
+      "reason": "accepted 2 candidate(s) under signed, reversible promotion"
+    },
+    "rollbacks": [
+      {
+        "id": "f3f486511ef29ecca14dddc2f6f32f02e182eb13e0394346fdc1671090b352b5",
+        "ok": true,
+        "reason": "rollback restored 4 files byte-identically",
+        "restored": [
+          "prompt.txt",
+          "memory-policy.json",
+          "runtime-hooks.json",
+          "config.json"
+        ]
+      },
+      {
+        "id": "bb01cc2ebd95b9839c9cec47195de957d945166e1e660a856e1709217c09aa75",
+        "ok": true,
+        "reason": "rollback restored 4 files byte-identically",
+        "restored": [
+          "prompt.txt",
+          "memory-policy.json",
+          "runtime-hooks.json",
+          "config.json"
+        ]
+      }
+    ],
+    "signaturesValid": true,
+    "pass": true,
+    "note": "G3/G4 machinery exercised synthetically only; not a sealed result, not a promotion, not evidence of gain"
+  },
+  "supersededRun": {
+    "runId": "e3-gate-mechanics-2026-11-27T13-15-36-091Z",
+    "reason": "Track A paired each arm with itself instead of baseline against treatment. The rejection outcome was unchanged because no beacon fired, but the pairing description was inaccurate. That run is superseded and is not cited as evidence.",
+    "apiCalls": 0,
+    "sealedAccess": 0
+  },
+  "decision": "MECHANICS PASS: inert candidate rejected on real data; synthetic promotion and rollback verified",
+  "limitations": [
+    "Track A cannot test significance or Two-Gate rejection without a fabricated activation beacon",
+    "Track B uses synthetic trials and a synthetic sealed-like object",
+    "No real candidate was promoted and no threshold was changed",
+    "Review is agent-performed under explicit operator delegation, not independent human review"
+  ]
+}

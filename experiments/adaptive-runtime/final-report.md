@@ -4,7 +4,7 @@
 **Branch:** `adaptive-runtime`
 **Baseline:** `dcf1cfefdf6add291f5aefe4f5c3c2eb8e21b29e` (tag `baseline-v0`)
 **Live runs:** `e1e2-2026-11-27T10-30-44-399Z` (confirmatory design), `e1e2-2026-11-27T10-49-10-118Z` (six-model screening), `paired-sealed-2026-11-27T11-18-23-675Z` (paired sealed baseline), `e5-physiology-2026-11-27T11-25-06-762Z`, `e7-branching-2026-11-27T11-30-59-211Z` (degenerate), `e7-branching-v8-2026-11-27T11-50-36-527Z` (invalid, unscored), `e7-branching-v9-2026-11-27T12-42-08-962Z` (valid), `world-format-probe-2026-11-27T12-41-10-869Z` (pre-treatment capability check)
-**Status:** Engineering phases 0–6 are implemented. E1, E2, E5 and E7 have live paired null results; E7's v9 result is the first with a valid, differentiated treatment. E3, E4, E6 and E8 remain unevaluated. No capability claim is made.
+**Status:** Engineering phases 0–6 are implemented. E1, E2, E5 and E7 have live paired null results; E7's v9 result is the first with a valid, differentiated treatment. Gate mechanics were exercised with a neutral candidate: G2 rejection was verified on real trial data, G3/G4 signing and rollback mechanics only synthetically. E3 as a gain, E4, E6 and E8 as real results remain unevaluated. No capability claim is made.
 
 This document is bound by §1 of `road-to-adaptive-runtime.md`. No relative-percentage improvement, unpaired significance claim, generalisation, capability label or "state of the art" claim appears below.
 
@@ -29,7 +29,8 @@ This document is bound by §1 of `road-to-adaptive-runtime.md`. No relative-perc
 | E7 live branching | `e7-branching-2026-11-27T11-30-59-211Z`, `results/<run>/e7-report.json` | v7 pre-registration, 4 freezes before any call, one score each, 64 world imaginations | both contrasts null but treatment degenerate; USD 0.00616972 |
 | E7 v8 rerun | `e7-branching-v8-2026-11-27T11-50-36-527Z`, `results/<run>/e8-invalid-report.json` | v8 pre-registration with V1/V2 gates; 4 freezes before calls; **no score requested** | invalid: 32/64 world estimates unparseable (all lingsante); USD 0.00455722 |
 | E7 v9 valid run | `e7-branching-v9-2026-11-27T12-42-08-962Z`, `results/<run>/e9-report.json` | pre-treatment format probe, v9 pre-registration, V1/V2 passed before scoring | both contrasts null; USD 0.00398932 |
-| Result reviews | `reviews/e1e2-run-senior-review.md`, `reviews/six-model-screening-review.md`, `reviews/lingsante-sealed-review.md`, `reviews/paired-sealed-senior-review.md`, `reviews/e5-physiology-senior-review.md`, `reviews/e7-branching-senior-review.md`, `reviews/e7-v8-invalid-run-review.md`, `reviews/e7-v9-senior-review.md` | senior-engineering review skill, operator-delegated | approve null/observation/invalidity reporting with conditions; reject any capability claim |
+| E3/E8 gate mechanics | `e3-gate-mechanics-2026-11-27T13-16-01-296Z`, `results/<run>/gate-mechanics-report.json` | v10 pre-registration; 4 real-data rejection cases; synthetic signing/rollback track | G2 rejection verified; G3/G4 machinery exercised synthetically; 0 API calls; no promotion |
+| Result reviews | `reviews/e1e2-run-senior-review.md`, `reviews/six-model-screening-review.md`, `reviews/lingsante-sealed-review.md`, `reviews/paired-sealed-senior-review.md`, `reviews/e5-physiology-senior-review.md`, `reviews/e7-branching-senior-review.md`, `reviews/e7-v8-invalid-run-review.md`, `reviews/e7-v9-senior-review.md`, `reviews/e3-gate-mechanics-senior-review.md` | senior-engineering review skill, operator-delegated | approve null/observation/invalidity/mechanics reporting with conditions; reject any capability claim |
 
 No evolved candidate was promoted. No cross-runtime arm was run: no DSH/Kilo CLI binaries were available.
 
@@ -152,9 +153,9 @@ This was a single sealed score when written, and the model was selected on a scr
 |---|---|---|
 | G0 | Measurement integrity | Pass for tooling and for the executed run |
 | G1 | Live 2×2 grid across ≥2 runtimes | **No** — two live models but no second runtime. See `runtime-availability-check.md`: real CLIs are obtainable, but the DSH adapter is rejected by the current runtime's v4 message format and the Kilo adapter has no real protocol implementation |
-| G2 | Credit engine rejects inert/harmful patches | Unit-level pass; no live E3 run |
-| G3 | Candidate cleared Two-Gate and sealed test | Not evaluated; no candidate promoted |
-| G4 | Replication across two models and two runtimes | Not evaluated; no gain to replicate |
+| G2 | Credit engine rejects inert/harmful patches | **Mechanically evaluated on real trial data:** 4/4 cases rejected at activation; no beacon fired, so raw differences were not credited. Significance/Two-Gate rejection still untested without a fabricated beacon |
+| G3 | Candidate cleared Two-Gate and sealed test | **Machinery only:** synthetic track produced a signed candidate with byte-identical rollback; no real candidate cleared and no promotion occurred |
+| G4 | Replication across two models and two runtimes | Not evaluated; no gain to replicate and no second runtime |
 
 ---
 
@@ -195,6 +196,8 @@ Filler matched the 32-whitespace-token cognitive context by estimate; total API 
 | E7 contrasts are null but treatment degenerate | run `e7-branching-2026-11-27T11-30-59-211Z`, v7 pre-registration | K=3 chose `direct` on all 16 tasks; no branch-selection claim; parse fallbacks and retries disclosed |
 | E7 v8 rerun is invalid and unscored | run `e7-branching-v8-2026-11-27T11-50-36-527Z`, v8 pre-registration | V1/V2 gates evaluated before scoring; 32/64 unparseable; no sealed score; no result |
 | E7 v9 null with valid treatment | run `e7-branching-v9-2026-11-27T12-42-08-962Z`, v9 pre-registration and format probe | 0/64 parse failures; 6/8 differentiated tasks per model; non-default procedures selected; null result with CI |
+| Inert candidate rejected on real trials | run `e3-gate-mechanics-2026-11-27T13-16-01-296Z`, v10 pre-registration | 4/4 activation rejections; 0 API calls, 0 sealed access, 0 git operations; superseded first run disclosed |
+| Synthetic signing/rollback mechanics verified | same run, Track B | synthetic sealed-like object labelled; signatures valid; 2 byte-identical rollbacks; no real promotion |
 | E5/E7 reviews approved observation reporting with conditions | `reviews/e5-physiology-senior-review.md`, `reviews/e7-branching-senior-review.md` | delegated agent reviews; E7 explicitly rejected as evidence about branching value |
 
 **No capability claim is made** for cognition, memory, harness evolution, branching or cross-runtime transfer.
@@ -215,13 +218,13 @@ Filler matched the 32-whitespace-token cognitive context by estimate; total API 
 | Second model / runtime? | Two models tested; no second runtime; G1 no |
 | Cost in tokens/latency/memory? | Tokens and USD reported for every run; latency not analysed; store size/retry loops recorded in E5 |
 | Negative result written down? | Yes: every pre-registered comparison to date failed the threshold |
-| Invariant violations in evolution? | Tests only; no live promotion |
+| Invariant violations in evolution? | 0 in the synthetic mechanics run; real active genome untouched; no live promotion |
 
 ---
 
 ## 7. Open items
 
-1. E3 needs a live sealed paired run; E6 needs an independent judge. E7 now has a valid null on two named models, but no capability or neutrality claim follows; a different model pair or task suite would be required to generalise.
+1. E3 still needs a real candidate with a measured effect: G2 is now mechanically evaluated (inert candidate rejected on real trials) and G3/G4 signing/rollback machinery is verified synthetically, but no real candidate has cleared Two-Gate or been promoted. E6 needs an independent judge. E7 now has a valid null on two named models, but no capability or neutrality claim follows.
 2. E4 needs a working second runtime. `runtime-availability-check.md` finds that CLIs are obtainable but blocked by a DSH v4 message-format incompatibility and a Kilo protocol with no real implementation; no transfer claim is possible until both are resolved and a paired 2×2 grid is run.
 3. The equal-compute control should be tightened so API token totals match exactly, not approximately.
 4. **Closed by v5:** a paired sealed baseline now exists for both 6/8 and 3/8. It is null (deepseek z = 0; lingsante z = −1.0), so the earlier counts remain observations rather than effects. The sealed README's separate determinism pilot (same answers scored twice under two freezes) is still open.
