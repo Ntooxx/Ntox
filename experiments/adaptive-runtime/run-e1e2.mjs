@@ -23,14 +23,23 @@ mkdirSync(OUT, { recursive: true });
 mkdirSync(join(TEMP, "work"), { recursive: true });
 
 const SMOKE = process.env.NTOX_RUN_SMOKE === "1";
-const MODELS = SMOKE ? ["openai/gpt-4o-mini"] : ["openai/gpt-4o-mini", "deepseek/deepseek-chat"];
+const SEALED_ENABLED = process.env.NTOX_RUN_SEALED !== "0";
+const MODELS = process.env.NTOX_RUN_MODELS
+  ? process.env.NTOX_RUN_MODELS.split(",").map((value) => value.trim()).filter(Boolean)
+  : SMOKE
+    ? ["openai/gpt-4o-mini"]
+    : ["openai/gpt-4o-mini", "deepseek/deepseek-chat"];
 const ARMS = {
   "kernel-only": "no cognitive context and no filler",
   cognitive: "cognitive layer context injected",
   "no-learning-equal-compute": "neutral filler matched to cognitive context tokens",
 };
-const K = SMOKE ? 1 : 3;
-const SEEDS = SMOKE ? [11] : [11, 23, 37];
+const K = Number(process.env.NTOX_RUN_K ?? (SMOKE ? 1 : 3));
+const SEEDS = process.env.NTOX_RUN_SEEDS
+  ? process.env.NTOX_RUN_SEEDS.split(",").map((value) => Number(value.trim()))
+  : SMOKE
+    ? [11]
+    : [11, 23, 37];
 
 const credentials = JSON.parse(readFileSync(join(process.env.USERPROFILE, ".ntox", "credentials.json"), "utf8"));
 const apiKey = credentials?.providers?.openrouter?.apiKey;
@@ -248,6 +257,7 @@ const selectionReport = {
   commit: spawnSync("git", ["-C", REPO, "rev-parse", "HEAD"], { encoding: "utf8" }).stdout.trim(),
   models: MODELS,
   arms: ARMS,
+  design: { attemptsPerTask: K, seeds: SEEDS, tasksPerCell: (SMOKE ? 2 : selection.tasks.length) * K * SEEDS.length, sealedEnabled: SEALED_ENABLED },
   preRegistration: "preregistration-v1.md",
   contextTokens,
   tokenEstimator: "whitespace-delimited tokens for filler; exact API usage for cost",
@@ -270,6 +280,8 @@ writeFileSync(join(OUT, "decision.json"), JSON.stringify(decided, null, 2), "utf
 
 if (SMOKE) {
   console.log(JSON.stringify({ runId: RUN_ID, out: OUT, smoke: true, comparison: decided, sealed: "skipped" }, null, 2));
+} else if (!SEALED_ENABLED) {
+  console.log(JSON.stringify({ runId: RUN_ID, out: OUT, smoke: false, comparison: decided, sealed: "skipped by NTOX_RUN_SEALED=0" }, null, 2));
 } else {
   // Freeze once, then score the sealed suite exactly once.
   const token = `seal-${randomUUID()}`;

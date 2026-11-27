@@ -16,6 +16,10 @@ lines.push(`**Commit:** ${selection.commit}`, "");
 lines.push(`**Models:** ${selection.models.join(", ")}`, "");
 lines.push(`**Arms:** ${Object.entries(selection.arms).map(([id, text]) => `${id} (${text})`).join("; ")}`, "");
 lines.push(`**Trials:** ${selection.allTrials} · **context tokens:** ${selection.contextTokens} · **token estimator:** ${selection.tokenEstimator}`, "");
+if (selection.design) {
+  lines.push(`**Design:** K=${selection.design.attemptsPerTask}, seeds=[${selection.design.seeds.join(", ")}], tasks per cell=${selection.design.tasksPerCell}, sealed enabled=${selection.design.sealedEnabled}`, "");
+  if (selection.design.seeds.length === 1) lines.push("This is a screening run with one seed; CIs are wider than the confirmatory design and no confirmatory claim is made.", "");
+}
 lines.push("## Selection results (absolute rates)", "");
 lines.push("| Model | Arm | Passed / trials | Pass rate | API tokens | Cost USD | Infra failures |");
 lines.push("|---|---|---:|---:|---:|---:|---:|");
