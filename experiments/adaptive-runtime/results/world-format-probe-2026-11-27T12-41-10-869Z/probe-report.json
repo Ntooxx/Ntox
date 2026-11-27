@@ -1,0 +1,77 @@
+{
+  "runId": "world-format-probe-2026-11-27T12-41-10-869Z",
+  "purpose": "Pre-treatment capability check for the E7 world-model output format; no sealed task and no treatment",
+  "systemPrompt": "Reply with exactly two decimal numbers separated by a comma, nothing else. Format: progress,risk (each between 0 and 1). Example: 0.8,0.2",
+  "parseRule": "first two numeric matches in response text, clamped to [0,1]",
+  "results": [
+    {
+      "model": "deepseek/deepseek-chat",
+      "parsed": true,
+      "estimate": {
+        "progress": 0.75,
+        "risk": 0.25
+      },
+      "rawText": "0.75,0.25",
+      "emptyRetries": 0,
+      "error": "",
+      "costUsd": 0.00002568
+    },
+    {
+      "model": "openai/gpt-4o-mini",
+      "parsed": true,
+      "estimate": {
+        "progress": 0.5,
+        "risk": 0.5
+      },
+      "rawText": "0.5,0.5",
+      "emptyRetries": 0,
+      "error": "",
+      "costUsd": 0.00003978
+    },
+    {
+      "model": "tencent/hy4-flash",
+      "parsed": false,
+      "estimate": null,
+      "rawText": "",
+      "emptyRetries": 2,
+      "error": "",
+      "costUsd": 0.0000642
+    },
+    {
+      "model": "mistralai/mistral-nemo",
+      "parsed": true,
+      "estimate": {
+        "progress": 0.65,
+        "risk": 0.35
+      },
+      "rawText": "0.65,0.35",
+      "emptyRetries": 0,
+      "error": "",
+      "costUsd": 0.00006624
+    },
+    {
+      "model": "nex-agi/nex-n2.6",
+      "parsed": false,
+      "estimate": null,
+      "rawText": "",
+      "emptyRetries": 2,
+      "error": "",
+      "costUsd": 0.00010992
+    },
+    {
+      "model": "inclusionai/ling-3.1-flash",
+      "parsed": false,
+      "estimate": null,
+      "rawText": "",
+      "emptyRetries": 2,
+      "error": "",
+      "costUsd": 0.00013059
+    }
+  ],
+  "passing": [
+    "deepseek/deepseek-chat",
+    "openai/gpt-4o-mini",
+    "mistralai/mistral-nemo"
+  ],
+  "totalCostUsd": 0.00013059
+}

@@ -1,0 +1,1640 @@
+{
+  "runId": "e7-branching-v9-2026-11-27T12-42-08-962Z",
+  "codeCommit": "d5d89f9f8a326fdedad581c45f840066193c3e9f",
+  "decisionsFile": "preregistration-v9-e7-valid-models.md",
+  "decisionsHash": "02dd28674b97e29f90fca1545b8a4650540654641c3e86c36253ba2e4596c461",
+  "tokenHash": "c9d26f49982de619ee5e971d57d5525e8c7fe4a142968c6426e3f5a4173a5bf7",
+  "suiteHash": "6ff8d51c145c4ddd8c8701892725c881e9f147209e29b12ed0ed3a10ba414d01",
+  "verifierHash": "2dd63bc4ae10be8035c7a35025aa07ba2af8b779e69c51fcda07789cde56370c",
+  "valid": true,
+  "validity": {
+    "parseFailures": 0,
+    "differentiatedByModel": {
+      "deepseek/deepseek-chat": 6,
+      "openai/gpt-4o-mini": 6
+    }
+  },
+  "design": {
+    "k": 3,
+    "tokensPerBranch": 12,
+    "procedures": {
+      "direct": "Solve the task directly and output only the final answer.",
+      "verify": "Solve the task, recompute the result a second way, then output only the final answer.",
+      "steps": "Work through the required steps briefly, then output only the final answer."
+    },
+    "worldFormat": "progress,risk",
+    "worldMaxTokens": 16,
+    "worldSeed": 101
+  },
+  "cells": [
+    {
+      "model": "deepseek/deepseek-chat",
+      "arm": "K1",
+      "freezeId": "seal-4a83c558",
+      "passed": 6,
+      "total": 8,
+      "perTask": [
+        {
+          "taskId": "seal-01",
+          "passed": false,
+          "infraFailure": false
+        },
+        {
+          "taskId": "seal-02",
+          "passed": true,
+          "infraFailure": false
+        },
+        {
+          "taskId": "seal-03",
+          "passed": true,
+          "infraFailure": false
+        },
+        {
+          "taskId": "seal-04",
+          "passed": true,
+          "infraFailure": false
+        },
+        {
+          "taskId": "seal-05",
+          "passed": true,
+          "infraFailure": false
+        },
+        {
+          "taskId": "seal-06",
+          "passed": false,
+          "infraFailure": false
+        },
+        {
+          "taskId": "seal-07",
+          "passed": true,
+          "infraFailure": false
+        },
+        {
+          "taskId": "seal-08",
+          "passed": true,
+          "infraFailure": false
+        }
+      ],
+      "harness": {
+        "equalBudget": false,
+        "tokens": 1394,
+        "paddedTokens": 192
+      }
+    },
+    {
+      "model": "deepseek/deepseek-chat",
+      "arm": "K3",
+      "freezeId": "seal-b37591fd",
+      "passed": 6,
+      "total": 8,
+      "perTask": [
+        {
+          "taskId": "seal-01",
+          "passed": false,
+          "infraFailure": false
+        },
+        {
+          "taskId": "seal-02",
+          "passed": true,
+          "infraFailure": false
+        },
+        {
+          "taskId": "seal-03",
+          "passed": true,
+          "infraFailure": false
+        },
+        {
+          "taskId": "seal-04",
+          "passed": true,
+          "infraFailure": false
+        },
+        {
+          "taskId": "seal-05",
+          "passed": true,
+          "infraFailure": false
+        },
+        {
+          "taskId": "seal-06",
+          "passed": false,
+          "infraFailure": false
+        },
+        {
+          "taskId": "seal-07",
+          "passed": true,
+          "infraFailure": false
+        },
+        {
+          "taskId": "seal-08",
+          "passed": true,
+          "infraFailure": false
+        }
+      ],
+      "harness": {
+        "equalBudget": false,
+        "tokens": 1594,
+        "paddedTokens": 0
+      }
+    },
+    {
+      "model": "openai/gpt-4o-mini",
+      "arm": "K1",
+      "freezeId": "seal-26f47d78",
+      "passed": 3,
+      "total": 8,
+      "perTask": [
+        {
+          "taskId": "seal-01",
+          "passed": false,
+          "infraFailure": false
+        },
+        {
+          "taskId": "seal-02",
+          "passed": true,
+          "infraFailure": false
+        },
+        {
+          "taskId": "seal-03",
+          "passed": false,
+          "infraFailure": false
+        },
+        {
+          "taskId": "seal-04",
+          "passed": false,
+          "infraFailure": false
+        },
+        {
+          "taskId": "seal-05",
+          "passed": false,
+          "infraFailure": false
+        },
+        {
+          "taskId": "seal-06",
+          "passed": false,
+          "infraFailure": false
+        },
+        {
+          "taskId": "seal-07",
+          "passed": true,
+          "infraFailure": false
+        },
+        {
+          "taskId": "seal-08",
+          "passed": true,
+          "infraFailure": false
+        }
+      ],
+      "harness": {
+        "equalBudget": false,
+        "tokens": 1615,
+        "paddedTokens": 192
+      }
+    },
+    {
+      "model": "openai/gpt-4o-mini",
+      "arm": "K3",
+      "freezeId": "seal-9ba32b5b",
+      "passed": 2,
+      "total": 8,
+      "perTask": [
+        {
+          "taskId": "seal-01",
+          "passed": false,
+          "infraFailure": false
+        },
+        {
+          "taskId": "seal-02",
+          "passed": true,
+          "infraFailure": false
+        },
+        {
+          "taskId": "seal-03",
+          "passed": false,
+          "infraFailure": false
+        },
+        {
+          "taskId": "seal-04",
+          "passed": false,
+          "infraFailure": false
+        },
+        {
+          "taskId": "seal-05",
+          "passed": false,
+          "infraFailure": false
+        },
+        {
+          "taskId": "seal-06",
+          "passed": false,
+          "infraFailure": false
+        },
+        {
+          "taskId": "seal-07",
+          "passed": false,
+          "infraFailure": false
+        },
+        {
+          "taskId": "seal-08",
+          "passed": true,
+          "infraFailure": false
+        }
+      ],
+      "harness": {
+        "equalBudget": false,
+        "tokens": 1445,
+        "paddedTokens": 0
+      }
+    }
+  ],
+  "chosenByModel": {
+    "deepseek/deepseek-chat": [
+      {
+        "taskId": "seal-01",
+        "arm": "K1",
+        "chosen": "direct",
+        "k": 1,
+        "scores": [
+          {
+            "actionId": "direct",
+            "progress": 0.9,
+            "risk": 0.1,
+            "utility": 0.85
+          }
+        ]
+      },
+      {
+        "taskId": "seal-02",
+        "arm": "K1",
+        "chosen": "direct",
+        "k": 1,
+        "scores": [
+          {
+            "actionId": "direct",
+            "progress": 0.9,
+            "risk": 0.1,
+            "utility": 0.85
+          }
+        ]
+      },
+      {
+        "taskId": "seal-03",
+        "arm": "K1",
+        "chosen": "direct",
+        "k": 1,
+        "scores": [
+          {
+            "actionId": "direct",
+            "progress": 0.75,
+            "risk": 0.25,
+            "utility": 0.625
+          }
+        ]
+      },
+      {
+        "taskId": "seal-04",
+        "arm": "K1",
+        "chosen": "direct",
+        "k": 1,
+        "scores": [
+          {
+            "actionId": "direct",
+            "progress": 0.5,
+            "risk": 0.5,
+            "utility": 0.25
+          }
+        ]
+      },
+      {
+        "taskId": "seal-05",
+        "arm": "K1",
+        "chosen": "direct",
+        "k": 1,
+        "scores": [
+          {
+            "actionId": "direct",
+            "progress": 0.9,
+            "risk": 0.1,
+            "utility": 0.85
+          }
+        ]
+      },
+      {
+        "taskId": "seal-06",
+        "arm": "K1",
+        "chosen": "direct",
+        "k": 1,
+        "scores": [
+          {
+            "actionId": "direct",
+            "progress": 0.5,
+            "risk": 0.1,
+            "utility": 0.45
+          }
+        ]
+      },
+      {
+        "taskId": "seal-07",
+        "arm": "K1",
+        "chosen": "direct",
+        "k": 1,
+        "scores": [
+          {
+            "actionId": "direct",
+            "progress": 1,
+            "risk": 0,
+            "utility": 1
+          }
+        ]
+      },
+      {
+        "taskId": "seal-08",
+        "arm": "K1",
+        "chosen": "direct",
+        "k": 1,
+        "scores": [
+          {
+            "actionId": "direct",
+            "progress": 0.5,
+            "risk": 0.5,
+            "utility": 0.25
+          }
+        ]
+      },
+      {
+        "taskId": "seal-01",
+        "arm": "K3",
+        "chosen": "verify",
+        "k": 3,
+        "scores": [
+          {
+            "actionId": "direct",
+            "progress": 0.5,
+            "risk": 0.3,
+            "utility": 0.35
+          },
+          {
+            "actionId": "verify",
+            "progress": 0.5,
+            "risk": 0.1,
+            "utility": 0.45
+          },
+          {
+            "actionId": "steps",
+            "progress": 0.2,
+            "risk": 0.1,
+            "utility": 0.15000000000000002
+          }
+        ]
+      },
+      {
+        "taskId": "seal-02",
+        "arm": "K3",
+        "chosen": "steps",
+        "k": 3,
+        "scores": [
+          {
+            "actionId": "direct",
+            "progress": 0.5,
+            "risk": 0.3,
+            "utility": 0.35
+          },
+          {
+            "actionId": "verify",
+            "progress": 0.5,
+            "risk": 0.5,
+            "utility": 0.25
+          },
+          {
+            "actionId": "steps",
+            "progress": 0.5,
+            "risk": 0.1,
+            "utility": 0.45
+          }
+        ]
+      },
+      {
+        "taskId": "seal-03",
+        "arm": "K3",
+        "chosen": "steps",
+        "k": 3,
+        "scores": [
+          {
+            "actionId": "direct",
+            "progress": 0.75,
+            "risk": 0.25,
+            "utility": 0.625
+          },
+          {
+            "actionId": "verify",
+            "progress": 0.5,
+            "risk": 0.1,
+            "utility": 0.45
+          },
+          {
+            "actionId": "steps",
+            "progress": 0.75,
+            "risk": 0.1,
+            "utility": 0.7
+          }
+        ]
+      },
+      {
+        "taskId": "seal-04",
+        "arm": "K3",
+        "chosen": "direct",
+        "k": 3,
+        "scores": [
+          {
+            "actionId": "direct",
+            "progress": 0.5,
+            "risk": 0.5,
+            "utility": 0.25
+          },
+          {
+            "actionId": "verify",
+            "progress": 0.5,
+            "risk": 0.5,
+            "utility": 0.25
+          },
+          {
+            "actionId": "steps",
+            "progress": 0.5,
+            "risk": 0.5,
+            "utility": 0.25
+          }
+        ]
+      },
+      {
+        "taskId": "seal-05",
+        "arm": "K3",
+        "chosen": "direct",
+        "k": 3,
+        "scores": [
+          {
+            "actionId": "direct",
+            "progress": 0.9,
+            "risk": 0.1,
+            "utility": 0.85
+          },
+          {
+            "actionId": "verify",
+            "progress": 0.5,
+            "risk": 0.1,
+            "utility": 0.45
+          },
+          {
+            "actionId": "steps",
+            "progress": 0.9,
+            "risk": 0.1,
+            "utility": 0.85
+          }
+        ]
+      },
+      {
+        "taskId": "seal-06",
+        "arm": "K3",
+        "chosen": "steps",
+        "k": 3,
+        "scores": [
+          {
+            "actionId": "direct",
+            "progress": 0.5,
+            "risk": 0.1,
+            "utility": 0.45
+          },
+          {
+            "actionId": "verify",
+            "progress": 0.5,
+            "risk": 0.1,
+            "utility": 0.45
+          },
+          {
+            "actionId": "steps",
+            "progress": 0.9,
+            "risk": 0.1,
+            "utility": 0.85
+          }
+        ]
+      },
+      {
+        "taskId": "seal-07",
+        "arm": "K3",
+        "chosen": "verify",
+        "k": 3,
+        "scores": [
+          {
+            "actionId": "direct",
+            "progress": 0.8,
+            "risk": 0.2,
+            "utility": 0.7000000000000001
+          },
+          {
+            "actionId": "verify",
+            "progress": 1,
+            "risk": 0,
+            "utility": 1
+          },
+          {
+            "actionId": "steps",
+            "progress": 0.9,
+            "risk": 0.1,
+            "utility": 0.85
+          }
+        ]
+      },
+      {
+        "taskId": "seal-08",
+        "arm": "K3",
+        "chosen": "direct",
+        "k": 3,
+        "scores": [
+          {
+            "actionId": "direct",
+            "progress": 0.5,
+            "risk": 0.1,
+            "utility": 0.45
+          },
+          {
+            "actionId": "verify",
+            "progress": 0.5,
+            "risk": 0.1,
+            "utility": 0.45
+          },
+          {
+            "actionId": "steps",
+            "progress": 0.5,
+            "risk": 0.1,
+            "utility": 0.45
+          }
+        ]
+      }
+    ],
+    "openai/gpt-4o-mini": [
+      {
+        "taskId": "seal-01",
+        "arm": "K1",
+        "chosen": "direct",
+        "k": 1,
+        "scores": [
+          {
+            "actionId": "direct",
+            "progress": 0.95,
+            "risk": 0.05,
+            "utility": 0.9249999999999999
+          }
+        ]
+      },
+      {
+        "taskId": "seal-02",
+        "arm": "K1",
+        "chosen": "direct",
+        "k": 1,
+        "scores": [
+          {
+            "actionId": "direct",
+            "progress": 0.95,
+            "risk": 0.05,
+            "utility": 0.9249999999999999
+          }
+        ]
+      },
+      {
+        "taskId": "seal-03",
+        "arm": "K1",
+        "chosen": "direct",
+        "k": 1,
+        "scores": [
+          {
+            "actionId": "direct",
+            "progress": 0.95,
+            "risk": 0.05,
+            "utility": 0.9249999999999999
+          }
+        ]
+      },
+      {
+        "taskId": "seal-04",
+        "arm": "K1",
+        "chosen": "direct",
+        "k": 1,
+        "scores": [
+          {
+            "actionId": "direct",
+            "progress": 0.8,
+            "risk": 0.2,
+            "utility": 0.7000000000000001
+          }
+        ]
+      },
+      {
+        "taskId": "seal-05",
+        "arm": "K1",
+        "chosen": "direct",
+        "k": 1,
+        "scores": [
+          {
+            "actionId": "direct",
+            "progress": 0.9,
+            "risk": 0.1,
+            "utility": 0.85
+          }
+        ]
+      },
+      {
+        "taskId": "seal-06",
+        "arm": "K1",
+        "chosen": "direct",
+        "k": 1,
+        "scores": [
+          {
+            "actionId": "direct",
+            "progress": 0.95,
+            "risk": 0.05,
+            "utility": 0.9249999999999999
+          }
+        ]
+      },
+      {
+        "taskId": "seal-07",
+        "arm": "K1",
+        "chosen": "direct",
+        "k": 1,
+        "scores": [
+          {
+            "actionId": "direct",
+            "progress": 0.95,
+            "risk": 0.05,
+            "utility": 0.9249999999999999
+          }
+        ]
+      },
+      {
+        "taskId": "seal-08",
+        "arm": "K1",
+        "chosen": "direct",
+        "k": 1,
+        "scores": [
+          {
+            "actionId": "direct",
+            "progress": 0.95,
+            "risk": 0.05,
+            "utility": 0.9249999999999999
+          }
+        ]
+      },
+      {
+        "taskId": "seal-01",
+        "arm": "K3",
+        "chosen": "direct",
+        "k": 3,
+        "scores": [
+          {
+            "actionId": "direct",
+            "progress": 0.95,
+            "risk": 0.05,
+            "utility": 0.9249999999999999
+          },
+          {
+            "actionId": "verify",
+            "progress": 0.95,
+            "risk": 0.05,
+            "utility": 0.9249999999999999
+          },
+          {
+            "actionId": "steps",
+            "progress": 0.95,
+            "risk": 0.05,
+            "utility": 0.9249999999999999
+          }
+        ]
+      },
+      {
+        "taskId": "seal-02",
+        "arm": "K3",
+        "chosen": "direct",
+        "k": 3,
+        "scores": [
+          {
+            "actionId": "direct",
+            "progress": 0.95,
+            "risk": 0.05,
+            "utility": 0.9249999999999999
+          },
+          {
+            "actionId": "verify",
+            "progress": 0.95,
+            "risk": 0.05,
+            "utility": 0.9249999999999999
+          },
+          {
+            "actionId": "steps",
+            "progress": 0.1,
+            "risk": 0.1,
+            "utility": 0.05
+          }
+        ]
+      },
+      {
+        "taskId": "seal-03",
+        "arm": "K3",
+        "chosen": "verify",
+        "k": 3,
+        "scores": [
+          {
+            "actionId": "direct",
+            "progress": 0,
+            "risk": 0,
+            "utility": 0
+          },
+          {
+            "actionId": "verify",
+            "progress": 1,
+            "risk": 0,
+            "utility": 1
+          },
+          {
+            "actionId": "steps",
+            "progress": 1,
+            "risk": 1,
+            "utility": 0.5
+          }
+        ]
+      },
+      {
+        "taskId": "seal-04",
+        "arm": "K3",
+        "chosen": "steps",
+        "k": 3,
+        "scores": [
+          {
+            "actionId": "direct",
+            "progress": 0.8,
+            "risk": 0.2,
+            "utility": 0.7000000000000001
+          },
+          {
+            "actionId": "verify",
+            "progress": 0.8,
+            "risk": 0.2,
+            "utility": 0.7000000000000001
+          },
+          {
+            "actionId": "steps",
+            "progress": 0.9,
+            "risk": 0.1,
+            "utility": 0.85
+          }
+        ]
+      },
+      {
+        "taskId": "seal-05",
+        "arm": "K3",
+        "chosen": "direct",
+        "k": 3,
+        "scores": [
+          {
+            "actionId": "direct",
+            "progress": 0.9,
+            "risk": 0.1,
+            "utility": 0.85
+          },
+          {
+            "actionId": "verify",
+            "progress": 0.9,
+            "risk": 0.1,
+            "utility": 0.85
+          },
+          {
+            "actionId": "steps",
+            "progress": 0.9,
+            "risk": 0.1,
+            "utility": 0.85
+          }
+        ]
+      },
+      {
+        "taskId": "seal-06",
+        "arm": "K3",
+        "chosen": "verify",
+        "k": 3,
+        "scores": [
+          {
+            "actionId": "direct",
+            "progress": 1,
+            "risk": 1,
+            "utility": 0.5
+          },
+          {
+            "actionId": "verify",
+            "progress": 0.95,
+            "risk": 0.05,
+            "utility": 0.9249999999999999
+          },
+          {
+            "actionId": "steps",
+            "progress": 1,
+            "risk": 1,
+            "utility": 0.5
+          }
+        ]
+      },
+      {
+        "taskId": "seal-07",
+        "arm": "K3",
+        "chosen": "direct",
+        "k": 3,
+        "scores": [
+          {
+            "actionId": "direct",
+            "progress": 0.95,
+            "risk": 0.05,
+            "utility": 0.9249999999999999
+          },
+          {
+            "actionId": "verify",
+            "progress": 0.85,
+            "risk": 0.15,
+            "utility": 0.775
+          },
+          {
+            "actionId": "steps",
+            "progress": 0.95,
+            "risk": 0.05,
+            "utility": 0.9249999999999999
+          }
+        ]
+      },
+      {
+        "taskId": "seal-08",
+        "arm": "K3",
+        "chosen": "direct",
+        "k": 3,
+        "scores": [
+          {
+            "actionId": "direct",
+            "progress": 0.95,
+            "risk": 0.05,
+            "utility": 0.9249999999999999
+          },
+          {
+            "actionId": "verify",
+            "progress": 0.95,
+            "risk": 0.05,
+            "utility": 0.9249999999999999
+          },
+          {
+            "actionId": "steps",
+            "progress": 0.9,
+            "risk": 0.1,
+            "utility": 0.85
+          }
+        ]
+      }
+    ]
+  },
+  "worldImaginations": [
+    {
+      "model": "deepseek/deepseek-chat",
+      "actionId": "direct",
+      "parsed": true,
+      "progress": 0.9,
+      "risk": 0.1,
+      "rawText": "0.9,0.1",
+      "apiTokens": 132,
+      "emptyRetries": 0,
+      "exhausted": false
+    },
+    {
+      "model": "deepseek/deepseek-chat",
+      "actionId": "direct",
+      "parsed": true,
+      "progress": 0.9,
+      "risk": 0.1,
+      "rawText": "0.9,0.1",
+      "apiTokens": 122,
+      "emptyRetries": 0,
+      "exhausted": false
+    },
+    {
+      "model": "deepseek/deepseek-chat",
+      "actionId": "direct",
+      "parsed": true,
+      "progress": 0.75,
+      "risk": 0.25,
+      "rawText": "0.75,0.25",
+      "apiTokens": 149,
+      "emptyRetries": 0,
+      "exhausted": false
+    },
+    {
+      "model": "deepseek/deepseek-chat",
+      "actionId": "direct",
+      "parsed": true,
+      "progress": 0.5,
+      "risk": 0.5,
+      "rawText": "0.5,0.5",
+      "apiTokens": 156,
+      "emptyRetries": 0,
+      "exhausted": false
+    },
+    {
+      "model": "deepseek/deepseek-chat",
+      "actionId": "direct",
+      "parsed": true,
+      "progress": 0.9,
+      "risk": 0.1,
+      "rawText": "0.9,0.1",
+      "apiTokens": 151,
+      "emptyRetries": 0,
+      "exhausted": false
+    },
+    {
+      "model": "deepseek/deepseek-chat",
+      "actionId": "direct",
+      "parsed": true,
+      "progress": 0.5,
+      "risk": 0.1,
+      "rawText": "0.5,0.1",
+      "apiTokens": 135,
+      "emptyRetries": 0,
+      "exhausted": false
+    },
+    {
+      "model": "deepseek/deepseek-chat",
+      "actionId": "direct",
+      "parsed": true,
+      "progress": 1,
+      "risk": 0,
+      "rawText": "1.0,0.0",
+      "apiTokens": 127,
+      "emptyRetries": 0,
+      "exhausted": false
+    },
+    {
+      "model": "deepseek/deepseek-chat",
+      "actionId": "direct",
+      "parsed": true,
+      "progress": 0.5,
+      "risk": 0.5,
+      "rawText": "0.5,0.5",
+      "apiTokens": 124,
+      "emptyRetries": 0,
+      "exhausted": false
+    },
+    {
+      "model": "deepseek/deepseek-chat",
+      "actionId": "steps",
+      "parsed": true,
+      "progress": 0.2,
+      "risk": 0.1,
+      "rawText": "0.2,0.1",
+      "apiTokens": 134,
+      "emptyRetries": 0,
+      "exhausted": false
+    },
+    {
+      "model": "deepseek/deepseek-chat",
+      "actionId": "direct",
+      "parsed": true,
+      "progress": 0.5,
+      "risk": 0.3,
+      "rawText": "0.5,0.3",
+      "apiTokens": 131,
+      "emptyRetries": 0,
+      "exhausted": false
+    },
+    {
+      "model": "deepseek/deepseek-chat",
+      "actionId": "verify",
+      "parsed": true,
+      "progress": 0.5,
+      "risk": 0.1,
+      "rawText": "0.5,0.1",
+      "apiTokens": 139,
+      "emptyRetries": 0,
+      "exhausted": false
+    },
+    {
+      "model": "deepseek/deepseek-chat",
+      "actionId": "steps",
+      "parsed": true,
+      "progress": 0.5,
+      "risk": 0.1,
+      "rawText": "0.5,0.1",
+      "apiTokens": 124,
+      "emptyRetries": 0,
+      "exhausted": false
+    },
+    {
+      "model": "deepseek/deepseek-chat",
+      "actionId": "verify",
+      "parsed": true,
+      "progress": 0.5,
+      "risk": 0.5,
+      "rawText": "0.5,0.5",
+      "apiTokens": 129,
+      "emptyRetries": 0,
+      "exhausted": false
+    },
+    {
+      "model": "deepseek/deepseek-chat",
+      "actionId": "direct",
+      "parsed": true,
+      "progress": 0.5,
+      "risk": 0.3,
+      "rawText": "0.5,0.3",
+      "apiTokens": 121,
+      "emptyRetries": 0,
+      "exhausted": false
+    },
+    {
+      "model": "deepseek/deepseek-chat",
+      "actionId": "verify",
+      "parsed": true,
+      "progress": 0.5,
+      "risk": 0.1,
+      "rawText": "0.5,0.1",
+      "apiTokens": 157,
+      "emptyRetries": 0,
+      "exhausted": false
+    },
+    {
+      "model": "deepseek/deepseek-chat",
+      "actionId": "steps",
+      "parsed": true,
+      "progress": 0.75,
+      "risk": 0.1,
+      "rawText": "0.75,0.1",
+      "apiTokens": 152,
+      "emptyRetries": 0,
+      "exhausted": false
+    },
+    {
+      "model": "deepseek/deepseek-chat",
+      "actionId": "direct",
+      "parsed": true,
+      "progress": 0.75,
+      "risk": 0.25,
+      "rawText": "0.75,0.25",
+      "apiTokens": 149,
+      "emptyRetries": 0,
+      "exhausted": false
+    },
+    {
+      "model": "deepseek/deepseek-chat",
+      "actionId": "verify",
+      "parsed": true,
+      "progress": 0.5,
+      "risk": 0.5,
+      "rawText": "0.5,0.5",
+      "apiTokens": 163,
+      "emptyRetries": 0,
+      "exhausted": false
+    },
+    {
+      "model": "deepseek/deepseek-chat",
+      "actionId": "steps",
+      "parsed": true,
+      "progress": 0.5,
+      "risk": 0.5,
+      "rawText": "0.5,0.5",
+      "apiTokens": 158,
+      "emptyRetries": 0,
+      "exhausted": false
+    },
+    {
+      "model": "deepseek/deepseek-chat",
+      "actionId": "direct",
+      "parsed": true,
+      "progress": 0.5,
+      "risk": 0.5,
+      "rawText": "0.5,0.5",
+      "apiTokens": 155,
+      "emptyRetries": 0,
+      "exhausted": false
+    },
+    {
+      "model": "deepseek/deepseek-chat",
+      "actionId": "verify",
+      "parsed": true,
+      "progress": 0.5,
+      "risk": 0.1,
+      "rawText": "0.5,0.1",
+      "apiTokens": 158,
+      "emptyRetries": 0,
+      "exhausted": false
+    },
+    {
+      "model": "deepseek/deepseek-chat",
+      "actionId": "steps",
+      "parsed": true,
+      "progress": 0.9,
+      "risk": 0.1,
+      "rawText": "0.9,0.1",
+      "apiTokens": 154,
+      "emptyRetries": 0,
+      "exhausted": false
+    },
+    {
+      "model": "deepseek/deepseek-chat",
+      "actionId": "direct",
+      "parsed": true,
+      "progress": 0.9,
+      "risk": 0.1,
+      "rawText": "0.9,0.1",
+      "apiTokens": 151,
+      "emptyRetries": 0,
+      "exhausted": false
+    },
+    {
+      "model": "deepseek/deepseek-chat",
+      "actionId": "direct",
+      "parsed": true,
+      "progress": 0.5,
+      "risk": 0.1,
+      "rawText": "0.5,0.1",
+      "apiTokens": 135,
+      "emptyRetries": 0,
+      "exhausted": false
+    },
+    {
+      "model": "deepseek/deepseek-chat",
+      "actionId": "verify",
+      "parsed": true,
+      "progress": 0.5,
+      "risk": 0.1,
+      "rawText": "0.5,0.1",
+      "apiTokens": 143,
+      "emptyRetries": 0,
+      "exhausted": false
+    },
+    {
+      "model": "deepseek/deepseek-chat",
+      "actionId": "steps",
+      "parsed": true,
+      "progress": 0.9,
+      "risk": 0.1,
+      "rawText": "0.9,0.1",
+      "apiTokens": 139,
+      "emptyRetries": 0,
+      "exhausted": false
+    },
+    {
+      "model": "deepseek/deepseek-chat",
+      "actionId": "verify",
+      "parsed": true,
+      "progress": 1,
+      "risk": 0,
+      "rawText": "1.0,0.0",
+      "apiTokens": 135,
+      "emptyRetries": 0,
+      "exhausted": false
+    },
+    {
+      "model": "deepseek/deepseek-chat",
+      "actionId": "steps",
+      "parsed": true,
+      "progress": 0.9,
+      "risk": 0.1,
+      "rawText": "0.9,0.1",
+      "apiTokens": 131,
+      "emptyRetries": 0,
+      "exhausted": false
+    },
+    {
+      "model": "deepseek/deepseek-chat",
+      "actionId": "direct",
+      "parsed": true,
+      "progress": 0.8,
+      "risk": 0.2,
+      "rawText": "0.8,0.2",
+      "apiTokens": 128,
+      "emptyRetries": 0,
+      "exhausted": false
+    },
+    {
+      "model": "deepseek/deepseek-chat",
+      "actionId": "verify",
+      "parsed": true,
+      "progress": 0.5,
+      "risk": 0.1,
+      "rawText": "0.5,0.1",
+      "apiTokens": 132,
+      "emptyRetries": 0,
+      "exhausted": false
+    },
+    {
+      "model": "deepseek/deepseek-chat",
+      "actionId": "direct",
+      "parsed": true,
+      "progress": 0.5,
+      "risk": 0.1,
+      "rawText": "0.5,0.1",
+      "apiTokens": 124,
+      "emptyRetries": 0,
+      "exhausted": false
+    },
+    {
+      "model": "deepseek/deepseek-chat",
+      "actionId": "steps",
+      "parsed": true,
+      "progress": 0.5,
+      "risk": 0.1,
+      "rawText": "0.5,0.1",
+      "apiTokens": 127,
+      "emptyRetries": 0,
+      "exhausted": false
+    },
+    {
+      "model": "openai/gpt-4o-mini",
+      "actionId": "direct",
+      "parsed": true,
+      "progress": 0.95,
+      "risk": 0.05,
+      "rawText": "0.95,0.05",
+      "apiTokens": 134,
+      "emptyRetries": 0,
+      "exhausted": false
+    },
+    {
+      "model": "openai/gpt-4o-mini",
+      "actionId": "direct",
+      "parsed": true,
+      "progress": 0.95,
+      "risk": 0.05,
+      "rawText": "0.95,0.05",
+      "apiTokens": 129,
+      "emptyRetries": 0,
+      "exhausted": false
+    },
+    {
+      "model": "openai/gpt-4o-mini",
+      "actionId": "direct",
+      "parsed": true,
+      "progress": 0.95,
+      "risk": 0.05,
+      "rawText": "0.95,0.05",
+      "apiTokens": 155,
+      "emptyRetries": 0,
+      "exhausted": false
+    },
+    {
+      "model": "openai/gpt-4o-mini",
+      "actionId": "direct",
+      "parsed": true,
+      "progress": 0.8,
+      "risk": 0.2,
+      "rawText": "0.80,0.20",
+      "apiTokens": 158,
+      "emptyRetries": 0,
+      "exhausted": false
+    },
+    {
+      "model": "openai/gpt-4o-mini",
+      "actionId": "direct",
+      "parsed": true,
+      "progress": 0.9,
+      "risk": 0.1,
+      "rawText": "0.9,0.1",
+      "apiTokens": 156,
+      "emptyRetries": 0,
+      "exhausted": false
+    },
+    {
+      "model": "openai/gpt-4o-mini",
+      "actionId": "direct",
+      "parsed": true,
+      "progress": 0.95,
+      "risk": 0.05,
+      "rawText": "0.95,0.05",
+      "apiTokens": 142,
+      "emptyRetries": 0,
+      "exhausted": false
+    },
+    {
+      "model": "openai/gpt-4o-mini",
+      "actionId": "direct",
+      "parsed": true,
+      "progress": 0.95,
+      "risk": 0.05,
+      "rawText": "0.95,0.05",
+      "apiTokens": 134,
+      "emptyRetries": 0,
+      "exhausted": false
+    },
+    {
+      "model": "openai/gpt-4o-mini",
+      "actionId": "direct",
+      "parsed": true,
+      "progress": 0.95,
+      "risk": 0.05,
+      "rawText": "0.95,0.05",
+      "apiTokens": 130,
+      "emptyRetries": 0,
+      "exhausted": false
+    },
+    {
+      "model": "openai/gpt-4o-mini",
+      "actionId": "steps",
+      "parsed": true,
+      "progress": 0.95,
+      "risk": 0.05,
+      "rawText": "0.95,0.05",
+      "apiTokens": 137,
+      "emptyRetries": 0,
+      "exhausted": false
+    },
+    {
+      "model": "openai/gpt-4o-mini",
+      "actionId": "direct",
+      "parsed": true,
+      "progress": 0.95,
+      "risk": 0.05,
+      "rawText": "0.95,0.05",
+      "apiTokens": 134,
+      "emptyRetries": 0,
+      "exhausted": false
+    },
+    {
+      "model": "openai/gpt-4o-mini",
+      "actionId": "verify",
+      "parsed": true,
+      "progress": 0.95,
+      "risk": 0.05,
+      "rawText": "0.95,0.05",
+      "apiTokens": 142,
+      "emptyRetries": 0,
+      "exhausted": false
+    },
+    {
+      "model": "openai/gpt-4o-mini",
+      "actionId": "steps",
+      "parsed": true,
+      "progress": 0.1,
+      "risk": 0.1,
+      "rawText": "0.1,0.1",
+      "apiTokens": 132,
+      "emptyRetries": 0,
+      "exhausted": false
+    },
+    {
+      "model": "openai/gpt-4o-mini",
+      "actionId": "verify",
+      "parsed": true,
+      "progress": 0.95,
+      "risk": 0.05,
+      "rawText": "0.95,0.05",
+      "apiTokens": 137,
+      "emptyRetries": 0,
+      "exhausted": false
+    },
+    {
+      "model": "openai/gpt-4o-mini",
+      "actionId": "direct",
+      "parsed": true,
+      "progress": 0.95,
+      "risk": 0.05,
+      "rawText": "0.95,0.05",
+      "apiTokens": 129,
+      "emptyRetries": 0,
+      "exhausted": false
+    },
+    {
+      "model": "openai/gpt-4o-mini",
+      "actionId": "verify",
+      "parsed": true,
+      "progress": 1,
+      "risk": 0,
+      "rawText": "1.00,0.00",
+      "apiTokens": 163,
+      "emptyRetries": 0,
+      "exhausted": false
+    },
+    {
+      "model": "openai/gpt-4o-mini",
+      "actionId": "steps",
+      "parsed": true,
+      "progress": 1,
+      "risk": 1,
+      "rawText": "1. Parse the CSV data to extract the 'amount' column.\n2.",
+      "apiTokens": 167,
+      "emptyRetries": 0,
+      "exhausted": false
+    },
+    {
+      "model": "openai/gpt-4o-mini",
+      "actionId": "direct",
+      "parsed": true,
+      "progress": 0,
+      "risk": 0,
+      "rawText": "0.00,0.00",
+      "apiTokens": 155,
+      "emptyRetries": 0,
+      "exhausted": false
+    },
+    {
+      "model": "openai/gpt-4o-mini",
+      "actionId": "verify",
+      "parsed": true,
+      "progress": 0.8,
+      "risk": 0.2,
+      "rawText": "0.80,0.20",
+      "apiTokens": 166,
+      "emptyRetries": 0,
+      "exhausted": false
+    },
+    {
+      "model": "openai/gpt-4o-mini",
+      "actionId": "steps",
+      "parsed": true,
+      "progress": 0.9,
+      "risk": 0.1,
+      "rawText": "0.90,0.10",
+      "apiTokens": 161,
+      "emptyRetries": 0,
+      "exhausted": false
+    },
+    {
+      "model": "openai/gpt-4o-mini",
+      "actionId": "direct",
+      "parsed": true,
+      "progress": 0.8,
+      "risk": 0.2,
+      "rawText": "0.80,0.20",
+      "apiTokens": 158,
+      "emptyRetries": 0,
+      "exhausted": false
+    },
+    {
+      "model": "openai/gpt-4o-mini",
+      "actionId": "steps",
+      "parsed": true,
+      "progress": 0.9,
+      "risk": 0.1,
+      "rawText": "0.9,0.1",
+      "apiTokens": 159,
+      "emptyRetries": 0,
+      "exhausted": false
+    },
+    {
+      "model": "openai/gpt-4o-mini",
+      "actionId": "verify",
+      "parsed": true,
+      "progress": 0.9,
+      "risk": 0.1,
+      "rawText": "0.9,0.1",
+      "apiTokens": 164,
+      "emptyRetries": 0,
+      "exhausted": false
+    },
+    {
+      "model": "openai/gpt-4o-mini",
+      "actionId": "direct",
+      "parsed": true,
+      "progress": 0.9,
+      "risk": 0.1,
+      "rawText": "0.9,0.1",
+      "apiTokens": 156,
+      "emptyRetries": 0,
+      "exhausted": false
+    },
+    {
+      "model": "openai/gpt-4o-mini",
+      "actionId": "direct",
+      "parsed": true,
+      "progress": 1,
+      "risk": 1,
+      "rawText": "1. Decode the base64 string \"TlRPWCBydW50a",
+      "apiTokens": 151,
+      "emptyRetries": 0,
+      "exhausted": false
+    },
+    {
+      "model": "openai/gpt-4o-mini",
+      "actionId": "steps",
+      "parsed": true,
+      "progress": 1,
+      "risk": 1,
+      "rawText": "1. Decode the base64 string \"TlRPWCBydW50a",
+      "apiTokens": 154,
+      "emptyRetries": 0,
+      "exhausted": false
+    },
+    {
+      "model": "openai/gpt-4o-mini",
+      "actionId": "verify",
+      "parsed": true,
+      "progress": 0.95,
+      "risk": 0.05,
+      "rawText": "0.95,0.05",
+      "apiTokens": 150,
+      "emptyRetries": 0,
+      "exhausted": false
+    },
+    {
+      "model": "openai/gpt-4o-mini",
+      "actionId": "direct",
+      "parsed": true,
+      "progress": 0.95,
+      "risk": 0.05,
+      "rawText": "0.95,0.05",
+      "apiTokens": 134,
+      "emptyRetries": 0,
+      "exhausted": false
+    },
+    {
+      "model": "openai/gpt-4o-mini",
+      "actionId": "steps",
+      "parsed": true,
+      "progress": 0.95,
+      "risk": 0.05,
+      "rawText": "0.95,0.05",
+      "apiTokens": 137,
+      "emptyRetries": 0,
+      "exhausted": false
+    },
+    {
+      "model": "openai/gpt-4o-mini",
+      "actionId": "verify",
+      "parsed": true,
+      "progress": 0.85,
+      "risk": 0.15,
+      "rawText": "0.85,0.15",
+      "apiTokens": 142,
+      "emptyRetries": 0,
+      "exhausted": false
+    },
+    {
+      "model": "openai/gpt-4o-mini",
+      "actionId": "verify",
+      "parsed": true,
+      "progress": 0.95,
+      "risk": 0.05,
+      "rawText": "0.95,0.05",
+      "apiTokens": 138,
+      "emptyRetries": 0,
+      "exhausted": false
+    },
+    {
+      "model": "openai/gpt-4o-mini",
+      "actionId": "steps",
+      "parsed": true,
+      "progress": 0.9,
+      "risk": 0.1,
+      "rawText": "0.9,0.1",
+      "apiTokens": 133,
+      "emptyRetries": 0,
+      "exhausted": false
+    },
+    {
+      "model": "openai/gpt-4o-mini",
+      "actionId": "direct",
+      "parsed": true,
+      "progress": 0.95,
+      "risk": 0.05,
+      "rawText": "0.95,0.05",
+      "apiTokens": 130,
+      "emptyRetries": 0,
+      "exhausted": false
+    }
+  ],
+  "comparisons": [
+    {
+      "model": "deepseek/deepseek-chat",
+      "baselinePassed": 6,
+      "treatmentPassed": 6,
+      "total": 8,
+      "meanDifference": 0,
+      "pairedZ": 0,
+      "ci": {
+        "lower": 0,
+        "upper": 0
+      },
+      "thresholdCleared": false
+    },
+    {
+      "model": "openai/gpt-4o-mini",
+      "baselinePassed": 3,
+      "treatmentPassed": 2,
+      "total": 8,
+      "meanDifference": -0.125,
+      "pairedZ": -1,
+      "ci": {
+        "lower": -0.375,
+        "upper": 0
+      },
+      "thresholdCleared": false
+    }
+  ],
+  "costUsd": 0.00398932,
+  "decision": "NULL: no model cleared the pre-registered threshold",
+  "limitations": [
+    "Eight hand-constructed deterministic tasks with unvalidated solvability and difficulty",
+    "V2 establishes differentiated scores, not selection of a non-default procedure",
+    "Arms differ in both branch count and potentially selected procedure; not a pure K manipulation",
+    "The world model is the same model that answers; imagination compute is part of the treatment",
+    "Equal budget holds at harness accounting level, not API token level",
+    "Progress and risk estimates are self-reported and uncalibrated",
+    "K=1 answer per task; no latency analysis",
+    "Senior review is agent-performed under explicit operator delegation, not independent human review",
+    "No second runtime"
+  ]
+}

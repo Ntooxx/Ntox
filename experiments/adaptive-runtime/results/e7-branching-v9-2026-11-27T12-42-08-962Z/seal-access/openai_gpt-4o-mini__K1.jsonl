@@ -1,0 +1,10 @@
+{"at":"2026-11-27T12:42:09.080Z","action":"freeze","freezeId":"seal-26f47d78","decisionsHash":"02dd28674b97e29f90fca1545b8a4650540654641c3e86c36253ba2e4596c461"}
+{"at":"2026-11-27T12:43:19.825Z","action":"verify","freezeId":"seal-26f47d78","taskId":"seal-01","passed":false,"infraFailure":false}
+{"at":"2026-11-27T12:43:19.860Z","action":"verify","freezeId":"seal-26f47d78","taskId":"seal-02","passed":true,"infraFailure":false}
+{"at":"2026-11-27T12:43:19.893Z","action":"verify","freezeId":"seal-26f47d78","taskId":"seal-03","passed":false,"infraFailure":false}
+{"at":"2026-11-27T12:43:19.929Z","action":"verify","freezeId":"seal-26f47d78","taskId":"seal-04","passed":false,"infraFailure":false}
+{"at":"2026-11-27T12:43:19.965Z","action":"verify","freezeId":"seal-26f47d78","taskId":"seal-05","passed":false,"infraFailure":false}
+{"at":"2026-11-27T12:43:19.999Z","action":"verify","freezeId":"seal-26f47d78","taskId":"seal-06","passed":false,"infraFailure":false}
+{"at":"2026-11-27T12:43:20.033Z","action":"verify","freezeId":"seal-26f47d78","taskId":"seal-07","passed":true,"infraFailure":false}
+{"at":"2026-11-27T12:43:20.066Z","action":"verify","freezeId":"seal-26f47d78","taskId":"seal-08","passed":true,"infraFailure":false}
+{"at":"2026-11-27T12:43:20.067Z","action":"score","freezeId":"seal-26f47d78","runId":"e7-branching-v9-2026-11-27T12-42-08-962Z::openai/gpt-4o-mini::K1","passed":3,"total":8}
