@@ -1,0 +1,82 @@
+{
+  "runId": "rule-transfer-2026-11-27T16-36-09-499Z",
+  "generatedAt": "2026-11-27T16:37:18.161Z",
+  "commit": "64eec171a5f681db7fb17527927e92d989cb0364",
+  "preRegistration": "preregistration-v16-rule-transfer.md",
+  "mechanism": "MistakeJournal rule -> beforeStep corrections section -> applied to a new probe case",
+  "design": {
+    "models": [
+      "openai/gpt-4o-mini",
+      "deepseek/deepseek-chat"
+    ],
+    "scenarios": 8,
+    "arms": [
+      "learning",
+      "control"
+    ],
+    "seed": 11,
+    "attempts": 1,
+    "tokenizer": "gpt-tokenizer"
+  },
+  "validity": {
+    "V1_activationFailures": 0,
+    "V2_tokenMismatches": 0,
+    "V3_infraFailures": 0,
+    "V4_answerLeaks": 0
+  },
+  "valid": true,
+  "cells": {
+    "openai/gpt-4o-mini::learning": {
+      "trials": 8,
+      "passed": 8,
+      "passRate": 1,
+      "infraFailures": 0
+    },
+    "openai/gpt-4o-mini::control": {
+      "trials": 8,
+      "passed": 2,
+      "passRate": 0.25,
+      "infraFailures": 0
+    },
+    "deepseek/deepseek-chat::learning": {
+      "trials": 8,
+      "passed": 8,
+      "passRate": 1,
+      "infraFailures": 0
+    },
+    "deepseek/deepseek-chat::control": {
+      "trials": 8,
+      "passed": 3,
+      "passRate": 0.375,
+      "infraFailures": 0
+    }
+  },
+  "comparisons": {
+    "openai/gpt-4o-mini::learning-minus-control": {
+      "pairedScenarios": 8,
+      "meanDifference": 0.75,
+      "pairedZ": 4.5826,
+      "ci": {
+        "mean": 0.75,
+        "lower": 0.375,
+        "upper": 1,
+        "confidence": 0.95,
+        "significant": true
+      }
+    },
+    "deepseek/deepseek-chat::learning-minus-control": {
+      "pairedScenarios": 8,
+      "meanDifference": 0.625,
+      "pairedZ": 3.4157,
+      "ci": {
+        "mean": 0.625,
+        "lower": 0.25,
+        "upper": 1,
+        "confidence": 0.95,
+        "significant": true
+      }
+    }
+  },
+  "costUsd": 0.00079722,
+  "suiteHash": "6beb535b102da99a7a8bab65e9d850306d517a2f7e06ddae663b231af922f5a3"
+}
