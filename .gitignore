@@ -10,6 +10,7 @@ experiments/*
 !experiments/review/
 !experiments/adaptive-runtime/
 !experiments/adaptive-runtime/**/*.log
+experiments/adaptive-runtime/baseline/visual-regression.jsonl
 *.log
 shell-audit.log
 coverage/
