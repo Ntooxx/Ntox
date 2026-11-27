@@ -7,6 +7,8 @@
 
 ## Final verdict after corrections (2026-11-27 re-check)
 
+**CLOSED — APPROVE.** All conditions met: `f30969f` (DSH fix + G1 artifacts) and `2d5f10b` (provenance metadata); tree clean, `sourceCommit` = `f30969f46e0fe3eac8892162e8cf4639fdfeb48d` recorded in all four artifacts, §9 and the E1/E2 register rows corrected, lingsante rationale qualified.
+
 **Verdict: APPROVE WITH CONDITIONS.** The original findings 1, 3, 5, 6, 7, 8 and 9 are substantively fixed; finding 2 is fixed in the paired tables but not in two §2 status rows; finding 4 (provenance) remains open. The original findings are retained below as the audit record.
 
 Verification performed on the corrected files:
