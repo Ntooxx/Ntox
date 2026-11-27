@@ -3,8 +3,8 @@
 **Date:** 2026-11-27
 **Branch:** `adaptive-runtime`
 **Baseline:** `dcf1cfefdf6add291f5aefe4f5c3c2eb8e21b29e` (tag `baseline-v0`)
-**Live runs:** `e1e2-2026-11-27T10-30-44-399Z` (confirmatory design), `e1e2-2026-11-27T10-49-10-118Z` (six-model screening), `paired-sealed-2026-11-27T11-18-23-675Z` (paired sealed baseline), `e5-physiology-2026-11-27T11-25-06-762Z`, `e7-branching-2026-11-27T11-30-59-211Z`
-**Status:** Engineering phases 0–6 are implemented. E1, E2, E5 and E7 have live paired runs; all are null at the pre-registered threshold, and the E7 treatment was degenerate. E3, E4, E6 and E8 remain unevaluated. No capability claim is made.
+**Live runs:** `e1e2-2026-11-27T10-30-44-399Z` (confirmatory design), `e1e2-2026-11-27T10-49-10-118Z` (six-model screening), `paired-sealed-2026-11-27T11-18-23-675Z` (paired sealed baseline), `e5-physiology-2026-11-27T11-25-06-762Z`, `e7-branching-2026-11-27T11-30-59-211Z`, `e7-branching-v8-2026-11-27T11-50-36-527Z` (invalid, unscored)
+**Status:** Engineering phases 0–6 are implemented. E1, E2 and E5 have live paired null results. E7 has one degenerate-treatment null and one pre-scoring-invalid rerun; it has **no valid paired result**. E3, E4, E6 and E8 remain unevaluated. No capability claim is made.
 
 This document is bound by §1 of `road-to-adaptive-runtime.md`. No relative-percentage improvement, unpaired significance claim, generalisation, capability label or "state of the art" claim appears below.
 
@@ -27,7 +27,8 @@ This document is bound by §1 of `road-to-adaptive-runtime.md`. No relative-perc
 | Paired sealed baseline | `paired-sealed-2026-11-27T11-18-23-675Z`, `results/<run>/paired-sealed-report.json` | v5 pre-registration, 4 fresh freezes before any call, one score each, 32 API calls | both paired comparisons null; USD 0.00185266; 0 infra failures |
 | E5 live physiology | `e5-physiology-2026-11-27T11-25-06-762Z`, `results/<run>/e5-report.json` | v6 pre-registration, 6 freezes before any call, one score each, 48 answer tasks | all four contrasts null; USD 0.00341801; retry correction disclosed |
 | E7 live branching | `e7-branching-2026-11-27T11-30-59-211Z`, `results/<run>/e7-report.json` | v7 pre-registration, 4 freezes before any call, one score each, 64 world imaginations | both contrasts null but treatment degenerate; USD 0.00616972 |
-| Result reviews | `reviews/e1e2-run-senior-review.md`, `reviews/six-model-screening-review.md`, `reviews/lingsante-sealed-review.md`, `reviews/paired-sealed-senior-review.md`, `reviews/e5-physiology-senior-review.md`, `reviews/e7-branching-senior-review.md` | senior-engineering review skill, operator-delegated | approve null/observation reporting with conditions; reject any capability claim |
+| E7 v8 rerun | `e7-branching-v8-2026-11-27T11-50-36-527Z`, `results/<run>/e8-invalid-report.json` | v8 pre-registration with V1/V2 gates; 4 freezes before calls; **no score requested** | invalid: 32/64 world estimates unparseable (all lingsante); USD 0.00455722 |
+| Result reviews | `reviews/e1e2-run-senior-review.md`, `reviews/six-model-screening-review.md`, `reviews/lingsante-sealed-review.md`, `reviews/paired-sealed-senior-review.md`, `reviews/e5-physiology-senior-review.md`, `reviews/e7-branching-senior-review.md`, `reviews/e7-v8-invalid-run-review.md` | senior-engineering review skill, operator-delegated | approve null/observation/invalidity reporting with conditions; reject any capability claim |
 
 No evolved candidate was promoted. No cross-runtime arm was run: no DSH/Kilo CLI binaries were available.
 
@@ -44,7 +45,7 @@ No evolved candidate was promoted. No cross-runtime arm was run: no DSH/Kilo CLI
 | E4 | Not run | No DSH/Kilo binaries; no transfer claim |
 | E5 | **Run** | Null. lingsante 4/8 → 5/8 for both treatment contrasts (z = 1.0, CI [0, 0.375]); deepseek 6/8 → 6/8 (z = 0) |
 | E6 | Not run | No independent judge ranking; no fidelity number |
-| E7 | **Run, degenerate treatment** | Null but uninformative about branch selection: K=3 selected `direct` on all 16 tasks, so it applied the same procedure as K=1 |
+| E7 | **No valid result** | v7: null with degenerate treatment. v8 rerun: invalid before scoring (32/64 world estimates unparseable). No paired result supports any branching claim |
 | E8 | Unit-level only | All promotion attempts in tests; no live promotion |
 
 ### Absolute selection results (72 trials per cell)
@@ -108,6 +109,8 @@ Run `e7-branching-2026-11-27T11-30-59-211Z`, pre-registered in `preregistration-
 
 USD 0.00616972 across 64 world imaginations and 16 answer tasks. **The treatment was degenerate:** all 32 lingsante world-model estimates were unparseable and fell back to 0.5/0.5, so the three candidates tied and `planBranching` chose `direct` by its declared tie-break; deepseek's parsed estimates also chose `direct` on all 8 K=3 tasks. K=3 therefore applied the same procedure as K=1 on every task. The null compares extra world-model calls, **not** branch-based procedure selection. E7 is reported as "run with a degenerate treatment", not as a test that found branching neutral. Equal budget held only in harness accounting; K=3 made 48 extra API calls. Sixty-four world-call and nine answer-call retries followed empty responses and were charged.
 
+**V8 rerun (invalid, unscored).** Run `e7-branching-v8-2026-11-27T11-50-36-527Z`, pre-registered in `preregistration-v8-e7-rerun.md`, tightened the world-model output to `progress,risk` and added two gates checked before scoring. All four freezes were written before calls. V1 failed: 32 of 64 world estimates were unparseable, all on lingsante, whose responses were empty even after three attempts. V2 also failed for lingsante (0/8 differentiated tasks); deepseek passed V2 (5/8) and selected non-default procedures on some tasks. **No sealed score was requested**, so there is no paired result from this run. USD 0.00455722 was spent and fully logged. A future run must pre-register a replacement second model before treatment, not choose one after seeing this failure.
+
 ---
 
 ## Six-model screening (one seed, 24 trials per cell)
@@ -155,7 +158,8 @@ This was a single sealed score when written, and the model was selected on a scr
 | Paired sealed baseline cost | USD 0.00185266 (v5, 32 calls), with prompt/completion token split per call |
 | E5 cost | USD 0.00341801 (v6, 66 model-call events for 48 answer tasks; 18 retries) |
 | E7 cost | USD 0.00616972 (v7, 64 world imaginations + 16 answer tasks; 73 retries) |
-| Tracked spend | ≈ USD 0.0407 before v5; ≈ USD 0.0522 including v5–v7 |
+| E7 v8 invalid-run cost | USD 0.00455722 (no sealed score requested; full call ledger retained) |
+| Tracked spend | ≈ USD 0.0407 before v5; ≈ USD 0.0568 including v5–v8 |
 | Wall time | recorded in `results/<run>/run-e1e2-full.log`, `results/<run>/run-six-models.log` and `results/paired-sealed-run.log` |
 | Latency | not analysed as an outcome |
 | Memory store size / retry loops | not part of E1/E2; E5 not run |
@@ -177,6 +181,7 @@ Filler matched the 32-whitespace-token cognitive context by estimate; total API 
 | Paired sealed review approved observation reporting with conditions | `reviews/paired-sealed-senior-review.md` | delegated agent review, not independent human; four-freeze design and token imbalance disclosed |
 | E5 contrasts are null | run `e5-physiology-2026-11-27T11-25-06-762Z`, v6 pre-registration | 6 freezes before calls; one score each; retry correction disclosed; harness compute only context-matched |
 | E7 contrasts are null but treatment degenerate | run `e7-branching-2026-11-27T11-30-59-211Z`, v7 pre-registration | K=3 chose `direct` on all 16 tasks; no branch-selection claim; parse fallbacks and retries disclosed |
+| E7 v8 rerun is invalid and unscored | run `e7-branching-v8-2026-11-27T11-50-36-527Z`, v8 pre-registration | V1/V2 gates evaluated before scoring; 32/64 unparseable; no sealed score; no result |
 | E5/E7 reviews approved observation reporting with conditions | `reviews/e5-physiology-senior-review.md`, `reviews/e7-branching-senior-review.md` | delegated agent reviews; E7 explicitly rejected as evidence about branching value |
 
 **No capability claim is made** for cognition, memory, harness evolution, branching or cross-runtime transfer.
@@ -193,7 +198,7 @@ Filler matched the 32-whitespace-token cognitive context by estimate; total API 
 | Seeds / attempts? | 3 seeds, 3 attempts per task in E1/E2; K=1 in sealed runs. Empty-response retries in v6/v7 are disclosed in their ledgers |
 | Activation beacon on credited trials? | No credited trials in any run; gate exists in code |
 | Verifier artifact explanation? | No gain reported; two tasks failed in both arms in the original E1/E2 run |
-| Ablations? | E5 and E7 now run (E7 degenerate); E3 and E8 remain unit-level only |
+| Ablations? | E5 run with null result; E7 has no valid result (v7 degenerate, v8 invalid/unscored); E3 and E8 remain unit-level only |
 | Second model / runtime? | Two models tested; no second runtime; G1 no |
 | Cost in tokens/latency/memory? | Tokens and USD reported for every run; latency not analysed; store size/retry loops recorded in E5 |
 | Negative result written down? | Yes: every pre-registered comparison to date failed the threshold |
@@ -203,7 +208,7 @@ Filler matched the 32-whitespace-token cognitive context by estimate; total API 
 
 ## 7. Open items
 
-1. E3 needs a live sealed paired run; E6 needs an independent judge. E7 needs a rerun with a world-model format that parses reliably and a pre-registered check that K=3 actually selects a non-default procedure before any result counts as a branching test.
+1. E3 needs a live sealed paired run; E6 needs an independent judge. E7 still has no valid paired result: v8 established that lingsante cannot emit the world-model format, so a new pre-registration must name two models that pass a pre-treatment format check, then apply the same V1/V2 gates before scoring.
 2. E4 needs a working second runtime. `runtime-availability-check.md` finds that CLIs are obtainable but blocked by a DSH v4 message-format incompatibility and a Kilo protocol with no real implementation; no transfer claim is possible until both are resolved and a paired 2×2 grid is run.
 3. The equal-compute control should be tightened so API token totals match exactly, not approximately.
 4. **Closed by v5:** a paired sealed baseline now exists for both 6/8 and 3/8. It is null (deepseek z = 0; lingsante z = −1.0), so the earlier counts remain observations rather than effects. The sealed README's separate determinism pilot (same answers scored twice under two freezes) is still open.
