@@ -15,10 +15,11 @@
 
 ## What It Does
 
-NTOX is a self-improving AI agent that runs locally. Unlike standard LLM tool loops, it maintains a **closed learning loop**: every turn predicts an outcome, observes what happened, credits the context used, and updates the next turn.
+NTOX is a cognitive CLI agent that runs locally — and **it learns from your corrections**. Tell it once that something is wrong. Later, when the same thing comes up in a differently phrased question, NTOX applies the correction instead of repeating the mistake. We measured it end to end: corrected NTOX instances got **4/4** new cases right where identical uncorrected instances got **0/4**, with the answer never present in the correction text. [Evidence](experiments/adaptive-runtime/correction-learning-summary.md).
 
 **Core capabilities:**
-- **Learns from experience** — corrections outrank conflicting facts, patterns compile into reusable skills
+- **Learns from corrections** — corrections outrank conflicting facts; a stored rule changes the answer on a new case, not just the next reply
+- **Closed learning loop** — every turn predicts an outcome, observes what happened, credits the context used, and updates the next turn
 - **Remembers everything** — persistent episodic memory with semantic search: remote embeddings when a provider is configured, local-hash fallback offline, every vector tagged with the embedding model that produced it
 - **Self-corrects** — detects shallow reasoning and retries with deeper analysis
 - **Writes its own skills** — after a struggling turn it saves a reusable skill to disk (rate-limited, duplicate-protected)
@@ -280,6 +281,8 @@ npm run bench:m5                # Full M5: identity, transfer, voice A/B
 - Necessity checks: **6/6 passed**
 - Longitudinal `off` vs `all`: Δ = +0.200, 95% CI [0.067, 0.350], **significant**
 - Mechanism: cross-session episodic retrieval
+
+**Correction learning (measured):** a stored user correction changed answers to later, differently phrased questions — 4/4 vs 0/4 in an end-to-end agent check, and paired z of +4.58 / +3.42 across eight rule scenarios on two cheap models with an equal-token control. It is in-context learning from persisted memory, not model training. Full record: [`experiments/adaptive-runtime/correction-learning-summary.md`](experiments/adaptive-runtime/correction-learning-summary.md).
 
 Full results: [HIGHLIGHTS.md](HIGHLIGHTS.md)
 
