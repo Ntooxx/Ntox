@@ -99,8 +99,12 @@ try {
     const results = [];
     try {
       for (const task of suite.tasks) {
-        const file = task.kind === "canonical-json" ? "answer.json" : "answer.txt";
-        const answer = join(resolve(answersDir), file);
+        // Per-task filenames allow one answer directory for the whole suite.
+        // Legacy single-task filenames remain accepted for the original protocol.
+        const extension = task.kind === "canonical-json" ? "json" : "txt";
+        const perTask = join(resolve(answersDir), `${task.id}.${extension}`);
+        const legacy = join(resolve(answersDir), extension === "json" ? "answer.json" : "answer.txt");
+        const answer = existsSync(perTask) ? perTask : legacy;
         const verdict = spawnSync(process.execPath, [VERIFIER, "--suite", SUITE, "--task", task.id, "--answer", answer], {
           cwd: work,
           encoding: "utf8",

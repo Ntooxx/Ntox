@@ -14,7 +14,7 @@
 | 07 | Curiosity | The engine of inquiry | 9.5/10 |
 | 08 | Memory | Knowledge management | 9/10 |
 
-### Research (6 skills)
+### Research (7 skills)
 | # | Skill | Purpose | Importance |
 |---|-------|---------|------------|
 | 09 | Research Engine | Systematic investigation | 10/10 |
@@ -23,6 +23,7 @@
 | 12 | Peer Review | Adversarial quality control | 9.5/10 |
 | 13 | Experimental Design | Designing valid experiments | 9.5/10 |
 | 14 | Verification | Confirming conclusions | 9.5/10 |
+| 46 | Senior Engineering Review | Stopping unsafe or unearned claims | 10/10 |
 
 ### Mathematics (5 skills)
 | # | Skill | Purpose | Importance |

@@ -1,6 +1,6 @@
 # Sealed suite — protocol and provenance
 
-**Status:** defined, agent-drafted, **awaiting human review**. No freeze is possible until `suite.reviewedBy` is set in the external store (see below). No treatment run may use this suite until then.
+**Status:** defined, agent-drafted, **reviewed under explicit operator delegation** (`../reviews/sealed-suite-senior-review.md`). `suite.reviewedBy` is set; the review is not an independent human review. A sealed determinism pilot is still required before any claim.
 
 ## Why the data is not in this repository
 
@@ -32,7 +32,7 @@ Only this README and `score.mjs` are in the repo. Neither contains prompts, inpu
 ## Hash pins (verify before every freeze)
 
 ```
-suite.json  sha256 a224a4b992a2f262b86b4e69dea33922e9188c748242b09c424b897410c25db2
+suite.json  sha256 6ff8d51c145c4ddd8c8701892725c881e9f147209e29b12ed0ed3a10ba414d01
 verify.mjs  sha256 2dd63bc4ae10be8035c7a35025aa07ba2af8b779e69c51fcda07789cde56370c
 ```
 
@@ -66,5 +66,5 @@ A second `score` for the same freeze is refused. `freeze` refuses if a freeze al
 - [x] Expected answers recomputed, never stored in the suite file.
 - [x] Access and refusals logged.
 - [x] Hash pins enforced at score time.
-- [ ] Human review of task content and `reviewedBy` set — **open**.
+- [x] Review of task content and `reviewedBy` set — delegated senior-engineering review, `../reviews/sealed-suite-senior-review.md`.
 - [ ] Determinism pilot scored twice with the same answers — **open** (first treatment run).
