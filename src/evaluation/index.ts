@@ -121,3 +121,15 @@ export { assertSelectionSafe, DEFAULT_SEALED_DIR, readSealedState } from "./seal
 export type { SealedGateState } from "./sealed-gate.js";
 export { attributionFidelity, counterfactualAttribution, outcomeFromEvents } from "./attribution.js";
 export type { AttributionResult, FidelityResult } from "./attribution.js";
+export { ALL_PHYSIOLOGY_ARMS, estimateTokens, runPhysiologyArms } from "./memory-physiology.js";
+export type {
+  AccuracyPoint,
+  ArmOptions,
+  PhysiologyArm,
+  PhysiologyArmResult,
+  PhysiologyReport,
+  PhysiologyTask,
+  PhysiologyTaskRunner,
+  RetrievalContext,
+  TaskRunResult,
+} from "./memory-physiology.js";
