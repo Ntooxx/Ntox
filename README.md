@@ -15,7 +15,9 @@
 
 ## What It Does
 
-NTOX is a cognitive CLI agent that runs locally — and **it learns from your corrections**. Tell it once that something is wrong. Later, when the same thing comes up in a differently phrased question, NTOX applies the correction instead of repeating the mistake. We measured it end to end: corrected NTOX instances got **4/4** new cases right where identical uncorrected instances got **0/4**, with the answer never present in the correction text. [Evidence](experiments/adaptive-runtime/correction-learning-summary.md).
+**NTOX learns from your corrections. Most agents just remember the conversation.**
+
+Tell it once. It applies it next time — even when you ask differently. NTOX is the cognitive agent that actually uses what you teach it. It runs locally, with persistent memory, skills and a closed learning loop. [How we measured correction learning](experiments/adaptive-runtime/correction-learning-summary.md).
 
 **Core capabilities:**
 - **Learns from corrections** — corrections outrank conflicting facts; a stored rule changes the answer on a new case, not just the next reply
