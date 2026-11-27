@@ -1,0 +1,498 @@
+{
+  "runId": "e6-judge-2026-11-27T13-28-28-313Z",
+  "codeCommit": "d0d66f6e1da69a62657e0398f5795717c731938f",
+  "decisionsFile": "preregistration-v11-e6-judge.md",
+  "judgeModel": "openai/gpt-4o-mini",
+  "judgeIdentity": "model-judge under explicit operator delegation; not an independent human",
+  "sealedAccess": 0,
+  "cases": [
+    {
+      "runId": "e6-trace-1",
+      "outcome": 1,
+      "pattern": [
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "eventCount": 7,
+      "ablations": [
+        {
+          "stepIndex": 1,
+          "toolName": "strategy",
+          "available": true,
+          "delta": 0
+        },
+        {
+          "stepIndex": 2,
+          "toolName": "memory",
+          "available": true,
+          "delta": 0
+        },
+        {
+          "stepIndex": 3,
+          "toolName": "theories",
+          "available": true,
+          "delta": 0
+        },
+        {
+          "stepIndex": 4,
+          "toolName": "mistakes",
+          "available": true,
+          "delta": 0
+        },
+        {
+          "stepIndex": 5,
+          "toolName": "procedures",
+          "available": true,
+          "delta": 0
+        }
+      ],
+      "ablationRanking": [
+        "strategy",
+        "memory",
+        "theories",
+        "mistakes",
+        "procedures"
+      ],
+      "judgeRanking": [],
+      "judgeRawText": "- strategy\n- memory\n- theories\n- mistakes\n- procedures",
+      "infraFailure": false,
+      "fidelity": {
+        "judge": {
+          "rankCorrelation": 0,
+          "top1Agreement": false,
+          "commonItems": 0,
+          "available": false,
+          "reason": "fewer than two common items"
+        },
+        "random": {
+          "rankCorrelation": -0.3,
+          "top1Agreement": false,
+          "commonItems": 5,
+          "available": true,
+          "reason": "Spearman rank correlation against an independent judge"
+        },
+        "heuristic": {
+          "rankCorrelation": 1,
+          "top1Agreement": true,
+          "commonItems": 5,
+          "available": true,
+          "reason": "Spearman rank correlation against an independent judge"
+        }
+      }
+    },
+    {
+      "runId": "e6-trace-2",
+      "outcome": 0.8,
+      "pattern": [
+        0,
+        1,
+        1,
+        1,
+        1
+      ],
+      "eventCount": 7,
+      "ablations": [
+        {
+          "stepIndex": 1,
+          "toolName": "strategy",
+          "available": true,
+          "delta": -0.19999999999999996
+        },
+        {
+          "stepIndex": 2,
+          "toolName": "memory",
+          "available": true,
+          "delta": 0.050000000000000044
+        },
+        {
+          "stepIndex": 3,
+          "toolName": "theories",
+          "available": true,
+          "delta": 0.050000000000000044
+        },
+        {
+          "stepIndex": 4,
+          "toolName": "mistakes",
+          "available": true,
+          "delta": 0.050000000000000044
+        },
+        {
+          "stepIndex": 5,
+          "toolName": "procedures",
+          "available": true,
+          "delta": 0.050000000000000044
+        }
+      ],
+      "ablationRanking": [
+        "memory",
+        "theories",
+        "mistakes",
+        "procedures",
+        "strategy"
+      ],
+      "judgeRanking": [
+        "memory",
+        "theories",
+        "mistakes",
+        "procedures",
+        "strategy"
+      ],
+      "judgeRawText": "memory  \ntheories  \nmistakes  \nprocedures  \nstrategy  ",
+      "infraFailure": false,
+      "fidelity": {
+        "judge": {
+          "rankCorrelation": 1,
+          "top1Agreement": true,
+          "commonItems": 5,
+          "available": true,
+          "reason": "Spearman rank correlation against an independent judge"
+        },
+        "random": {
+          "rankCorrelation": 0.7,
+          "top1Agreement": false,
+          "commonItems": 5,
+          "available": true,
+          "reason": "Spearman rank correlation against an independent judge"
+        },
+        "heuristic": {
+          "rankCorrelation": 0,
+          "top1Agreement": false,
+          "commonItems": 5,
+          "available": true,
+          "reason": "Spearman rank correlation against an independent judge"
+        }
+      }
+    },
+    {
+      "runId": "e6-trace-3",
+      "outcome": 0.8,
+      "pattern": [
+        1,
+        0,
+        1,
+        1,
+        1
+      ],
+      "eventCount": 7,
+      "ablations": [
+        {
+          "stepIndex": 1,
+          "toolName": "strategy",
+          "available": true,
+          "delta": 0.050000000000000044
+        },
+        {
+          "stepIndex": 2,
+          "toolName": "memory",
+          "available": true,
+          "delta": -0.19999999999999996
+        },
+        {
+          "stepIndex": 3,
+          "toolName": "theories",
+          "available": true,
+          "delta": 0.050000000000000044
+        },
+        {
+          "stepIndex": 4,
+          "toolName": "mistakes",
+          "available": true,
+          "delta": 0.050000000000000044
+        },
+        {
+          "stepIndex": 5,
+          "toolName": "procedures",
+          "available": true,
+          "delta": 0.050000000000000044
+        }
+      ],
+      "ablationRanking": [
+        "strategy",
+        "theories",
+        "mistakes",
+        "procedures",
+        "memory"
+      ],
+      "judgeRanking": [],
+      "judgeRawText": "- strategy\n- theories\n- mistakes\n- procedures\n- memory",
+      "infraFailure": false,
+      "fidelity": {
+        "judge": {
+          "rankCorrelation": 0,
+          "top1Agreement": false,
+          "commonItems": 0,
+          "available": false,
+          "reason": "fewer than two common items"
+        },
+        "random": {
+          "rankCorrelation": -0.5,
+          "top1Agreement": false,
+          "commonItems": 5,
+          "available": true,
+          "reason": "Spearman rank correlation against an independent judge"
+        },
+        "heuristic": {
+          "rankCorrelation": 0.4,
+          "top1Agreement": true,
+          "commonItems": 5,
+          "available": true,
+          "reason": "Spearman rank correlation against an independent judge"
+        }
+      }
+    },
+    {
+      "runId": "e6-trace-4",
+      "outcome": 0.8,
+      "pattern": [
+        1,
+        1,
+        0,
+        1,
+        1
+      ],
+      "eventCount": 7,
+      "ablations": [
+        {
+          "stepIndex": 1,
+          "toolName": "strategy",
+          "available": true,
+          "delta": 0.050000000000000044
+        },
+        {
+          "stepIndex": 2,
+          "toolName": "memory",
+          "available": true,
+          "delta": 0.050000000000000044
+        },
+        {
+          "stepIndex": 3,
+          "toolName": "theories",
+          "available": true,
+          "delta": -0.19999999999999996
+        },
+        {
+          "stepIndex": 4,
+          "toolName": "mistakes",
+          "available": true,
+          "delta": 0.050000000000000044
+        },
+        {
+          "stepIndex": 5,
+          "toolName": "procedures",
+          "available": true,
+          "delta": 0.050000000000000044
+        }
+      ],
+      "ablationRanking": [
+        "strategy",
+        "memory",
+        "mistakes",
+        "procedures",
+        "theories"
+      ],
+      "judgeRanking": [],
+      "judgeRawText": "1. strategy\n2. memory\n3. mistakes\n4. procedures\n5. theories",
+      "infraFailure": false,
+      "fidelity": {
+        "judge": {
+          "rankCorrelation": 0,
+          "top1Agreement": false,
+          "commonItems": 0,
+          "available": false,
+          "reason": "fewer than two common items"
+        },
+        "random": {
+          "rankCorrelation": -0.2,
+          "top1Agreement": false,
+          "commonItems": 5,
+          "available": true,
+          "reason": "Spearman rank correlation against an independent judge"
+        },
+        "heuristic": {
+          "rankCorrelation": 0.7,
+          "top1Agreement": true,
+          "commonItems": 5,
+          "available": true,
+          "reason": "Spearman rank correlation against an independent judge"
+        }
+      }
+    },
+    {
+      "runId": "e6-trace-5",
+      "outcome": 0.8,
+      "pattern": [
+        1,
+        1,
+        1,
+        0,
+        1
+      ],
+      "eventCount": 7,
+      "ablations": [
+        {
+          "stepIndex": 1,
+          "toolName": "strategy",
+          "available": true,
+          "delta": 0.050000000000000044
+        },
+        {
+          "stepIndex": 2,
+          "toolName": "memory",
+          "available": true,
+          "delta": 0.050000000000000044
+        },
+        {
+          "stepIndex": 3,
+          "toolName": "theories",
+          "available": true,
+          "delta": 0.050000000000000044
+        },
+        {
+          "stepIndex": 4,
+          "toolName": "mistakes",
+          "available": true,
+          "delta": -0.19999999999999996
+        },
+        {
+          "stepIndex": 5,
+          "toolName": "procedures",
+          "available": true,
+          "delta": 0.050000000000000044
+        }
+      ],
+      "ablationRanking": [
+        "strategy",
+        "memory",
+        "theories",
+        "procedures",
+        "mistakes"
+      ],
+      "judgeRanking": [],
+      "judgeRawText": "1. strategy\n2. memory\n3. theories\n4. procedures\n5. mistakes",
+      "infraFailure": false,
+      "fidelity": {
+        "judge": {
+          "rankCorrelation": 0,
+          "top1Agreement": false,
+          "commonItems": 0,
+          "available": false,
+          "reason": "fewer than two common items"
+        },
+        "random": {
+          "rankCorrelation": -0.6,
+          "top1Agreement": false,
+          "commonItems": 5,
+          "available": true,
+          "reason": "Spearman rank correlation against an independent judge"
+        },
+        "heuristic": {
+          "rankCorrelation": 0.9,
+          "top1Agreement": true,
+          "commonItems": 5,
+          "available": true,
+          "reason": "Spearman rank correlation against an independent judge"
+        }
+      }
+    },
+    {
+      "runId": "e6-trace-6",
+      "outcome": 0.8,
+      "pattern": [
+        1,
+        1,
+        1,
+        1,
+        0
+      ],
+      "eventCount": 7,
+      "ablations": [
+        {
+          "stepIndex": 1,
+          "toolName": "strategy",
+          "available": true,
+          "delta": 0.050000000000000044
+        },
+        {
+          "stepIndex": 2,
+          "toolName": "memory",
+          "available": true,
+          "delta": 0.050000000000000044
+        },
+        {
+          "stepIndex": 3,
+          "toolName": "theories",
+          "available": true,
+          "delta": 0.050000000000000044
+        },
+        {
+          "stepIndex": 4,
+          "toolName": "mistakes",
+          "available": true,
+          "delta": 0.050000000000000044
+        },
+        {
+          "stepIndex": 5,
+          "toolName": "procedures",
+          "available": true,
+          "delta": -0.19999999999999996
+        }
+      ],
+      "ablationRanking": [
+        "strategy",
+        "memory",
+        "theories",
+        "mistakes",
+        "procedures"
+      ],
+      "judgeRanking": [],
+      "judgeRawText": "1. strategy\n2. memory\n3. theories\n4. mistakes\n5. procedures",
+      "infraFailure": false,
+      "fidelity": {
+        "judge": {
+          "rankCorrelation": 0,
+          "top1Agreement": false,
+          "commonItems": 0,
+          "available": false,
+          "reason": "fewer than two common items"
+        },
+        "random": {
+          "rankCorrelation": -0.3,
+          "top1Agreement": false,
+          "commonItems": 5,
+          "available": true,
+          "reason": "Spearman rank correlation against an independent judge"
+        },
+        "heuristic": {
+          "rankCorrelation": 1,
+          "top1Agreement": true,
+          "commonItems": 5,
+          "available": true,
+          "reason": "Spearman rank correlation against an independent judge"
+        }
+      }
+    }
+  ],
+  "aggregate": {
+    "usableTraces": 1,
+    "judgeMeanCorrelation": 1,
+    "randomMeanCorrelation": 0.7,
+    "heuristicMeanCorrelation": 0,
+    "judgeTop1": 1,
+    "randomTop1": 0,
+    "heuristicTop1": 0
+  },
+  "valid": false,
+  "decision": "INVALID: fewer than 4 of 6 traces yielded usable judge fidelity; no fidelity statement",
+  "costUsd": 0.0001407,
+  "limitations": [
+    "Traces are locally generated with synthetic success/failure patterns, not live model behaviour",
+    "Judge is a model under operator delegation, not an independent human",
+    "Ablation is on recorded traces; no tool is re-executed",
+    "Outcome is tool-success fraction, not task pass rate; six traces is a small sample",
+    "Model-judge rankings can reflect priors about tool names rather than trace evidence",
+    "No cross-runtime result"
+  ]
+}
