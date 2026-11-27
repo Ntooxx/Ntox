@@ -86,3 +86,13 @@ export type {
   ToolCallRecord,
 } from "./types.js";
 export { hashText, estimateTokens, clamp } from "./util.js";
+export { DualBranchMemory, planBranching } from "./predictive-branching.js";
+export type {
+  BranchExperience,
+  BranchPlan,
+  BranchScore,
+  BranchingOptions,
+  CandidateAction,
+  ImaginedOutcome,
+  WorldModelPort,
+} from "./predictive-branching.js";

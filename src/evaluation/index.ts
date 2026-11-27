@@ -133,3 +133,12 @@ export type {
   RetrievalContext,
   TaskRunResult,
 } from "./memory-physiology.js";
+export { runPredictiveBranchingStudy } from "./predictive-branching.js";
+export type {
+  BranchingArm,
+  BranchingRunResult,
+  BranchingRunner,
+  BranchingStudyOptions,
+  BranchingStudyReport,
+  BranchingTask,
+} from "./predictive-branching.js";
