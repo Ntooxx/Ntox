@@ -9,6 +9,7 @@ import type { NtoxAliveBridge } from "../../alive/ntox.js";
 import type { AlivePulse } from "../../alive/engine.js";
 import type { ResponseMode } from "../../meta/response-mode.js";
 import type { AgentCallbacks, AgentConfig } from "../agent.js";
+import type { RoutingDecision } from "../../evaluation/routing.js";
 
 export interface TurnRuntime {
   mindTurn: MindTurnHandle | null;
@@ -54,6 +55,8 @@ export type TurnContext = {
   cognitiveLayer: NtoxCognitiveLayer;
   findLastAssistantMessage: () => string | null;
   resolveSearchContext: (input: string) => Promise<string>;
+  routing?: RoutingDecision;
+  systemPromptOverride?: string;
   strategyPrompt: string;
   wasCorrection: boolean;
   mentalModelContext: string;
@@ -63,6 +66,8 @@ export type TurnContext = {
   theoryContext: string;
   recoveryContext: string;
   procedureContext: string;
+  playbookContext: string;
+  confirmCognitivePrompt?: (prompt: string) => void;
   searchContext: string;
   queryEmbedding: number[] | null;
   embeddingModel: string | undefined;
@@ -81,6 +86,7 @@ export type TurnContext = {
   planContext: string;
   narrativeContext: string;
   skillContext: string;
+  activeSkillTools?: string[];
   libraryFrameworkContext: string;
   aliveContext: string;
 };

@@ -109,6 +109,7 @@ function scheduleSkillProposal(
       userInput: trace.userInput,
       response: fullResponse,
       toolCalls: trace.toolCalls,
+      ...(cfg.compactRuntimeEnabled ? { responseExcerptMax: 1500 } : {}),
     });
     if (!candidate) return;
     if (cfg.skillRegistry) {

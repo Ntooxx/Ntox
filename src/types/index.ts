@@ -97,7 +97,16 @@ export interface StreamChunk {
   toolCalls?: ToolCall[];
 }
 
-export interface NtoxConfig {
+export interface TokenOptimizationFlags {
+  compactRuntimeEnabled?: boolean;
+  promptCacheEnabled?: boolean;
+  scopedToolsEnabled?: boolean;
+  modularPromptEnabled?: boolean;
+  toolCompactionEnabled?: boolean;
+  autoDebateEnabled?: boolean;
+}
+
+export interface NtoxConfig extends TokenOptimizationFlags {
   schemaVersion?: number;
   apiKey: string;
   model: string;
@@ -129,6 +138,8 @@ export interface NtoxConfig {
   /** Phase 3 experimental: verified procedural memory (procedure store + applicability
    *  checking + reuse). Disabled by default; additive to episodic memory, never replacing it. */
   proceduralMemoryEnabled: boolean;
+  routingMode?: "legacy" | "auto" | "direct" | "grounded" | "agentic";
+  directSystemPrompt?: string;
   systemContextBudget: number;
   contextCompilerEnabled: boolean;
   predictionLlmEnabled: boolean;
@@ -435,12 +446,14 @@ export interface AgentToolTrace {
 }
 
 export interface ContextBudgetLedger {
+  sections?: { name: string; estimatedTokens: number; included: boolean }[];
   system: number;
   strategy: number;
   cognition: number;
   memory: number;
   theory: number;
   mistakes: number;
+  playbook?: number;
   user: number;
   plan: number;
   narrative: number;
@@ -461,6 +474,7 @@ export interface AgentTurnTrace {
   userInput: string;
   responseMode?: string;
   strategy?: QueryType;
+  routing?: { mode: string; route: string; confidence: number };
   memoryRecallCount: number;
   searchUsed: boolean;
   cognitiveSummary?: string;
@@ -473,6 +487,14 @@ export interface AgentTurnTrace {
   checkpointIds: string[];
   contextBudget?: ContextBudgetLedger;
   droppedContextSections?: string[];
+  tokenUsage?: {
+    llmCalls: number;
+    inputTokens: number;
+    outputTokens: number;
+    cachedTokens: number;
+    costUsd: number;
+    toolSchemaTokens?: number;
+  };
   theoryReason?: string;
   debateSkipped?: string;
   modelCritique?: { gaps: number; retried: boolean };

@@ -40,4 +40,17 @@ describe("assembleBudgetedSystemPrompt (fallback)", () => {
     expect(result.included).toContain("a");
     expect(result.dropped).toContain("b");
   });
+
+  it("places static and session sections before volatile sections when cacheStableOrder is enabled", () => {
+    const sections = [
+      { name: "mode", text: "\n\nMODE", priority: 100, cacheTier: "volatile" as const },
+      { name: "trust", text: "\n\nTRUST", priority: 90, cacheTier: "static" as const },
+      { name: "user", text: "\n\nUSER", priority: 20, cacheTier: "session" as const },
+    ];
+    const result = assembleBudgetedSystemPrompt("BASE", sections, 2000, {
+      cacheStableOrder: true,
+      insertCacheBreakpoint: true,
+    });
+    expect(result.prompt).toContain("BASE\n\nTRUST\n\nUSER\n<!-- NTOX_CACHE_BREAK -->\nMODE");
+  });
 });

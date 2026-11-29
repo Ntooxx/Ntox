@@ -8,11 +8,14 @@ import type { TurnContext } from "./turn-types.js";
 
 export async function buildSkillContext(ctx: TurnContext): Promise<void> {
   const { cfg, callbacks, userInput, pendingContextRecords } = ctx;
+  const compact = cfg.compactRuntimeEnabled === true;
+  const modular = cfg.modularPromptEnabled ?? compact;
+  const isDirectModular = modular && ctx.routing?.route === "direct";
   // 6. Cognitive kernel (once, cached)
   callbacks.onPhase?.("reasoning");
   let cognitiveContext = "";
   ctx.lastCognitiveResult = null;
-  if (cfg.cognitiveKernel.isEnabled()) {
+  if (cfg.cognitiveKernel.isEnabled() && !isDirectModular) {
     ctx.lastCognitiveResult = cfg.cognitiveKernel.process(userInput);
     cognitiveContext = ctx.lastCognitiveResult.cognitiveContext;
     if (callbacks.onCognitive) {
@@ -39,7 +42,7 @@ export async function buildSkillContext(ctx: TurnContext): Promise<void> {
 
   // 7b. Narrative — session continuity
   let narrativeContext = "";
-  if (cfg.memoryEnabled) {
+  if (cfg.memoryEnabled && !isDirectModular) {
     const recentEpisodes = cfg.memory.getRecent(5);
     const profile = cfg.userModel.getProfile();
     const narrative = buildNarrative(recentEpisodes, profile);
@@ -49,33 +52,40 @@ export async function buildSkillContext(ctx: TurnContext): Promise<void> {
   // 8. Unified skill matching — registry + library triggers
   let skillMatches: SkillTriggerMatch[] = [];
   let skillContext = "";
+  let activeSkillTools: string[] | undefined;
   const libraryFrameworkContext = "";
+  const skillMaxChars = modular ? 2400 : undefined;
 
-  const regMatches = cfg.skillExecutor.findMatchingSkills(userInput);
-  skillMatches.push(...regMatches);
+  if (!isDirectModular) {
+    const regMatches = cfg.skillExecutor.findMatchingSkills(userInput);
+    skillMatches.push(...regMatches);
 
-  if (cfg.skillLibrary) {
-    const libTriggers = cfg.skillLibrary.findByTrigger(userInput);
-    for (const m of libTriggers) {
-      const def = cfg.skillLibrary.toSkillDefinition(m.skill);
-      def.prompt = cfg.skillLibrary.getContextForQuery(m.skill.name, userInput) ?? def.description;
-      skillMatches.push({ skill: def, confidence: m.confidence });
-    }
+    if (cfg.skillLibrary) {
+      const libTriggers = cfg.skillLibrary.findByTrigger(userInput);
+      for (const m of libTriggers) {
+        const def = cfg.skillLibrary.toSkillDefinition(m.skill);
+        def.prompt = cfg.skillLibrary.getContextForQuery(m.skill.name, userInput, skillMaxChars) ?? def.description;
+        skillMatches.push({ skill: def, confidence: m.confidence });
+      }
 
-    if (
-      cfg.skillSemanticMatchEnabled &&
-      ctx.queryEmbedding &&
-      (ctx.embeddingModel?.startsWith("remote:") || ctx.embeddingModel === LOCAL_MINILM_TAG)
-    ) {
-      try {
-        const semantic = await cfg.skillLibrary.findSemantic(ctx.queryEmbedding, ctx.embeddingModel, 5);
-        for (const match of semantic) {
-          const def = cfg.skillLibrary.toSkillDefinition(match.skill);
-          def.prompt = cfg.skillLibrary.getContextForQuery(match.skill.name, userInput) ?? def.description;
-          skillMatches.push({ skill: def, confidence: Math.min(0.95, 0.35 + match.similarity * 0.75) });
+      if (
+        cfg.skillSemanticMatchEnabled &&
+        ctx.queryEmbedding &&
+        (ctx.embeddingModel?.startsWith("remote:") || ctx.embeddingModel === LOCAL_MINILM_TAG)
+      ) {
+        try {
+          const semantic = await cfg.skillLibrary.findSemantic(ctx.queryEmbedding, ctx.embeddingModel, 5, {
+            cacheOnly: modular,
+          });
+          for (const match of semantic) {
+            const def = cfg.skillLibrary.toSkillDefinition(match.skill);
+            def.prompt =
+              cfg.skillLibrary.getContextForQuery(match.skill.name, userInput, skillMaxChars) ?? def.description;
+            skillMatches.push({ skill: def, confidence: Math.min(0.95, 0.35 + match.similarity * 0.75) });
+          }
+        } catch (error) {
+          console.error("[skill-semantic]", error);
         }
-      } catch (error) {
-        console.error("[skill-semantic]", error);
       }
     }
   }
@@ -93,6 +103,7 @@ export async function buildSkillContext(ctx: TurnContext): Promise<void> {
   if (skillMatches.length > 0) {
     const top = skillMatches[0];
     skillContext = `\n\n## Active Skill: ${top.skill.name}\n${top.skill.prompt}`;
+    if (top.skill.tools.length > 0) activeSkillTools = top.skill.tools;
     if (!top.skill.isExternal) {
       cfg.skillExecutor.incrementUsage(top.skill.name);
     }
@@ -124,6 +135,7 @@ export async function buildSkillContext(ctx: TurnContext): Promise<void> {
   ctx.planContext = planContext;
   ctx.narrativeContext = narrativeContext;
   ctx.skillContext = skillContext;
+  ctx.activeSkillTools = activeSkillTools;
   ctx.libraryFrameworkContext = libraryFrameworkContext;
   ctx.aliveContext = aliveContext;
 }

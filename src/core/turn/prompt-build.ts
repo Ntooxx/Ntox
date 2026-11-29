@@ -5,6 +5,7 @@ import { renderPromptMemoryItems } from "../../memory/episodic.js";
 import { renderTheoryItems } from "../../memory/theory-memory.js";
 import { hashText } from "../../mind/util.js";
 import { decideRouting } from "../../evaluation/routing.js";
+import { RESEARCH_QUESTION_PATTERN } from "./turn-helpers.js";
 import type { QueryType } from "../../types/index.js";
 import type { ContextKind } from "../../mind/types.js";
 import type { TurnContext } from "./turn-types.js";
@@ -16,13 +17,17 @@ export async function buildTurnPhase1to5(ctx: TurnContext): Promise<void> {
   if (ctx.currentTrace) {
     ctx.currentTrace.routing = { mode: routing.mode, route: routing.route, confidence: routing.confidence };
   }
+  const compact = cfg.compactRuntimeEnabled === true;
+  const modular = cfg.modularPromptEnabled ?? compact;
+  const isDirectModular = modular && routing.route === "direct";
+  const effectiveMemoryCount = modular ? Math.min(cfg.memoryRetrievalCount, 6) : cfg.memoryRetrievalCount;
   if (routing.suppressTools && cfg.directSystemPrompt) {
     ctx.systemPromptOverride = cfg.directSystemPrompt;
   }
   // 1. Strategy
   let queryType: QueryType = "general";
   let strategyPrompt = "";
-  if (cfg.strategyEnabled) {
+  if (cfg.strategyEnabled && !isDirectModular) {
     callbacks.onPhase?.("analyzing");
     queryType = classifyQuery(userInput);
     if (ctx.currentTrace) ctx.currentTrace.strategy = queryType;
@@ -54,7 +59,7 @@ export async function buildTurnPhase1to5(ctx: TurnContext): Promise<void> {
 
         const words = userInput.trim().split(/\s+/).length;
         const casual = responseMode === "simple-query" || responseMode === "emotional-moment" || words <= 3;
-        if (ctx.llmPredictor && !casual) {
+        if (ctx.llmPredictor && !casual && !compact && !isDirectModular) {
           try {
             const attempt = await ctx.llmPredictor.predict(userInput, queryType);
             handle.prediction = attempt.prediction;
@@ -142,6 +147,7 @@ export async function buildTurnPhase1to5(ctx: TurnContext): Promise<void> {
   let theoryContext = "";
   let recoveryContext = "";
   let procedureContext = "";
+  const playbookContext = "";
   const pendingContextRecords: {
     section: string;
     kind: ContextKind;
@@ -151,11 +157,12 @@ export async function buildTurnPhase1to5(ctx: TurnContext): Promise<void> {
   }[] = [];
 
   const embedPromise =
-    cfg.memoryEnabled && !routing.suppressCognitiveSections
+    cfg.memoryEnabled && !routing.suppressCognitiveSections && !isDirectModular
       ? cfg.llm.embedWithMeta(userInput).catch(() => null)
       : Promise.resolve(null);
 
-  const searchPromise = routing.suppressSearch ? Promise.resolve("") : ctx.resolveSearchContext(userInput);
+  const skipPreSearch = routing.suppressSearch || (modular && !RESEARCH_QUESTION_PATTERN.test(userInput));
+  const searchPromise = skipPreSearch ? Promise.resolve("") : ctx.resolveSearchContext(userInput);
   const [searchCtx, embedMeta] = await Promise.all([searchPromise, embedPromise]);
   const searchContext = searchCtx;
   if (ctx.currentTrace) ctx.currentTrace.searchUsed = searchContext.length > 0;
@@ -196,12 +203,7 @@ export async function buildTurnPhase1to5(ctx: TurnContext): Promise<void> {
     if (!routing.suppressCognitiveSections && cfg.mistakesEnabled)
       mistakesContext = cfg.mistakes.buildMistakesContext(userInput);
     if (!routing.suppressCognitiveSections && cfg.memoryEnabled) {
-      memoryContext = cfg.memory.buildMemoryContext(
-        queryEmbedding,
-        cfg.memoryRetrievalCount,
-        embeddingModel,
-        userInput,
-      );
+      memoryContext = cfg.memory.buildMemoryContext(queryEmbedding, effectiveMemoryCount, embeddingModel, userInput);
     }
     if (!routing.suppressCognitiveSections && cfg.memoryEnabled && (cfg.theoryEnabled ?? true)) {
       theoryContext = ctx.theoryMemory.buildTheoryContext(userInput);
@@ -215,7 +217,7 @@ export async function buildTurnPhase1to5(ctx: TurnContext): Promise<void> {
       try {
         const memoryItems = cfg.memory.buildMemoryItems(
           queryEmbedding,
-          cfg.memoryRetrievalCount,
+          effectiveMemoryCount,
           embeddingModel,
           userInput,
         );
@@ -264,6 +266,15 @@ export async function buildTurnPhase1to5(ctx: TurnContext): Promise<void> {
         relevance: 0.7,
       });
     }
+    if (playbookContext) {
+      pendingContextRecords.push({
+        section: "playbook",
+        kind: "playbook" as ContextKind,
+        id: `playbook:${hashText(playbookContext)}`,
+        text: playbookContext,
+        relevance: 0.65,
+      });
+    }
     if (recoveryContext) {
       pendingContextRecords.push({
         section: "recovery",
@@ -283,6 +294,7 @@ export async function buildTurnPhase1to5(ctx: TurnContext): Promise<void> {
   ctx.theoryContext = theoryContext;
   ctx.recoveryContext = recoveryContext;
   ctx.procedureContext = procedureContext;
+  ctx.playbookContext = playbookContext;
   ctx.searchContext = searchContext;
   ctx.queryEmbedding = queryEmbedding;
   ctx.embeddingModel = embeddingModel;

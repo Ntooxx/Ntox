@@ -219,6 +219,7 @@ export function createAgentConfig(
   sessionId: string,
   overrides: Partial<AgentConfig> = {},
 ): AgentConfig {
+  const compact = config.compactRuntimeEnabled === true;
   return {
     llm: infra.llm,
     tools: infra.tools,
@@ -259,6 +260,14 @@ export function createAgentConfig(
     skillRegistry: infra.skillRegistry,
     procedureStore: config.proceduralMemoryEnabled ? new ProcedureStore() : undefined,
     proceduralMemoryEnabled: config.proceduralMemoryEnabled,
+    routingMode: config.routingMode,
+    directSystemPrompt: config.directSystemPrompt,
+    compactRuntimeEnabled: compact,
+    promptCacheEnabled: config.promptCacheEnabled ?? compact,
+    scopedToolsEnabled: config.scopedToolsEnabled ?? compact,
+    modularPromptEnabled: config.modularPromptEnabled ?? compact,
+    toolCompactionEnabled: config.toolCompactionEnabled ?? compact,
+    autoDebateEnabled: config.autoDebateEnabled,
     maxContextMessages: 120,
     contextTokenBudget: 300_000,
     ...overrides,

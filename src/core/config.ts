@@ -29,6 +29,7 @@ import {
   stripSecrets,
 } from "./credentials.js";
 import { registerSecrets } from "./redact.js";
+import { DEFAULT_DIRECT_SYSTEM_PROMPT, isRoutingMode } from "../evaluation/routing.js";
 
 export {
   COGNITION_DIR,
@@ -88,6 +89,14 @@ const ConfigSchema = z.object({
   localSemanticEnabled: z.boolean(),
   /** Phase 3 experimental: verified procedural memory. Production default disabled. */
   proceduralMemoryEnabled: z.boolean(),
+  routingMode: z.enum(["legacy", "auto", "direct", "grounded", "agentic"]).optional(),
+  directSystemPrompt: z.string().optional(),
+  compactRuntimeEnabled: z.boolean().optional(),
+  promptCacheEnabled: z.boolean().optional(),
+  scopedToolsEnabled: z.boolean().optional(),
+  modularPromptEnabled: z.boolean().optional(),
+  toolCompactionEnabled: z.boolean().optional(),
+  autoDebateEnabled: z.boolean().optional(),
   systemContextBudget: z.number().int().min(200).max(20_000),
   contextCompilerEnabled: z.boolean(),
   predictionLlmEnabled: z.boolean(),
@@ -308,6 +317,8 @@ const DEFAULT_CONFIG: NtoxConfig = {
   localSemanticEnabled: true,
   // Phase 3 — Verified Procedural Memory: experimental, strictly off by default.
   proceduralMemoryEnabled: false,
+  routingMode: "legacy" as const,
+  directSystemPrompt: DEFAULT_DIRECT_SYSTEM_PROMPT,
   systemContextBudget: 20000,
   contextCompilerEnabled: true,
   predictionLlmEnabled: true,
@@ -468,7 +479,11 @@ export function normalizeConfig(config: NtoxConfig): NtoxConfig {
   const defaultProfileId = normalizedProfiles.some((p) => p.id === config.defaultProfileId)
     ? config.defaultProfileId
     : normalizedProfiles[0].id;
-  return { ...config, defaultProfileId, profiles: normalizedProfiles };
+  const routingMode =
+    typeof config.routingMode === "string" && isRoutingMode(config.routingMode)
+      ? config.routingMode
+      : DEFAULT_CONFIG.routingMode;
+  return { ...config, routingMode, defaultProfileId, profiles: normalizedProfiles };
 }
 
 export function saveConfig(config: NtoxConfig): void {

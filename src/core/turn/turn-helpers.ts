@@ -1,5 +1,14 @@
 import { loadPlan, type PlanTask } from "../../tools/plan.js";
-import type { AgentToolTrace, ToolCall } from "../../types/index.js";
+import type { AgentToolTrace, Message, ToolCall } from "../../types/index.js";
+
+export function isRestorableMessage(value: unknown): value is Message {
+  if (!value || typeof value !== "object") return false;
+  const message = value as Partial<Message>;
+  if (message.role !== "system" && message.role !== "user" && message.role !== "assistant" && message.role !== "tool") {
+    return false;
+  }
+  return typeof message.content === "string";
+}
 
 export const RESEARCH_QUESTION_PATTERN =
   /\b(novel(?:ty)?|original(?:ity)?|saturat(?:ed|ion)|prior work|related work|literature|state of the art|research gap|already (?:been )?done|has anyone|anyone (?:working|studying)|contribute to (?:ai|artificial intelligence) research|recent papers?)\b/i;
@@ -35,6 +44,18 @@ const ACTION_COMMITMENT_PATTERNS = [
 export function commitsToImmediateAction(text: string): boolean {
   if (!text || text.length > 2000) return false;
   return ACTION_COMMITMENT_PATTERNS.some((p) => p.test(text));
+}
+
+export function isCompleteAnswer(text: string): boolean {
+  const trimmed = text.trim();
+  if (!trimmed || commitsToImmediateAction(trimmed)) return false;
+  if (/^\[(TOOL LIMIT|REPEAT GUARD|EXPLAIN FAILURES|BUILD MODE|ACTION REQUIRED)/.test(trimmed)) return false;
+  const last = trimmed[trimmed.length - 1] ?? "";
+  return [".", "!", "?", "…", ":", ";", ")", "}", "]", ">", "`"].includes(last) || trimmed.endsWith("```");
+}
+
+export function allowsAgenticContinuation(route: string | undefined): boolean {
+  return route === undefined || route === "agentic";
 }
 
 export function unfinishedPlanTasks(sessionId: string): PlanTask[] {

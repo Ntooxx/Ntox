@@ -51,4 +51,8 @@ describe("bundled skill library integrity", () => {
     expect(matches.length).toBeGreaterThan(0);
     expect(matches[0].skill.name).toBe("contract review");
   });
+
+  it("does not trigger unrelated skills on generic trivia questions", () => {
+    expect(library.findByTrigger("What is the capital of France?")).toEqual([]);
+  });
 });

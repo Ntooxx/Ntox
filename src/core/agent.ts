@@ -33,6 +33,7 @@ import type {
   ThinkPhase,
   QueryType,
   AgentTurnTrace,
+  TokenOptimizationFlags,
 } from "../types/index.js";
 import { deleteSessionSnapshot, loadSessionSnapshot, saveSessionSnapshot } from "./session-store.js";
 import { detectInjectionDefense } from "./injection-defenses.js";
@@ -73,7 +74,7 @@ import { getFileChangesSince } from "../tools/change-tracker.js";
 import type { NtoxAliveBridge } from "../alive/ntox.js";
 import type { AliveAction, AlivePulse } from "../alive/engine.js";
 
-export interface AgentConfig {
+export interface AgentConfig extends TokenOptimizationFlags {
   llm: LLMClient;
   tools: ToolRegistry;
   memory: MemoryStore;
@@ -115,12 +116,15 @@ export interface AgentConfig {
   skillRegistry?: SkillRegistry;
   procedureStore?: ProcedureStore;
   proceduralMemoryEnabled?: boolean;
+  routingMode?: import("../evaluation/routing.js").RoutingMode;
+  directSystemPrompt?: string;
   alive?: NtoxAliveBridge;
   mind?: Mind;
 }
 
 export interface AgentCallbacks {
   onToken: (token: string) => void;
+  onIntermediate?: (text: string) => void;
   onToolCall: (name: string, args: Record<string, unknown>) => void;
   onToolResult: (name: string, result: ToolResult, args: Record<string, unknown>) => void;
   onUsage: (usage: CostUsage) => void;
@@ -555,6 +559,8 @@ export class Agent {
       cognitiveLayer: this.cognitiveLayer,
       findLastAssistantMessage: () => this.findLastAssistantMessage(),
       resolveSearchContext: (input) => resolveSearchContext(input, this.searchState),
+      routing: undefined,
+      systemPromptOverride: undefined,
       strategyPrompt: "",
       wasCorrection: false,
       mentalModelContext: "",
@@ -564,6 +570,7 @@ export class Agent {
       theoryContext: "",
       recoveryContext: "",
       procedureContext: "",
+      playbookContext: "",
       searchContext: "",
       queryEmbedding: null,
       embeddingModel: undefined,
@@ -635,11 +642,13 @@ export class Agent {
       messages: this.messages,
       fullSystemPrompt,
       openaiTools,
+      allOpenAITools: promptAssembly.allOpenAITools,
       toolContext,
       responseMode,
       toolExec,
       runtime: this.runtime,
       trace: this.currentTrace,
+      routing: turnCtx.routing,
       finishTrace: (response, error) => this.finishTrace(response, error),
       commitTurn: (text) => {
         this.lastAssistantResponse = text;

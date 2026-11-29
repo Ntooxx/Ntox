@@ -226,7 +226,7 @@ export const planTool: Tool = {
     const plan = loadPlan(sessionId);
 
     if (action === "create") {
-      const goal = String(args.goal || "").trim();
+      const goal = String(args.goal || args.title || "").trim();
       if (!goal) return { success: false, error: "goal is required for create" };
       const now = Date.now();
       const titles = Array.isArray(args.tasks)

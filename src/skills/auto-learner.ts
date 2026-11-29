@@ -189,12 +189,13 @@ async function generateSkillFromPrompt(llm: LLMClient, prompt: string): Promise<
 
 export async function proposeSkillFromTurn(
   llm: LLMClient,
-  ctx: Pick<SkillTurnContext, "userInput" | "response" | "toolCalls">,
+  ctx: Pick<SkillTurnContext, "userInput" | "response" | "toolCalls"> & { responseExcerptMax?: number },
 ): Promise<SkillDefinition | null> {
+  const excerptMax = ctx.responseExcerptMax ?? RESPONSE_EXCERPT_MAX;
   const toolTrace = ctx.toolCalls.map((call) => `- ${call.name}: ${compactToolArgs(call.args)}`).join("\n");
   const prompt = PROPOSAL_PROMPT.replace("{REQUEST}", ctx.userInput.slice(0, 500))
     .replace("{TOOL_TRACE}", toolTrace.slice(0, 3000))
-    .replace("{RESPONSE}", ctx.response.slice(0, RESPONSE_EXCERPT_MAX));
+    .replace("{RESPONSE}", ctx.response.slice(0, excerptMax));
   return generateSkillFromPrompt(llm, prompt);
 }
 

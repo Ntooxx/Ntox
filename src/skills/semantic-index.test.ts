@@ -88,4 +88,12 @@ describe("SkillSemanticIndex", () => {
     const results = await index.find(candidates, [1, 0, 0], MODEL);
     expect(results).toEqual([]);
   });
+
+  it("does not call remote embedder when cacheOnly is true", async () => {
+    const embedder = fakeEmbedder();
+    const index = new SkillSemanticIndex(embedder, 8, cachePath);
+
+    expect(await index.find(candidates, [1, 0], MODEL, 5, { cacheOnly: true })).toEqual([]);
+    expect(embedder.embed).not.toHaveBeenCalled();
+  });
 });
