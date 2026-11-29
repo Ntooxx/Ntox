@@ -1,5 +1,14 @@
 import { loadPlan, type PlanTask } from "../../tools/plan.js";
-import type { AgentToolTrace, ToolCall } from "../../types/index.js";
+import type { AgentToolTrace, Message, ToolCall } from "../../types/index.js";
+
+export function isRestorableMessage(value: unknown): value is Message {
+  if (!value || typeof value !== "object") return false;
+  const message = value as Partial<Message>;
+  if (message.role !== "system" && message.role !== "user" && message.role !== "assistant" && message.role !== "tool") {
+    return false;
+  }
+  return typeof message.content === "string";
+}
 
 export const RESEARCH_QUESTION_PATTERN =
   /\b(novel(?:ty)?|original(?:ity)?|saturat(?:ed|ion)|prior work|related work|literature|state of the art|research gap|already (?:been )?done|has anyone|anyone (?:working|studying)|contribute to (?:ai|artificial intelligence) research|recent papers?)\b/i;

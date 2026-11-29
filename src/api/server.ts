@@ -20,11 +20,13 @@ import { approvalBridge, APPROVAL_DECISIONS } from "./approvals.js";
 import type { ApprovalDecision } from "../tools/approval.js";
 import { getCron } from "../cron/index.js";
 import { createGpuWatchdog, type GpuWatchdog } from "../alive/gpu.js";
+import { createApiAccess } from "./access.js";
 
 export interface ApiServerOptions {
   port?: number;
   host?: string;
   authToken?: string;
+  allowedOrigins?: string[];
   agentFactory?: (sessionId: string) => Agent;
   commandContext?: (sessionId: string) => ChannelCommandContext | null;
 }
@@ -37,20 +39,11 @@ export interface RunningApiServer {
 
 const MAX_BODY_BYTES = 1_000_000;
 
-function corsHeaders(): Record<string, string> {
-  return {
-    "Access-Control-Allow-Origin": "*",
-    "Access-Control-Allow-Methods": "GET, POST, PATCH, DELETE, OPTIONS",
-    "Access-Control-Allow-Headers": "Content-Type, Authorization",
-  };
-}
-
 function json(res: ServerResponse, status: number, body: unknown): void {
   const payload = JSON.stringify(body);
   res.writeHead(status, {
     "Content-Type": "application/json; charset=utf-8",
     "Content-Length": Buffer.byteLength(payload),
-    ...corsHeaders(),
   });
   res.end(payload);
 }
@@ -75,10 +68,6 @@ function readBody(req: IncomingMessage): Promise<string> {
     req.on("end", () => resolve(Buffer.concat(chunks).toString("utf-8")));
     req.on("error", reject);
   });
-}
-
-function authorized(req: IncomingMessage, authToken: string): boolean {
-  return !authToken || req.headers.authorization === `Bearer ${authToken}`;
 }
 
 const COMMAND_HELP: Record<string, string> = {
@@ -184,6 +173,7 @@ export function createApiServer(options: ApiServerOptions = {}): {
 } {
   const host = options.host ?? "127.0.0.1";
   const authToken = options.authToken ?? "";
+  const checkAccess = createApiAccess({ host, authToken, allowedOrigins: options.allowedOrigins });
   const configuredPort = options.port ?? 3100;
   let server: ReturnType<typeof createServer> | null = null;
   let runtime: ApiRuntime | null = null;
@@ -277,7 +267,6 @@ export function createApiServer(options: ApiServerOptions = {}): {
       "Cache-Control": "no-cache",
       Connection: "keep-alive",
       "X-Accel-Buffering": "no",
-      ...corsHeaders(),
     });
 
     const unsubscribeApprovals = approvalBridge.subscribe((payload) => sse(res, "approval", payload));
@@ -434,21 +423,11 @@ export function createApiServer(options: ApiServerOptions = {}): {
     async start(): Promise<RunningApiServer> {
       approvalBridge.install();
       server = createServer((req, res) => {
+        if (!checkAccess(req, res)) return;
         const path = (req.url || "/").split("?")[0];
-
-        if (req.method === "OPTIONS") {
-          res.writeHead(204, corsHeaders());
-          res.end();
-          return;
-        }
 
         if (path === "/api/health" && req.method === "GET") {
           handleHealth(res);
-          return;
-        }
-
-        if (!authorized(req, authToken)) {
-          json(res, 401, { error: "Unauthorized — send Authorization: Bearer <token>" });
           return;
         }
 

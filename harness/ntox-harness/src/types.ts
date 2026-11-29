@@ -1,8 +1,4 @@
-import type {
-  CognitiveCorrection,
-  EventAttribution,
-  PolicyDecisionAnnotation,
-} from "../../../dist/cognition/index.js";
+import type { CognitiveCorrection, EventAttribution, PolicyDecisionAnnotation } from "../../../dist/cognition/index.js";
 
 export interface HarnessCheck {
   target: string;
@@ -12,6 +8,8 @@ export interface HarnessCheck {
 }
 
 export interface PreStepInput {
+  /** Set when the caller transforms/budgets context; then call result.confirmPrompt. */
+  deferPlaybookActivation?: boolean;
   sessionId: string;
   userMessage: string;
   turnId?: string;
@@ -61,6 +59,12 @@ export interface NtoxHarnessConfig {
   enableProceduralMemory?: boolean;
   workspaceRoot?: string;
   maxCandidateSteps?: number;
+  /** ACE-style scored playbook. Opt-in; default off so the vanilla bridge is unchanged. */
+  playbookEnabled?: boolean;
+  playbookHoldoutRatio?: number;
+  playbookFingerprint?: string;
+  playbookMaxBullets?: number;
+  playbookCreditThreshold?: number;
 }
 
 export interface VerificationRequest {

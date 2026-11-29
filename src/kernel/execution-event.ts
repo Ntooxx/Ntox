@@ -22,6 +22,8 @@ export interface EventAttribution {
   memoryIds: string[];
   /** Verified procedure IDs injected or proposed at this step. */
   procedureIds: string[];
+  /** Scored playbook bullet IDs actually injected at this step (activation beacon). */
+  playbookIds: string[];
   /** Predictions (Alive/mind) active at this step, supplied by the caller. */
   predictionIds: string[];
   /** Policy decision event step indices active at this step. */
@@ -59,6 +61,7 @@ export function emptyAttribution(): EventAttribution {
   return {
     memoryIds: [],
     procedureIds: [],
+    playbookIds: [],
     predictionIds: [],
     policyDecisionIds: [],
     activeSections: [],

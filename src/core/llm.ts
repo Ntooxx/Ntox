@@ -12,8 +12,22 @@ import {
 } from "./errors.js";
 import { StreamLineParser } from "./stream-parser.js";
 import { loadCachedModels, saveCachedModels } from "./config.js";
+import {
+  buildAnthropicSystem,
+  buildAnthropicTools,
+  extractCachedTokens,
+  stripCacheBreakpoint,
+} from "./prompt-cache.js";
+import {
+  PROVIDERS,
+  PROVIDER_LIST,
+  getProviderConfig,
+  resolveProvider,
+  stripPrefix,
+  type ProviderConfig,
+} from "./providers.js";
 
-export { countTokens, countMessageTokens } from "./token-count.js";
+export { countTokens, countMessageTokens, formatTokenCount, formatCost } from "./token-count.js";
 
 let tokenizerModule: Promise<typeof import("gpt-tokenizer")> | null = null;
 let usageModelsRequested = false;
@@ -25,127 +39,6 @@ export async function countTokensExact(text: string): Promise<number> {
   return encode(text).length;
 }
 
-interface ProviderConfig {
-  name: string;
-  chatUrl: string | null;
-  embedUrl: string | null;
-  modelsUrl: string | null;
-  headers: (apiKey: string) => Record<string, string>;
-  format: "openai" | "anthropic" | "ollama";
-  apiKeyRequired: boolean;
-}
-
-const PROVIDERS: Record<string, ProviderConfig> = {
-  openrouter: {
-    name: "OpenRouter",
-    chatUrl: "https://openrouter.ai/api/v1/chat/completions",
-    embedUrl: "https://openrouter.ai/api/v1/embeddings",
-    modelsUrl: "https://openrouter.ai/api/v1/models",
-    headers: (key) => ({
-      Authorization: `Bearer ${key}`,
-      "HTTP-Referer": "https://ntox.ai",
-      "X-Title": "Ntox Agent",
-    }),
-    format: "openai",
-    apiKeyRequired: true,
-  },
-  openai: {
-    name: "OpenAI",
-    chatUrl: "https://api.openai.com/v1/chat/completions",
-    embedUrl: "https://api.openai.com/v1/embeddings",
-    modelsUrl: "https://api.openai.com/v1/models",
-    headers: (key) => ({ Authorization: `Bearer ${key}` }),
-    format: "openai",
-    apiKeyRequired: true,
-  },
-  groq: {
-    name: "Groq",
-    chatUrl: "https://api.groq.com/openai/v1/chat/completions",
-    embedUrl: null,
-    modelsUrl: "https://api.groq.com/openai/v1/models",
-    headers: (key) => ({ Authorization: `Bearer ${key}` }),
-    format: "openai",
-    apiKeyRequired: true,
-  },
-  deepseek: {
-    name: "DeepSeek",
-    chatUrl: "https://api.deepseek.com/v1/chat/completions",
-    embedUrl: null,
-    modelsUrl: null,
-    headers: (key) => ({ Authorization: `Bearer ${key}` }),
-    format: "openai",
-    apiKeyRequired: true,
-  },
-  together: {
-    name: "Together AI",
-    chatUrl: "https://api.together.xyz/v1/chat/completions",
-    embedUrl: null,
-    modelsUrl: null,
-    headers: (key) => ({ Authorization: `Bearer ${key}` }),
-    format: "openai",
-    apiKeyRequired: true,
-  },
-  mistral: {
-    name: "Mistral AI",
-    chatUrl: "https://api.mistral.ai/v1/chat/completions",
-    embedUrl: null,
-    modelsUrl: null,
-    headers: (key) => ({ Authorization: `Bearer ${key}` }),
-    format: "openai",
-    apiKeyRequired: true,
-  },
-  anthropic: {
-    name: "Anthropic",
-    chatUrl: "https://api.anthropic.com/v1/messages",
-    embedUrl: null,
-    modelsUrl: null,
-    headers: (key) => ({
-      "x-api-key": key,
-      "anthropic-version": "2023-06-01",
-      "Content-Type": "application/json",
-    }),
-    format: "anthropic",
-    apiKeyRequired: true,
-  },
-  "openai-compatible": {
-    name: "OpenAI Compatible",
-    chatUrl: null,
-    embedUrl: null,
-    modelsUrl: null,
-    headers: (key): Record<string, string> => (key ? { Authorization: `Bearer ${key}` } : {}),
-    format: "openai",
-    apiKeyRequired: false,
-  },
-  ollama: {
-    name: "Ollama",
-    chatUrl: "http://localhost:11434/api/chat",
-    embedUrl: "http://localhost:11434/api/embeddings",
-    modelsUrl: "http://localhost:11434/api/tags",
-    headers: () => ({}),
-    format: "ollama",
-    apiKeyRequired: false,
-  },
-  lmstudio: {
-    name: "LM Studio",
-    chatUrl: "http://localhost:1234/v1/chat/completions",
-    embedUrl: "http://localhost:1234/v1/embeddings",
-    modelsUrl: "http://localhost:1234/v1/models",
-    headers: () => ({}),
-    format: "openai",
-    apiKeyRequired: false,
-  },
-};
-
-const PROVIDER_LIST = Object.keys(PROVIDERS);
-
-function stripPrefix(modelId: string, provider: string): string {
-  return modelId.startsWith(provider + "/") ? modelId.slice(provider.length + 1) : modelId;
-}
-
-function getProviderConfig(provider: string): ProviderConfig | undefined {
-  return PROVIDERS[provider];
-}
-
 const FETCH_TIMEOUT = 120000;
 const EMBED_TIMEOUT = 10000;
 const DEFAULT_EMBED_BUDGET_MS = 5000;
@@ -155,13 +48,6 @@ const STREAM_STALL_TIMEOUT_MS = 90000;
 function embedBudgetMs(): number {
   const parsed = Number(process.env.NTOX_EMBED_BUDGET_MS);
   return Number.isFinite(parsed) && parsed > 0 ? parsed : DEFAULT_EMBED_BUDGET_MS;
-}
-
-function resolveProvider(configuredProvider: string, modelId: string): string {
-  const local = ["ollama", "lmstudio"].find((p) => modelId.startsWith(p + "/"));
-  if (local) return local;
-  if (configuredProvider && PROVIDERS[configuredProvider]) return configuredProvider;
-  return PROVIDER_LIST.find((p) => modelId.startsWith(p + "/")) ?? "openrouter";
 }
 
 export function modelSupportsTools(model: { supported_parameters?: string[] } | null | undefined): boolean | null {
@@ -192,7 +78,7 @@ type OpenAIMessage = {
 
 export function toOpenAIMessages(messages: Message[], system?: string): OpenAIMessage[] {
   const out: OpenAIMessage[] = [];
-  if (system) out.push({ role: "system", content: system });
+  if (system) out.push({ role: "system", content: stripCacheBreakpoint(system) });
   for (const m of messages) {
     if (m.role === "assistant" && m.tool_calls && m.tool_calls.length > 0) {
       out.push({
@@ -311,7 +197,11 @@ async function* streamOpenAICompatible(
           };
           finish_reason?: string | null;
         }[];
-        usage?: { prompt_tokens: number; completion_tokens: number };
+        usage?: {
+          prompt_tokens: number;
+          completion_tokens: number;
+          prompt_tokens_details?: { cached_tokens?: number };
+        };
       };
 
       if (parsed.error) {
@@ -382,12 +272,14 @@ async function* streamOpenAICompatible(
               usageModelsRequested = false;
             });
         }
+        const cachedTokens = extractCachedTokens(parsed.usage);
         yield {
           delta: "",
           usage: {
             inputTokens,
             outputTokens,
             cost: estimateCost(client.activeModel, inputTokens, outputTokens, loadCachedModels() ?? []),
+            ...(cachedTokens !== undefined ? { cachedTokens } : {}),
           },
         };
       }
@@ -458,15 +350,11 @@ async function* streamAnthropic(
     stream: true,
     messages: anthropicMessages,
   };
-  if (system) anthropicBody.system = system;
+  if (system) anthropicBody.system = buildAnthropicSystem(system);
 
   const tools = body.tools as OpenAITool[] | undefined;
   if (tools && tools.length > 0) {
-    anthropicBody.tools = tools.map((t) => ({
-      name: t.function.name,
-      description: t.function.description,
-      input_schema: t.function.parameters,
-    }));
+    anthropicBody.tools = buildAnthropicTools(tools, Boolean(system && Array.isArray(anthropicBody.system)));
   }
 
   const controller = new AbortController();
@@ -1234,15 +1122,4 @@ export function estimateCost(modelId: string, inputTokens: number, outputTokens:
 export function usageCost(usage: CostUsage, modelId: string): number {
   if (usage?.cost > 0) return usage.cost;
   return estimateCost(modelId, usage?.inputTokens || 0, usage?.outputTokens || 0, loadCachedModels() ?? []);
-}
-
-export function formatTokenCount(n: number): string {
-  if (n < 1000) return `${n}`;
-  return `${(n / 1000).toFixed(1)}k`;
-}
-
-export function formatCost(cost: number): string {
-  if (cost < 0.001) return "$0.00";
-  if (cost < 0.01) return `$${cost.toFixed(4)}`;
-  return `$${cost.toFixed(3)}`;
 }

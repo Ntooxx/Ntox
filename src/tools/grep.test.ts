@@ -24,6 +24,8 @@ function setup() {
   mkdirSync(tmpBase, { recursive: true });
   writeFileSync(join(tmpBase, "a.ts"), "function hello() {\n  return 42;\n}");
   writeFileSync(join(tmpBase, "b.ts"), "const world = 99;\n");
+  mkdirSync(join(tmpBase, "nested"), { recursive: true });
+  writeFileSync(join(tmpBase, "nested", "deep.ts"), "export const DEEP_TOKEN = 1;\n");
   writeFileSync(join(tmpBase, "c.txt"), "some text here\nhello world\nmore text");
 }
 
@@ -36,12 +38,13 @@ describe("grepTool", () => {
     expect(results.length).toBeGreaterThanOrEqual(1);
   });
 
-  it("filters by include pattern", async () => {
+  it("filters by include pattern across nested subdirectories", async () => {
     setup();
     const r = await grepTool.execute({ pattern: "const", include: "*.ts", path: tmpBase });
     expect(r.success).toBe(true);
     const results = r.data as { file: string }[];
     expect(results.every((f) => f.file.endsWith(".ts"))).toBe(true);
+    expect(results.some((f) => f.file === "nested/deep.ts")).toBe(true);
   });
 
   it("rejects ReDoS patterns", async () => {

@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import { MemoryStore } from "../../../dist/memory/episodic.js";
 import { MistakeJournal } from "../../../dist/meta/mistakes.js";
 import { ProcedureStore } from "../../../dist/memory/procedure-store.js";
+import { PlaybookStore } from "../../../dist/memory/playbook.js";
 import { NtoxHarnessAuthority } from "./authority.js";
 import { NtoxHarnessBridge } from "./bridge.js";
 import { mechanicalReuseCheck } from "./checks.js";
@@ -12,6 +13,56 @@ function tempPath(name: string): string {
 }
 
 describe("NtoxHarnessBridge", () => {
+  it("lets budgeting consumers discard prepared playbook context before activation", async () => {
+    const playbook = new PlaybookStore({
+      path: tempPath("bridge-deferred"),
+      deltaPath: tempPath("bridge-deferred-deltas"),
+    });
+    const bullet = playbook.upsertFromCorrection({
+      topicKey: "cache keys",
+      correction: "Cache keys require a namespace.",
+    }).bullet;
+    const bridge = new NtoxHarnessBridge(
+      { playbookEnabled: true, playbookHoldoutRatio: 0 },
+      { playbookStore: playbook },
+    );
+    const context = await bridge.preStep({
+      sessionId: "deferred",
+      turnId: "1",
+      userMessage: "cache keys namespace",
+      deferPlaybookActivation: true,
+    });
+    expect(context.prompt).toContain(bullet.id);
+    expect(playbook.get(bullet.id)!.injections).toBe(0);
+    context.confirmPrompt!("");
+    expect(context.diagnostics.playbookIncluded).toBe(false);
+    expect(playbook.get(bullet.id)!.injections).toBe(0);
+  });
+
+  it("injects a scored playbook bullet when explicitly enabled", async () => {
+    const playbook = new PlaybookStore({
+      path: tempPath("bridge-playbook"),
+      deltaPath: tempPath("bridge-playbook-deltas"),
+    });
+    const bullet = playbook.upsertFromCorrection({
+      topicKey: "cache keys",
+      correction: "cache keys need a namespace prefix",
+    }).bullet;
+    const bridge = new NtoxHarnessBridge(
+      { playbookEnabled: true, playbookHoldoutRatio: 0 },
+      { playbookStore: playbook },
+    );
+
+    const context = await bridge.preStep({
+      sessionId: "pb-session",
+      turnId: "pb-turn",
+      userMessage: "cache keys need a namespace prefix",
+    });
+    expect(context.diagnostics.playbookIncluded).toBe(true);
+    expect(context.prompt).toContain(`[${bullet.id}]`);
+    expect(playbook.get(bullet.id)!.injections).toBe(1);
+  });
+
   it("closes the loop: turn candidate -> harness verification -> next preStep", async () => {
     const store = new ProcedureStore({ path: tempPath("bridge-loop") });
     const memory = new MemoryStore();
@@ -67,7 +118,10 @@ describe("NtoxHarnessBridge", () => {
       userMessage: "fix the harbor ledger procedure",
       assistantResponse: "done",
       wasCorrection: true,
-      toolCalls: [{ name: "read", success: true }, { name: "write", success: true }],
+      toolCalls: [
+        { name: "read", success: true },
+        { name: "write", success: true },
+      ],
     });
     expect(outcome.candidate?.proposed).toBeFalsy();
     expect(store.stats().total).toBe(0);

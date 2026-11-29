@@ -107,10 +107,13 @@ export async function checkFalseSuccess(deps: FalseSuccessDeps): Promise<FalseSu
 
   const highStakesTools = new Set(["write", "edit", "shell", "subagent"]);
   const highStakes = (trace?.toolCalls ?? []).some((t) => highStakesTools.has(t.name) && t.success !== false);
+  const hadToolFailure = (trace?.toolCalls ?? []).some((t) => t.success === false);
+  const allowHighStakesCritique = !cfg.compactRuntimeEnabled || hadToolFailure;
   if (
     cfg.modelCritiqueEnabled === true &&
     !modelCritiqueUsed &&
     highStakes &&
+    allowHighStakesCritique &&
     runtime.falseSuccessRetriesThisSession < 3
   ) {
     modelCritiqueUsed = true;

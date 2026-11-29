@@ -701,6 +701,8 @@
     else glyphMotion?.sync();
   }
   root.addEventListener("click", event => {
+    // Skip handling if clicking inside a form element to avoid interfering with form inputs/selects
+    if (event.target.closest("form")) return;
     if (event.target.closest("[data-launch-dashboard]")) { root.classList.remove("landing-mode"); go("Agents"); glyphMotion?.enter("intro", "agents", true); }
     if (event.target.closest("[data-launch-chat]")) {
       root.classList.remove("landing-mode");

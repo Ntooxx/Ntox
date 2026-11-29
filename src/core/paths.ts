@@ -17,6 +17,9 @@ export const EPISODES_PATH = join(MEMORY_DIR, "episodes.json");
 export const EPISODES_JSONL_PATH = join(MEMORY_DIR, "episodes.jsonl");
 export const DURABLE_MEMORY_PATH = join(MEMORY_DIR, "durable.json");
 export const MISTAKES_PATH = join(MEMORY_DIR, "mistakes.json");
+/** ACE-style scored playbook: rules derived from corrections, plus its append-only delta log. */
+export const PLAYBOOK_PATH = join(MEMORY_DIR, "playbook.json");
+export const PLAYBOOK_DELTA_PATH = join(MEMORY_DIR, "playbook-deltas.jsonl");
 export const SKILLS_DIR = join(NTOX_DIR, "skills");
 export const COGNITION_DIR = join(NTOX_DIR, "cognition");
 /** Phase 3 procedural store — harness-authority-only (policy denies the agent tool surface). */

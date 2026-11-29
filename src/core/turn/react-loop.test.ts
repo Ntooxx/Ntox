@@ -109,4 +109,55 @@ describe("turn loop guards", () => {
     expect(callbacks.onToken).toHaveBeenCalledWith("part one part two.");
     expect(chunks.join("")).toBe("part one part two.");
   });
+
+  it("activates deferred tools mid-turn via activate_tools and records tokenUsage", async () => {
+    const seenToolSets: string[][] = [];
+    let step = 0;
+    const llm = {
+      stream: async function* (_msgs: unknown[], _sys: string, tools: { function: { name: string } }[]) {
+        step++;
+        seenToolSets.push(tools.map((t) => t.function.name));
+        if (step === 1) {
+          yield {
+            delta: "",
+            toolCalls: [{ id: "tc_1", name: "activate_tools", arguments: '{"names":["plan"]}' }],
+            usage: { inputTokens: 100, outputTokens: 10, cost: 0.001, cachedTokens: 40 },
+          };
+          return;
+        }
+        yield {
+          delta: "Plan ready.",
+          usage: { inputTokens: 120, outputTokens: 5, cost: 0.001, cachedTokens: 80 },
+        };
+      },
+    } as unknown as LLMClient;
+    const base = makeInput([["unused"]], "agentic");
+    base.cfg = { ...base.cfg, llm, compactRuntimeEnabled: true, scopedToolsEnabled: true } as AgentConfig;
+    const allOpenAITools = [
+      { type: "function" as const, function: { name: "read", description: "read", parameters: {} } },
+      { type: "function" as const, function: { name: "plan", description: "plan", parameters: {} } },
+    ];
+    base.openaiTools = [
+      allOpenAITools[0],
+      { type: "function" as const, function: { name: "activate_tools", description: "activate", parameters: {} } },
+    ];
+    base.allOpenAITools = allOpenAITools;
+    base.trace = {
+      startedAt: Date.now(),
+      userInput: "test",
+      memoryRecallCount: 0,
+      searchUsed: false,
+      toolCalls: [],
+      policyDecisions: [],
+      checkpointIds: [],
+      retries: 0,
+      injectionWarnings: [],
+    };
+    const chunks = await drain(base);
+    expect(chunks.join("")).toBe("Plan ready.");
+    expect(seenToolSets[0]).toEqual(["read", "activate_tools"]);
+    expect(seenToolSets[1]).toEqual(["read", "plan"]);
+    expect(base.trace.tokenUsage?.llmCalls).toBe(2);
+    expect(base.trace.tokenUsage?.cachedTokens).toBe(120);
+  });
 });

@@ -37,6 +37,8 @@ describe("decideRouting", () => {
   it("routes memory and workspace questions to agentic", () => {
     expect(decideRouting("Remember the codename we decided last time?", "auto").route).toBe("agentic");
     expect(decideRouting("Run the tests in this repository", "auto").route).toBe("agentic");
+    expect(decideRouting("Read package.json and reply with its version", "auto").route).toBe("agentic");
+    expect(decideRouting("Search src/ for COMPACT_CORE_SYSTEM_PROMPT", "auto").route).toBe("agentic");
   });
 
   it("honours forced modes and keeps confidence bounded", () => {

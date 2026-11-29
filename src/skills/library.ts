@@ -13,6 +13,64 @@ const __dirname = dirname(__filename);
 const EXTERNAL_SKILLS_PATH = join(NTOX_DIR, "external-skills-index.json");
 export const BUNDLED_SKILLS_PATH = join(__dirname, "..", "..", "skills");
 
+const GENERIC_TRIGGER_STOPWORDS = new Set([
+  "what",
+  "which",
+  "where",
+  "when",
+  "that",
+  "this",
+  "with",
+  "from",
+  "into",
+  "have",
+  "been",
+  "will",
+  "would",
+  "could",
+  "should",
+  "about",
+  "more",
+  "most",
+  "some",
+  "such",
+  "only",
+  "also",
+  "than",
+  "then",
+  "them",
+  "they",
+  "their",
+  "there",
+  "these",
+  "those",
+  "just",
+  "like",
+  "make",
+  "takes",
+  "good",
+  "mode",
+  "engine",
+  "ntox",
+  "purpose",
+  "core",
+  "principle",
+  "understanding",
+  "communicates",
+  "through",
+  "between",
+  "because",
+  "without",
+  "every",
+]);
+
+function matchesTriggerBoundary(lowerQuery: string, lowerTrigger: string): boolean {
+  const idx = lowerQuery.indexOf(lowerTrigger);
+  if (idx === -1) return false;
+  const escaped = lowerTrigger.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  return new RegExp(`(^|[^a-z0-9])${escaped}(?=$|[^a-z0-9])`).test(lowerQuery);
+}
+
 export interface SkillIndex {
   name: string;
   description: string;
@@ -158,16 +216,28 @@ export class SkillLibrary {
     const triggers = new Set<string>();
     const combined = `${name} ${title} ${purpose} ${firstLines}`.toLowerCase();
 
-    const words = combined.split(/\s+/).filter((w) => w.length > 3 && !/^\d+$/.test(w));
+    const words = combined
+      .split(/\s+/)
+      .map((w) => w.replace(/^[^a-z0-9]+|[^a-z0-9]+$/g, ""))
+      .filter((w) => w.length > 3 && !/^\d+$/.test(w) && !GENERIC_TRIGGER_STOPWORDS.has(w));
     for (const w of words) triggers.add(w);
 
-    const titleWords = title.toLowerCase().split(/\s+/);
+    const titleWords = title
+      .toLowerCase()
+      .split(/\s+/)
+      .map((w) => w.replace(/^[^a-z0-9]+|[^a-z0-9]+$/g, ""));
     for (let i = 0; i < titleWords.length - 1; i++) {
-      if (titleWords[i].length > 2 && titleWords[i + 1].length > 2) {
+      if (
+        titleWords[i].length > 2 &&
+        titleWords[i + 1].length > 2 &&
+        !GENERIC_TRIGGER_STOPWORDS.has(titleWords[i]) &&
+        !GENERIC_TRIGGER_STOPWORDS.has(titleWords[i + 1])
+      ) {
         triggers.add(`${titleWords[i]} ${titleWords[i + 1]}`);
       }
     }
 
+    if (triggers.size === 0 && name.trim()) triggers.add(name.trim().toLowerCase());
     return Array.from(triggers).slice(0, 20);
   }
 
@@ -341,7 +411,7 @@ export class SkillLibrary {
     }
   }
 
-  getContextForQuery(name: string, query: string): string | null {
+  getContextForQuery(name: string, query: string, maxChars?: number): string | null {
     const content = this.loadContent(name);
     if (!content) return null;
 
@@ -359,6 +429,7 @@ export class SkillLibrary {
       }
     }
 
+    let rendered: string;
     if (matchedSections.length === 0) {
       // No section match — return purpose + principles + first matching content
       const purpose = this.extractSection(content, "Purpose");
@@ -366,10 +437,11 @@ export class SkillLibrary {
       const parts = [`# ${skill.name}`, purpose ? `\n\n${purpose}` : "", principle ? `\n\n${principle}` : ""].filter(
         Boolean,
       );
-      return parts.join("\n");
+      rendered = parts.join("\n");
+    } else {
+      rendered = `# ${skill.name} (relevant sections)\n\n${matchedSections.join("\n\n---\n\n")}`;
     }
-
-    return `# ${skill.name} (relevant sections)\n\n${matchedSections.join("\n\n---\n\n")}`;
+    return maxChars && rendered.length > maxChars ? `${rendered.slice(0, maxChars - 3)}...` : rendered;
   }
 
   getSummary(name: string): string | null {
@@ -384,6 +456,7 @@ export class SkillLibrary {
     queryEmbedding: number[],
     queryModel: string | undefined,
     maxResults: number = 5,
+    options: { cacheOnly?: boolean } = {},
   ): Promise<{ skill: SkillIndex; similarity: number }[]> {
     this.ensureLoaded();
     if (!this.semanticIndex) return [];
@@ -391,7 +464,7 @@ export class SkillLibrary {
       name: skill.name,
       description: skill.description,
     }));
-    const matches = await this.semanticIndex.find(candidates, queryEmbedding, queryModel, maxResults);
+    const matches = await this.semanticIndex.find(candidates, queryEmbedding, queryModel, maxResults, options);
     return matches.flatMap((match) => {
       const skill = this.index.get(match.name);
       return skill ? [{ skill, similarity: match.similarity }] : [];
@@ -406,9 +479,10 @@ export class SkillLibrary {
     for (const skill of this.index.values()) {
       let bestConfidence = 0;
       for (const trigger of skill.triggers) {
-        const tLower = trigger.toLowerCase();
-        if (lower.includes(tLower)) {
-          const confidence = 0.3 + (tLower.length / lower.length) * 0.7;
+        const tLower = trigger.toLowerCase().trim();
+        if (tLower.length < 3 || GENERIC_TRIGGER_STOPWORDS.has(tLower)) continue;
+        if (matchesTriggerBoundary(lower, tLower)) {
+          const confidence = 0.3 + (tLower.length / Math.max(1, lower.length)) * 0.7;
           bestConfidence = Math.max(bestConfidence, Math.min(confidence, 0.95));
         }
       }

@@ -1,4 +1,4 @@
-﻿import { LLMClient, countTokens } from "./llm.js";
+import { LLMClient, countTokens } from "./llm.js";
 import { ToolRegistry } from "../tools/registry.js";
 import { MemoryStore } from "../memory/episodic.js";
 import { UserModel } from "../memory/user-model.js";
@@ -16,6 +16,7 @@ import { DisagreementEngine } from "../meta/disagreement.js";
 import { CognitiveKernel } from "../cognition/kernel.js";
 import { NtoxCognitiveLayer } from "../cognition/layer.js";
 import type { ProcedureStore } from "../memory/procedure-store.js";
+import type { PlaybookStore } from "../memory/playbook.js";
 import { StyleOptimizer } from "../meta/style-optimizer.js";
 import { RelationshipTracker } from "../memory/relationship.js";
 import { SelfReflector } from "../meta/self-reflection.js";
@@ -40,6 +41,7 @@ import type {
   ThinkPhase,
   QueryType,
   AgentTurnTrace,
+  TokenOptimizationFlags,
 } from "../types/index.js";
 import { deleteSessionSnapshot, loadSessionSnapshot, saveSessionSnapshot } from "./session-store.js";
 import { detectInjectionDefense } from "./injection-defenses.js";
@@ -59,6 +61,7 @@ import { runPostTurn } from "./turn/post-turn.js";
 import { runKernelCommand, type KernelRuntime } from "./turn/kernel-commands.js";
 import { runContextWindow } from "./turn/context-window.js";
 import type { TurnContext, TurnRuntime } from "./turn/turn-types.js";
+import { isRestorableMessage } from "./turn/turn-helpers.js";
 
 export {
   commitsToImmediateAction,
@@ -68,19 +71,11 @@ export {
   extractLegacyXmlToolCalls,
 } from "./turn/turn-helpers.js";
 
-function isRestorableMessage(value: unknown): value is Message {
-  if (!value || typeof value !== "object") return false;
-  const message = value as Partial<Message>;
-  if (message.role !== "system" && message.role !== "user" && message.role !== "assistant" && message.role !== "tool") {
-    return false;
-  }
-  return typeof message.content === "string";
-}
 import { getFileChangesSince } from "../tools/change-tracker.js";
 import type { NtoxAliveBridge } from "../alive/ntox.js";
 import type { AliveAction, AlivePulse } from "../alive/engine.js";
 
-export interface AgentConfig {
+export interface AgentConfig extends TokenOptimizationFlags {
   llm: LLMClient;
   tools: ToolRegistry;
   memory: MemoryStore;
@@ -124,6 +119,11 @@ export interface AgentConfig {
   skillRegistry?: SkillRegistry;
   procedureStore?: ProcedureStore;
   proceduralMemoryEnabled?: boolean;
+  /** ACE-style scored playbook. Opt-in; undef/default keeps the runtime unchanged. */
+  playbookEnabled?: boolean;
+  playbookStore?: PlaybookStore;
+  playbookHoldoutRatio?: number;
+  playbookFingerprint?: string;
   routingMode?: import("../evaluation/routing.js").RoutingMode;
   directSystemPrompt?: string;
   alive?: NtoxAliveBridge;
@@ -231,6 +231,9 @@ export class Agent {
         mistakesEnabled: cfg.mistakesEnabled,
         storeEnabled: true,
         proceduresEnabled: cfg.proceduralMemoryEnabled === true && cfg.procedureStore !== undefined,
+        playbookEnabled: cfg.playbookEnabled === true && cfg.playbookStore !== undefined,
+        ...(cfg.playbookHoldoutRatio === undefined ? {} : { playbookHoldoutRatio: cfg.playbookHoldoutRatio }),
+        ...(cfg.playbookFingerprint === undefined ? {} : { playbookFingerprint: cfg.playbookFingerprint }),
         memoryRetrievalCount: cfg.memoryRetrievalCount,
         embed: async () => [],
       },
@@ -239,6 +242,7 @@ export class Agent {
         theoryMemory: this.theoryMemory,
         mistakes: cfg.mistakes,
         procedureStore: cfg.procedureStore,
+        playbookStore: cfg.playbookStore,
         eventLog: cfg.eventLog ?? createEventLogWriter(),
       },
     );
@@ -507,6 +511,8 @@ export class Agent {
       storeEnabled: true,
       cognitionEnabled: false,
       strategyEnabled: false,
+      playbookEnabled: cfg.playbookEnabled === true && cfg.playbookStore !== undefined,
+      ...(cfg.playbookHoldoutRatio === undefined ? {} : { playbookHoldoutRatio: cfg.playbookHoldoutRatio }),
       memoryRetrievalCount: cfg.memoryRetrievalCount,
     });
     callbacks.onPhase?.("thinking");
@@ -579,6 +585,7 @@ export class Agent {
       theoryContext: "",
       recoveryContext: "",
       procedureContext: "",
+      playbookContext: "",
       searchContext: "",
       queryEmbedding: null,
       embeddingModel: undefined,
@@ -620,10 +627,12 @@ export class Agent {
     this.lastAssistantResponse = turnCtx.lastAssistantResponse;
     this.lastUserMessage = turnCtx.lastUserMessage;
     if (promptAssembly.kind === "debate") {
+      turnCtx.confirmCognitivePrompt?.("");
       yield promptAssembly.debateOutput;
       return;
     }
     const { fullSystemPrompt, openaiTools, toolContext, droppedSections } = promptAssembly;
+    turnCtx.confirmCognitivePrompt?.(fullSystemPrompt);
     // 10. ReAct loop
     const toolExec: ToolExecContext = {
       tools: cfg.tools,
@@ -650,6 +659,7 @@ export class Agent {
       messages: this.messages,
       fullSystemPrompt,
       openaiTools,
+      allOpenAITools: promptAssembly.allOpenAITools,
       toolContext,
       responseMode,
       toolExec,

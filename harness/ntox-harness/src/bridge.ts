@@ -6,14 +6,10 @@ import { SkillRegistry } from "../../../dist/skills/registry.js";
 import { ProcedureStore } from "../../../dist/memory/procedure-store.js";
 import { proposeProcedureCandidate } from "../../../dist/memory/procedure-candidates.js";
 import type { ProcedureStep } from "../../../dist/memory/procedure-store.js";
+import type { PlaybookStore } from "../../../dist/memory/playbook.js";
 import { emptyAttribution } from "../../../dist/kernel/execution-event.js";
 import type { EventLogWriter } from "../../../dist/kernel/event-log.js";
-import type {
-  NtoxHarnessConfig,
-  PreStepInput,
-  ToolResultInput,
-  TurnEndInput,
-} from "./types.js";
+import type { NtoxHarnessConfig, PreStepInput, ToolResultInput, TurnEndInput } from "./types.js";
 
 export interface NtoxHarnessServices {
   memory?: MemoryStore;
@@ -21,6 +17,7 @@ export interface NtoxHarnessServices {
   mistakes?: MistakeJournal;
   skillRegistry?: SkillRegistry;
   procedureStore?: ProcedureStore;
+  playbookStore?: PlaybookStore;
   eventLog?: EventLogWriter;
   runId?: string;
 }
@@ -51,6 +48,11 @@ export class NtoxHarnessBridge {
       {
         cognitionEnabled: true,
         proceduresEnabled: config.enableProceduralMemory === true,
+        playbookEnabled: config.playbookEnabled === true && services.playbookStore !== undefined,
+        playbookHoldoutRatio: config.playbookHoldoutRatio,
+        playbookFingerprint: config.playbookFingerprint,
+        playbookMaxBullets: config.playbookMaxBullets,
+        playbookCreditThreshold: config.playbookCreditThreshold,
       },
       {
         memory: services.memory ?? new MemoryStore(),
@@ -58,6 +60,7 @@ export class NtoxHarnessBridge {
         mistakes: services.mistakes ?? new MistakeJournal(),
         skillRegistry: services.skillRegistry ?? new SkillRegistry(),
         procedureStore: this.procedureStore,
+        playbookStore: services.playbookStore,
         eventLog: this.eventLog,
         runId: this.runId,
       },
@@ -66,6 +69,7 @@ export class NtoxHarnessBridge {
 
   async preStep(input: PreStepInput) {
     return this.layer.beforeStep({
+      deferPlaybookActivation: input.deferPlaybookActivation,
       sessionId: input.sessionId,
       turnId: input.turnId,
       userMessage: input.userMessage,
@@ -107,11 +111,7 @@ export class NtoxHarnessBridge {
       ...(input.modelCallIds === undefined ? {} : { modelCallIds: input.modelCallIds }),
     });
 
-    if (
-      this.config.enableProceduralMemory !== true ||
-      input.wasCorrection === true ||
-      input.falseSuccess === true
-    ) {
+    if (this.config.enableProceduralMemory !== true || input.wasCorrection === true || input.falseSuccess === true) {
       return { learning };
     }
 

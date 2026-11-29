@@ -97,7 +97,16 @@ export interface StreamChunk {
   toolCalls?: ToolCall[];
 }
 
-export interface NtoxConfig {
+export interface TokenOptimizationFlags {
+  compactRuntimeEnabled?: boolean;
+  promptCacheEnabled?: boolean;
+  scopedToolsEnabled?: boolean;
+  modularPromptEnabled?: boolean;
+  toolCompactionEnabled?: boolean;
+  autoDebateEnabled?: boolean;
+}
+
+export interface NtoxConfig extends TokenOptimizationFlags {
   schemaVersion?: number;
   apiKey: string;
   model: string;
@@ -129,6 +138,10 @@ export interface NtoxConfig {
   /** Phase 3 experimental: verified procedural memory (procedure store + applicability
    *  checking + reuse). Disabled by default; additive to episodic memory, never replacing it. */
   proceduralMemoryEnabled: boolean;
+  /** ACE-style scored playbook from corrections. Opt-in; default off. */
+  playbookEnabled?: boolean;
+  /** Deterministic no-playbook control arm ratio (0 disables holdout). */
+  playbookHoldoutRatio?: number;
   routingMode?: "legacy" | "auto" | "direct" | "grounded" | "agentic";
   directSystemPrompt?: string;
   systemContextBudget: number;
@@ -437,12 +450,15 @@ export interface AgentToolTrace {
 }
 
 export interface ContextBudgetLedger {
+  /** Character-based estimates, with selection measured after final assembly. */
+  sections?: { name: string; estimatedTokens: number; included: boolean }[];
   system: number;
   strategy: number;
   cognition: number;
   memory: number;
   theory: number;
   mistakes: number;
+  playbook: number;
   user: number;
   plan: number;
   narrative: number;
@@ -476,6 +492,14 @@ export interface AgentTurnTrace {
   checkpointIds: string[];
   contextBudget?: ContextBudgetLedger;
   droppedContextSections?: string[];
+  tokenUsage?: {
+    llmCalls: number;
+    inputTokens: number;
+    outputTokens: number;
+    cachedTokens: number;
+    costUsd: number;
+    toolSchemaTokens?: number;
+  };
   theoryReason?: string;
   debateSkipped?: string;
   modelCritique?: { gaps: number; retried: boolean };

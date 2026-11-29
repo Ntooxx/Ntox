@@ -28,6 +28,7 @@ import { createNotifyTool } from "../tools/notify.js";
 import { createProfileEvalTool } from "../tools/profile-eval.js";
 import { MemoryStore } from "../memory/episodic.js";
 import { ProcedureStore } from "../memory/procedure-store.js";
+import { PlaybookStore } from "../memory/playbook.js";
 import { UserModel } from "../memory/user-model.js";
 import { Reflector } from "../meta/reflector.js";
 import { MistakeJournal } from "../meta/mistakes.js";
@@ -219,6 +220,7 @@ export function createAgentConfig(
   sessionId: string,
   overrides: Partial<AgentConfig> = {},
 ): AgentConfig {
+  const compact = config.compactRuntimeEnabled === true;
   return {
     llm: infra.llm,
     tools: infra.tools,
@@ -259,8 +261,18 @@ export function createAgentConfig(
     skillRegistry: infra.skillRegistry,
     procedureStore: config.proceduralMemoryEnabled ? new ProcedureStore() : undefined,
     proceduralMemoryEnabled: config.proceduralMemoryEnabled,
+    playbookEnabled: config.playbookEnabled === true,
+    playbookStore: config.playbookEnabled === true ? new PlaybookStore() : undefined,
+    playbookHoldoutRatio: config.playbookHoldoutRatio,
+    playbookFingerprint: `ntox-playbook-v1:${config.model}:${config.provider}`,
     routingMode: config.routingMode,
     directSystemPrompt: config.directSystemPrompt,
+    compactRuntimeEnabled: compact,
+    promptCacheEnabled: config.promptCacheEnabled ?? compact,
+    scopedToolsEnabled: config.scopedToolsEnabled ?? compact,
+    modularPromptEnabled: config.modularPromptEnabled ?? compact,
+    toolCompactionEnabled: config.toolCompactionEnabled ?? compact,
+    autoDebateEnabled: config.autoDebateEnabled,
     maxContextMessages: 120,
     contextTokenBudget: 300_000,
     ...overrides,

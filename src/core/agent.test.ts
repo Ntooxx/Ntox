@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, it, expect, vi } from "vitest";
-import { mkdtempSync, rmSync } from "node:fs";
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import {
@@ -30,6 +30,9 @@ import { NtoxAliveBridge } from "../alive/ntox.js";
 import { searchTool } from "../tools/search.js";
 import { webFetchTool } from "../tools/web.js";
 import { ApiError, NetworkError, StreamError } from "./errors.js";
+import { PlaybookStore } from "../memory/playbook.js";
+import { readTool, writeTool } from "../tools/filesystem.js";
+import { createPolicyRuntime, enforceToolPolicy, getDefaultProfile, scopeDefaultProfile } from "./policy.js";
 
 function makeConfig(overrides: Partial<AgentConfig> = {}): AgentConfig {
   const llm = {
@@ -64,6 +67,148 @@ function makeConfig(overrides: Partial<AgentConfig> = {}): AgentConfig {
     ...overrides,
   };
 }
+
+describe("Agent — review regressions", () => {
+  async function run(agent: Agent, input: string) {
+    for await (const _ of agent.run(input, {
+      onToken: () => {},
+      onToolCall: () => {},
+      onToolResult: () => {},
+      onUsage: () => {},
+      onThinking: () => {},
+    })) {
+      /* drain */
+    }
+  }
+
+  it.each([false, true])("attributes the final prompt in both budget paths (compiler=%s)", async (compiler) => {
+    const dir = mkdtempSync(join(tmpdir(), "ntox-agent-attribution-"));
+    try {
+      for (const included of [false, true]) {
+        const store = new PlaybookStore({
+          path: join(dir, `${included}.json`),
+          deltaPath: join(dir, `${included}.jsonl`),
+          keyDir: dir,
+        });
+        const bullets = Array.from(
+          { length: 5 },
+          (_, index) =>
+            store.upsertFromCorrection({
+              topicKey: `records sorting ${index}`,
+              correction: `Records sorting convention ${index}: ${"preserve the specified ordering and fields. ".repeat(8)}`,
+            }).bullet,
+        );
+        const cfg = makeConfig({
+          playbookEnabled: true,
+          playbookStore: store,
+          playbookHoldoutRatio: 0,
+          systemContextBudget: included ? 5000 : 1,
+          contextCompilerEnabled: compiler,
+          mind: compiler ? new Mind({ rootDir: join(dir, `mind-${included}`) }) : undefined,
+          skipReflection: true,
+        });
+        let finalPrompt = "";
+        (
+          cfg.llm as unknown as { stream: (messages: unknown[], system: string) => AsyncGenerator<{ delta: string }> }
+        ).stream = async function* (_messages, system) {
+          finalPrompt = system;
+          yield { delta: "The records sorting conventions determine the required order." };
+        };
+        const agent = new Agent(cfg);
+        await run(agent, "What are the records sorting conventions for this workspace?");
+        expect(finalPrompt.includes("## Playbook")).toBe(included);
+        for (const bullet of bullets) expect(store.get(bullet.id)!.injections).toBe(included ? 1 : 0);
+        const trace = agent.getLastTrace()!;
+        expect(trace.contextBudget!.sections!.find((s) => s.name === "playbook")?.included).toBe(included);
+        expect(trace.contextBudget!.playbook > 0).toBe(included);
+        expect(trace.droppedContextSections?.includes("playbook") ?? false).toBe(!included);
+      }
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
+  it("runs a scripted recovery workflow through real policy, filesystem tools and final prompt memory", async () => {
+    const dir = mkdtempSync(join(tmpdir(), "ntox-agent-workflow-"));
+    try {
+      writeFileSync(join(dir, "records.txt"), "a=3\nb=9\n");
+      const store = new PlaybookStore({
+        path: join(dir, "memory.json"),
+        deltaPath: join(dir, "memory.jsonl"),
+        keyDir: dir,
+      });
+      const bullet = store.upsertFromCorrection({
+        topicKey: "records sorting",
+        correction: "Sort records by descending score and output only comma-separated IDs.",
+      }).bullet;
+      const policy = createPolicyRuntime(scopeDefaultProfile(getDefaultProfile([], "default"), dir));
+      const tools = new ToolRegistry();
+      tools.register(enforceToolPolicy(readTool, policy));
+      tools.register(enforceToolPolicy(writeTool, policy));
+      const cfg = makeConfig({
+        tools,
+        policy,
+        playbookEnabled: true,
+        playbookStore: store,
+        playbookHoldoutRatio: 0,
+        skipReflection: true,
+      });
+      let calls = 0;
+      (
+        cfg.llm as unknown as {
+          stream: (
+            messages: { role: string; content: string }[],
+            system: string,
+          ) => AsyncGenerator<{ delta: string; toolCalls?: ToolCall[] }>;
+        }
+      ).stream = async function* (messages, system) {
+        calls++;
+        expect(system).toContain(bullet.text);
+        if (calls === 1)
+          yield {
+            delta: "",
+            toolCalls: [{ id: "missing", name: "read", arguments: JSON.stringify({ path: join(dir, "missing.txt") }) }],
+          };
+        else if (calls === 2) {
+          expect(messages.some((m) => m.role === "tool" && /ENOENT|not found|does not exist/i.test(m.content))).toBe(
+            true,
+          );
+          yield {
+            delta: "",
+            toolCalls: [{ id: "read", name: "read", arguments: JSON.stringify({ path: join(dir, "records.txt") }) }],
+          };
+        } else if (calls === 3) {
+          expect(messages.some((m) => m.role === "tool" && m.content.includes("b=9"))).toBe(true);
+          yield {
+            delta: "",
+            toolCalls: [
+              {
+                id: "write",
+                name: "write",
+                arguments: JSON.stringify({ path: join(dir, "sorted.txt"), content: "b,a" }),
+              },
+            ],
+          };
+        } else yield { delta: "Recovered from the missing file by reading records.txt. Wrote sorted.txt with b,a." };
+      };
+      const agent = new Agent(cfg);
+      await run(
+        agent,
+        `Read the records file in ${dir}, sort records by score using the saved convention, and write sorted.txt. Recover if the first file is missing.`,
+      );
+      expect(readFileSync(join(dir, "sorted.txt"), "utf8")).toBe("b,a");
+      expect(agent.getLastTrace()!.toolCalls.map((call) => [call.name, call.success])).toEqual([
+        ["read", false],
+        ["read", true],
+        ["write", true],
+      ]);
+      expect(store.get(bullet.id)!.injections).toBe(1);
+      expect(store.get(bullet.id)!.helpful).toBe(0); // Tool success alone is not an objective learning score.
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+});
 
 describe("Agent — resetConversation", () => {
   it("clears messages and counters", () => {

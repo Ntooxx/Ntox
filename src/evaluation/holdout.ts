@@ -24,6 +24,15 @@ function isHoldoutId(id: string, fingerprint: string, ratio: number): boolean {
   return fnv1a(`${fingerprint}::${id}`) % 1000 < ratio * 1000;
 }
 
+/**
+ * Deterministic per-id holdout decision. Exposed for the runtime playbook control
+ * arm so a turn is assigned the same way as a fused holdout task.
+ */
+export function isHoldoutFingerprinted(id: string, fingerprint: string, ratio: number): boolean {
+  if (ratio <= 0) return false;
+  return isHoldoutId(id, fingerprint, ratio);
+}
+
 /** Deterministically split task ids into train/holdout for a given fingerprint. */
 export function splitHoldout(ids: string[], fingerprint: string, ratio = 0.2): { train: string[]; holdout: string[] } {
   const unique = Array.from(new Set(ids)).sort();

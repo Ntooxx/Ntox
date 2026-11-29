@@ -77,6 +77,7 @@
     "eval:skill-author": "npm run build && node scripts/measure-skill-author.mjs",
     "eval:longitudinal": "npm run build && node scripts/bench-meta.mjs --longitudinal",
     "eval:scorecard": "npm run build && node scripts/experiments/scorecard/run.mjs",
+    "eval:playbook": "npm run build && node scripts/report-playbook-holdout.mjs",
     "eval:routing": "npm run build && node scripts/bench-routing.mjs",
     "eval:cognitive-gain": "npm run build && node scripts/bench-cognitive-gain.mjs",
     "e2e:live": "npm run build && node scripts/e2e-live.mjs --all",

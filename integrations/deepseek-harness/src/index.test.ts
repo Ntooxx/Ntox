@@ -6,7 +6,31 @@ import type { Agent, PreStepDecision } from "@deepseek-ai/dsh-agent";
 import type { Session, SessionEvent } from "@deepseek-ai/dsh-session";
 import type { ToolExecution, ToolExecutionResult } from "@deepseek-ai/dsh-tools";
 import type { CognitiveLayer, CognitiveStepContext } from "ntox/cognition";
-import { registerCognitiveLayer } from "./index.js";
+import { layerOptions, registerCognitiveLayer } from "./index.js";
+
+describe("DSH plugin config surface", () => {
+  it("maps opt-in playbook options into the cognitive layer", () => {
+    expect(
+      layerOptions({
+        playbookEnabled: true,
+        playbookHoldoutRatio: 0,
+        playbookFingerprint: "grid-v20",
+        playbookMaxBullets: 3,
+        playbookCreditThreshold: 0.7,
+      }),
+    ).toMatchObject({
+      playbookEnabled: true,
+      playbookHoldoutRatio: 0,
+      playbookFingerprint: "grid-v20",
+      playbookMaxBullets: 3,
+      playbookCreditThreshold: 0.7,
+    });
+  });
+
+  it("keeps the playbook off when no option is supplied", () => {
+    expect(layerOptions({}).playbookEnabled).toBeUndefined();
+  });
+});
 
 type Handler = (...args: never[]) => unknown;
 
@@ -29,8 +53,11 @@ function createLayer(): {
   beforeStep: ReturnType<typeof vi.fn>;
   afterTool: ReturnType<typeof vi.fn>;
   afterTurn: ReturnType<typeof vi.fn>;
+  confirmPrompt: ReturnType<typeof vi.fn>;
 } {
+  const confirmPrompt = vi.fn();
   const context: CognitiveStepContext = {
+    confirmPrompt,
     sessionId: "session-1",
     turnId: "1",
     queryType: "coding",
@@ -44,6 +71,8 @@ function createLayer(): {
       correctionIncluded: false,
       recoveryIncluded: false,
       proceduresIncluded: false,
+      playbookIncluded: false,
+      playbookHoldout: false,
       errors: [],
     },
   };
@@ -63,6 +92,7 @@ function createLayer(): {
     beforeStep,
     afterTool,
     afterTurn,
+    confirmPrompt,
   };
 }
 
@@ -80,7 +110,7 @@ function createAgent(): Agent {
 describe("registerCognitiveLayer", () => {
   it("translates Harness lifecycle events into cognitive layer calls", async () => {
     const { ctx, handlers } = createContext();
-    const { layer, beforeStep, afterTool, afterTurn } = createLayer();
+    const { layer, beforeStep, afterTool, afterTurn, confirmPrompt } = createLayer();
     const agent = createAgent();
     let releaseTool: () => void = () => undefined;
     const toolSettled = new Promise<void>((resolve) => {
@@ -115,9 +145,11 @@ describe("registerCognitiveLayer", () => {
         turnId: "1",
         userMessage: "Implement the adapter",
         workspace: "C:/workspace",
+        deferPlaybookActivation: true,
       }),
     );
     expect(decision.kind).toBe("enter");
+    expect(confirmPrompt).toHaveBeenCalledWith("## NTOX Cognitive Context\n\nUse the coding strategy.");
     if (decision.kind === "enter") {
       expect(decision.messages).toHaveLength(3);
       expect(decision.messages[2].source.kind).toBe("ntox-cognition");
@@ -213,5 +245,35 @@ describe("registerCognitiveLayer", () => {
         }),
       ),
     );
+  });
+
+  it("discards prepared attribution when cancellation arrives during context preparation", async () => {
+    const { ctx, handlers } = createContext();
+    const { layer, beforeStep, confirmPrompt } = createLayer();
+    const agent = createAgent();
+    const abort = new AbortController();
+    const context = await layer.beforeStep({
+      sessionId: "session-1",
+      turnId: "1",
+      userMessage: "Implement the adapter",
+    });
+    beforeStep.mockImplementationOnce(async () => {
+      abort.abort();
+      return context;
+    });
+    registerCognitiveLayer(ctx, layer);
+    const preStep = handlers.get("agent/pre-step") as unknown as (
+      payload: { agent: Agent; messages: UserMessage[]; turn: number; step: number; signal: AbortSignal },
+      next: () => Promise<PreStepDecision>,
+    ) => Promise<PreStepDecision>;
+    const message = createUserMessage({
+      content: [{ type: "text", text: "Implement the adapter" }],
+      source: { kind: "user" },
+    });
+    const decision = { kind: "enter", messages: [message] } as PreStepDecision;
+    expect(
+      await preStep({ agent, messages: [message], turn: 1, step: 1, signal: abort.signal }, async () => decision),
+    ).toBe(decision);
+    expect(confirmPrompt).toHaveBeenCalledExactlyOnceWith("");
   });
 });

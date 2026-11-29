@@ -5,7 +5,7 @@ import type { ContentBlock, ContextFormed, UserMessage } from "@deepseek-ai/dsh-
 import type { Session, SessionEvent } from "@deepseek-ai/dsh-session";
 import type { ToolExecution, ToolExecutionResult } from "@deepseek-ai/dsh-tools";
 import z from "@deepseek-ai/schemastery";
-import { createCognitiveLayer, extractCorrection, isUserCorrection } from "ntox/cognition";
+import { createCognitiveLayer, extractCorrection, isUserCorrection, PlaybookStore } from "ntox/cognition";
 import type { CognitiveLayer, CognitiveLayerOptions } from "ntox/cognition";
 import type { ExecutionRuntime } from "ntox/kernel";
 
@@ -36,6 +36,12 @@ export interface Config {
   storeEnabled?: boolean;
   memoryRetrievalCount?: number;
   maxToolOutcomesPerTurn?: number;
+  /** ACE-style scored playbook. Opt-in; default off so vanilla DSH is unchanged. */
+  playbookEnabled?: boolean;
+  playbookHoldoutRatio?: number;
+  playbookFingerprint?: string;
+  playbookMaxBullets?: number;
+  playbookCreditThreshold?: number;
 }
 
 export const Config: z<Config> = z.object({
@@ -47,6 +53,11 @@ export const Config: z<Config> = z.object({
   storeEnabled: z.boolean().default(true),
   memoryRetrievalCount: z.number().step(1).min(1).default(5),
   maxToolOutcomesPerTurn: z.number().step(1).min(1).default(20),
+  playbookEnabled: z.boolean().default(false),
+  playbookHoldoutRatio: z.number().min(0).max(1).default(0.08),
+  playbookFingerprint: z.string().default("ntox-playbook-v1"),
+  playbookMaxBullets: z.number().step(1).min(1).default(5),
+  playbookCreditThreshold: z.number().min(0).max(1).default(0.5),
 });
 
 interface TurnState {
@@ -103,7 +114,7 @@ function correctionFor(userMessage: string, previousAssistantResponse?: string):
   };
 }
 
-function layerOptions(config: Config): CognitiveLayerOptions {
+export function layerOptions(config: Config): CognitiveLayerOptions {
   return {
     cognitionEnabled: config.cognitionEnabled,
     memoryEnabled: config.memoryEnabled,
@@ -113,11 +124,19 @@ function layerOptions(config: Config): CognitiveLayerOptions {
     storeEnabled: config.storeEnabled,
     memoryRetrievalCount: config.memoryRetrievalCount,
     maxToolOutcomesPerTurn: config.maxToolOutcomesPerTurn,
+    playbookEnabled: config.playbookEnabled,
+    playbookHoldoutRatio: config.playbookHoldoutRatio,
+    playbookFingerprint: config.playbookFingerprint,
+    playbookMaxBullets: config.playbookMaxBullets,
+    playbookCreditThreshold: config.playbookCreditThreshold,
   };
 }
 
 export function apply(ctx: Context, config: Config = {}, runtime?: ExecutionRuntime): void {
-  const layer = createCognitiveLayer(layerOptions(config));
+  // The store is harness-side state under NTOX_DIR; the raw rule file is never exposed
+  // to the model as a tool. Created only when the opt-in flag is set.
+  const services = config.playbookEnabled === true ? { playbookStore: new PlaybookStore() } : {};
+  const layer = createCognitiveLayer(layerOptions(config), services);
   registerCognitiveLayer(ctx, layer, runtime);
 }
 
@@ -142,8 +161,12 @@ export function registerCognitiveLayer(ctx: Context, layer: CognitiveLayer, runt
       turnId,
       userMessage,
       workspace: agent.session.header.cwd,
+      deferPlaybookActivation: true,
     });
-    if (signal.aborted) return decision;
+    if (signal.aborted) {
+      context.confirmPrompt?.("");
+      return decision;
+    }
     if (context.diagnostics.errors.length > 0) {
       ctx.logger.warn(`ntox-cognition context completed with errors: ${context.diagnostics.errors.join("; ")}`);
     }
@@ -160,7 +183,10 @@ export function registerCognitiveLayer(ctx: Context, layer: CognitiveLayer, runt
       assistantResponse: "",
       correction: correctionFor(userMessage, lastAssistantResponses.get(sessionId)),
     });
-    if (!context.prompt) return decision;
+    if (!context.prompt) {
+      context.confirmPrompt?.("");
+      return decision;
+    }
     const cognitiveMessage = createUserMessage({
       content: [{ type: "text", text: context.prompt }],
       source: {
@@ -169,6 +195,7 @@ export function registerCognitiveLayer(ctx: Context, layer: CognitiveLayer, runt
         sections: context.sections.map((section) => ({ name: section.name, text: section.content })),
       },
     });
+    context.confirmPrompt?.(context.prompt);
     return { kind: "enter", messages: [...decision.messages, cognitiveMessage] };
   });
 

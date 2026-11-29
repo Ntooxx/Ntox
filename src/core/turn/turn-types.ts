@@ -66,6 +66,8 @@ export type TurnContext = {
   theoryContext: string;
   recoveryContext: string;
   procedureContext: string;
+  playbookContext: string;
+  confirmCognitivePrompt?: (prompt: string) => void;
   searchContext: string;
   queryEmbedding: number[] | null;
   embeddingModel: string | undefined;
@@ -84,6 +86,7 @@ export type TurnContext = {
   planContext: string;
   narrativeContext: string;
   skillContext: string;
+  activeSkillTools?: string[];
   libraryFrameworkContext: string;
   aliveContext: string;
 };

@@ -33,6 +33,9 @@ import {
   type ToolExecContext,
 } from "./tool-executor.js";
 import { checkFalseSuccess } from "./false-success.js";
+import { ACTIVATE_TOOLS_NAME, activateDeferredTools } from "../../tools/tool-loader.js";
+import { foldToolHistory } from "./history-fold.js";
+import { buildToolCoupledGuidance } from "./modular-prompt.js";
 import type { RoutingDecision } from "../../evaluation/routing.js";
 
 export interface ReactLoopInput {
@@ -43,6 +46,7 @@ export interface ReactLoopInput {
   messages: Message[];
   fullSystemPrompt: string;
   openaiTools: ReturnType<ToolRegistry["toOpenAITools"]>;
+  allOpenAITools?: ReturnType<ToolRegistry["toOpenAITools"]>;
   toolContext: ToolContext;
   responseMode: ResponseMode;
   toolExec: ToolExecContext;
@@ -58,11 +62,16 @@ export interface ReactLoopInput {
 
 export async function* runReactLoop(input: ReactLoopInput): AsyncGenerator<string> {
   const { cfg, callbacks, options, userInput, messages, responseMode, toolExec, runtime, trace } = input;
-  const openaiTools = input.openaiTools;
-  const fullSystemPrompt = input.fullSystemPrompt;
+  let activeTools = input.openaiTools;
+  const allTools = input.allOpenAITools ?? input.openaiTools;
+  let activeSystemPrompt = input.fullSystemPrompt;
   const toolContext = input.toolContext;
+  const compact = cfg.compactRuntimeEnabled === true;
+  const modular = cfg.modularPromptEnabled ?? compact;
+  const compactTools = cfg.toolCompactionEnabled ?? compact;
+  const maxToolResultChars = compactTools ? 5000 : undefined;
   const agenticContinuation = allowsAgenticContinuation(input.routing?.route);
-  const emitFinalStream = openaiTools.length === 0 || responseMode === "simple-query" || !agenticContinuation;
+  const emitFinalStream = activeTools.length === 0 || responseMode === "simple-query" || !agenticContinuation;
 
   // 10. ReAct loop
   callbacks.onPhase?.("responding");
@@ -76,6 +85,10 @@ export async function* runReactLoop(input: ReactLoopInput): AsyncGenerator<strin
   let modelCritiqueUsed = false;
   let turnCostUsd = 0;
   let turnTokens = 0;
+  let totalInputTokens = 0;
+  let totalOutputTokens = 0;
+  let totalCachedTokens = 0;
+  let llmCalls = 0;
   const toolCallBudget: ToolCallBudget = { total: 0, web: 0 };
   const failedToolCalls = new Map<string, string>();
   const repeatWatch: RepeatWatch = { names: null, tokens: null, strikes: 0, notifiedAt: 0 };
@@ -88,10 +101,12 @@ export async function* runReactLoop(input: ReactLoopInput): AsyncGenerator<strin
     const availableTools =
       toolCallBudget.total >= MAX_TOOL_CALLS_PER_TURN
         ? []
-        : openaiTools.filter(
+        : activeTools.filter(
             (tool) => !(toolCallBudget.web >= MAX_WEB_TOOL_CALLS_PER_TURN && WEB_TOOL_NAMES.has(tool.function.name)),
           );
-    const streamIter = cfg.llm.stream(messages, fullSystemPrompt, availableTools, options.signal);
+    const outgoingMessages = compactTools ? foldToolHistory(messages) : messages;
+    llmCalls++;
+    const streamIter = cfg.llm.stream(outgoingMessages, activeSystemPrompt, availableTools, options.signal);
     const pendingToolCalls: ToolCall[] = [];
     let discardedToolCalls = 0;
     let providerToolCallLimitReached = false;
@@ -102,6 +117,9 @@ export async function* runReactLoop(input: ReactLoopInput): AsyncGenerator<strin
           callbacks.onUsage(chunk.usage);
           turnCostUsd += chunk.usage.cost;
           turnTokens += chunk.usage.inputTokens + chunk.usage.outputTokens;
+          totalInputTokens += chunk.usage.inputTokens;
+          totalOutputTokens += chunk.usage.outputTokens;
+          totalCachedTokens += chunk.usage.cachedTokens ?? 0;
         }
         if (chunk.toolCalls && chunk.toolCalls.length > 0) {
           const remaining = MAX_TOOL_CALLS_PER_RESPONSE - pendingToolCalls.length;
@@ -146,7 +164,7 @@ export async function* runReactLoop(input: ReactLoopInput): AsyncGenerator<strin
       throw e;
     }
 
-    if (pendingToolCalls.length === 0 && responseBuffer && openaiTools.length > 0) {
+    if (pendingToolCalls.length === 0 && responseBuffer && activeTools.length > 0) {
       const legacy = extractLegacyXmlToolCalls(responseBuffer, (name) => cfg.tools.get(name) !== undefined);
       if (legacy.calls.length > 0) {
         pendingToolCalls.push(...legacy.calls);
@@ -156,15 +174,44 @@ export async function* runReactLoop(input: ReactLoopInput): AsyncGenerator<strin
 
     if (pendingToolCalls.length > 0) {
       input.pushMessage({ role: "assistant", content: responseBuffer || "(tool call)", tool_calls: pendingToolCalls });
-      await executeToolBatch(
-        toolExec,
-        pendingToolCalls,
-        toolContext,
-        failedToolCalls,
-        callbacks,
-        toolCallBudget,
-        repeatWatch,
-      );
+      const activateCalls = pendingToolCalls.filter((tc) => tc.name === ACTIVATE_TOOLS_NAME);
+      const normalCalls = pendingToolCalls.filter((tc) => tc.name !== ACTIVATE_TOOLS_NAME);
+      for (const ac of activateCalls) {
+        let names: string[] = [];
+        try {
+          const parsed = JSON.parse(ac.arguments || "{}") as { names?: unknown };
+          if (Array.isArray(parsed.names)) names = parsed.names.filter((n): n is string => typeof n === "string");
+        } catch {
+          /* ignore malformed args */
+        }
+        const res = activateDeferredTools(allTools, activeTools, names);
+        activeTools = res.activeTools;
+        if (modular && res.newlyActivated.length > 0) {
+          const extra = buildToolCoupledGuidance(new Set(res.newlyActivated));
+          if (extra && !activeSystemPrompt.includes(extra.trim())) activeSystemPrompt += extra;
+        }
+        input.pushMessage({
+          role: "tool",
+          tool_call_id: ac.id,
+          content: JSON.stringify({
+            success: true,
+            activated: res.newlyActivated,
+            unknown: res.unknown,
+          }),
+        });
+      }
+      if (normalCalls.length > 0) {
+        await executeToolBatch(
+          toolExec,
+          normalCalls,
+          toolContext,
+          failedToolCalls,
+          callbacks,
+          toolCallBudget,
+          repeatWatch,
+          maxToolResultChars,
+        );
+      }
       if (discardedToolCalls > 0 || providerToolCallLimitReached) {
         input.pushMessage({
           role: "user",
@@ -227,7 +274,7 @@ export async function* runReactLoop(input: ReactLoopInput): AsyncGenerator<strin
       !done &&
       agenticContinuation &&
       !isCompleteAnswer(responseBuffer) &&
-      openaiTools.length > 0 &&
+      activeTools.length > 0 &&
       actionNudges < MAX_ACTION_NUDGES &&
       attempts < 6 &&
       responseMode !== "simple-query" &&
@@ -249,12 +296,18 @@ export async function* runReactLoop(input: ReactLoopInput): AsyncGenerator<strin
       agenticContinuation &&
       planContinues < MAX_PLAN_CONTINUES &&
       attempts < MAX_TURN_ATTEMPTS &&
-      openaiTools.length > 0 &&
+      activeTools.length > 0 &&
       toolCallBudget.total < MAX_TOOL_CALLS_PER_TURN &&
       responseMode !== "profile-update"
     ) {
       const openTasks = unfinishedPlanTasks(cfg.sessionId);
-      if (openTasks.length > 0) {
+      const createdPlanOnly =
+        compact &&
+        /\b(create|make|write|draft|save)\b.{0,30}\bplan\b/i.test(userInput) &&
+        !/\b(execute|implement|run|complete|finish)\b/i.test(userInput) &&
+        (trace?.toolCalls.some((tc) => tc.name === "plan" && tc.args?.action === "create") ?? false) &&
+        openTasks.every((t) => t.status === "pending");
+      if (openTasks.length > 0 && !createdPlanOnly) {
         planContinues++;
         const taskList = openTasks
           .slice(0, 6)
@@ -295,6 +348,17 @@ export async function* runReactLoop(input: ReactLoopInput): AsyncGenerator<strin
         });
         continue;
       }
+    }
+
+    if (trace) {
+      trace.tokenUsage = {
+        llmCalls,
+        inputTokens: totalInputTokens,
+        outputTokens: totalOutputTokens,
+        cachedTokens: totalCachedTokens,
+        costUsd: turnCostUsd,
+        toolSchemaTokens: Math.ceil(JSON.stringify(activeTools).length / 4),
+      };
     }
 
     fullResponse += responseBuffer;

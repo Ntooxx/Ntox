@@ -60,9 +60,15 @@ export const grepTool: Tool = {
       const includeRegex = include ? globToRegex(include) : null;
 
       const entries = await readdir(dir, { recursive: true });
+      const matchBasename = Boolean(include) && !include.includes("/") && !include.includes("\\");
       const files = (entries as string[])
         .map((name) => name.replace(/\\/g, "/"))
-        .filter((name) => !includeRegex || includeRegex.test(name));
+        .filter((name) => !/(^|\/)(node_modules|\.git|dist)(\/|$)/.test(name))
+        .filter((name) => {
+          if (!includeRegex) return true;
+          const target = matchBasename && name.includes("/") ? name.slice(name.lastIndexOf("/") + 1) : name;
+          return includeRegex.test(target);
+        });
 
       const results: { file: string; line: number; content: string }[] = [];
       let totalMatches = 0;

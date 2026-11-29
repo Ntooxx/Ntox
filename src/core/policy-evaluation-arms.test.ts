@@ -5,7 +5,7 @@ import { join } from "node:path";
 import { randomUUID } from "node:crypto";
 import type { Tool, WorkspaceProfile } from "../types/index.js";
 import { createPolicyRuntime, enforceToolPolicy } from "./policy.js";
-import { EVENTS_DIR, MEMORY_DIR, PROCEDURES_DIR } from "./config.js";
+import { EVENTS_DIR, MEMORY_DIR, PLAYBOOK_DELTA_PATH, PLAYBOOK_PATH, PROCEDURES_DIR } from "./config.js";
 import { setInteractiveApproval } from "../tools/approval.js";
 
 /**
@@ -143,5 +143,22 @@ describe("evaluation-arm policy regression (Phase 0 baseline behaviour)", () => 
     const result = await enforceToolPolicy(tool("read"), runtime).execute({ path: raw });
     expect(result.success).toBe(false);
     expect(result.error).toContain("harness-authority-only");
+  });
+
+  it("the scored playbook store and delta log are harness-authority-only", async () => {
+    const workspace = root();
+    dirs.push(workspace);
+    const runtime = createPolicyRuntime(
+      profile(workspace, {
+        memoryAccess: "full",
+        readRoots: [workspace, MEMORY_DIR],
+        writeRoots: [workspace, MEMORY_DIR],
+      }),
+    );
+    for (const raw of [PLAYBOOK_PATH, PLAYBOOK_DELTA_PATH]) {
+      const result = await enforceToolPolicy(tool("read"), runtime).execute({ path: raw });
+      expect(result.success).toBe(false);
+      expect(result.error).toContain("harness-authority-only");
+    }
   });
 });

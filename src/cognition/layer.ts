@@ -6,6 +6,10 @@ import { MistakeJournal } from "../meta/mistakes.js";
 import { classifyQuery, getStrategyPrompt } from "../meta/strategist.js";
 import { ProcedureStore } from "../memory/procedure-store.js";
 import { renderProcedureForPrompt } from "../memory/procedure-reuse.js";
+import type { PlaybookStore } from "../memory/playbook.js";
+import { applyPlaybookCredit, normalizePlaybookOptions, preparePlaybookStep } from "./playbook-injection.js";
+import type * as Playbook from "./playbook-injection.js";
+import { createEpisode, errorMessage, renderPrompt, renderToolRecovery, turnKey } from "./layer-utils.js";
 import { SkillRegistry } from "../skills/registry.js";
 import type { Episode, PrimitiveRepresentation, QueryType } from "../types/index.js";
 import { CognitiveKernel } from "./kernel.js";
@@ -37,6 +41,7 @@ export interface CognitiveStepInput {
   workspace?: string;
   metadata?: Record<string, string>;
   includeSections?: boolean;
+  deferPlaybookActivation?: boolean;
   /** Correlation IDs supplied by the enclosing runtime. */
   runId?: string;
   attribution?: Partial<EventAttribution>;
@@ -45,7 +50,7 @@ export interface CognitiveStepInput {
 }
 
 export interface CognitiveContextSection {
-  name: "strategy" | "patterns" | "memory" | "theories" | "corrections" | "recovery" | "procedures";
+  name: "strategy" | "patterns" | "memory" | "theories" | "corrections" | "recovery" | "procedures" | "playbook";
   content: string;
 }
 
@@ -57,15 +62,19 @@ export interface CognitiveStepContext {
   embedding: number[] | null;
   sections: CognitiveContextSection[];
   prompt: string;
-  diagnostics: {
-    patternCount: number;
-    memoryIncluded: boolean;
-    theoryIncluded: boolean;
-    correctionIncluded: boolean;
-    recoveryIncluded: boolean;
-    proceduresIncluded: boolean;
-    errors: string[];
-  };
+  diagnostics: CognitiveDiagnostics;
+  /** Call once with the final prompt (or an empty string when discarded). */
+  confirmPrompt?: (prompt: string) => void;
+}
+
+interface CognitiveDiagnostics extends Playbook.PlaybookDiagnostics {
+  patternCount: number;
+  memoryIncluded: boolean;
+  theoryIncluded: boolean;
+  correctionIncluded: boolean;
+  recoveryIncluded: boolean;
+  proceduresIncluded: boolean;
+  errors: string[];
 }
 
 export interface CognitiveToolResult {
@@ -104,7 +113,7 @@ export interface CognitiveTurnResult {
   modelCallIds?: string[];
 }
 
-export interface CognitiveLearningResult {
+export interface CognitiveLearningResult extends Playbook.PlaybookLearning {
   sessionId: string;
   turnId?: string;
   memoryId?: string;
@@ -126,7 +135,7 @@ export interface CognitiveLayer {
   afterTurn(turn: CognitiveTurnResult): Promise<CognitiveLearningResult>;
 }
 
-export interface CognitiveLayerOptions {
+export interface CognitiveLayerOptions extends Partial<Playbook.PlaybookOptions> {
   cognitionEnabled?: boolean;
   memoryEnabled?: boolean;
   theoryEnabled?: boolean;
@@ -139,7 +148,7 @@ export interface CognitiveLayerOptions {
   embed?: CognitiveEmbedder;
 }
 
-export interface CognitiveLayerServices {
+export interface CognitiveLayerServices extends Playbook.PlaybookServices {
   kernel?: CognitiveKernel;
   memory?: MemoryStore;
   theoryMemory?: TheoryMemory;
@@ -151,7 +160,7 @@ export interface CognitiveLayerServices {
   runId?: string;
 }
 
-interface PendingStep {
+interface PendingStep extends Playbook.PlaybookPending {
   userMessage: string;
   embedding: number[] | null;
   embeddingModel?: string;
@@ -163,19 +172,6 @@ const EMPTY_REVIEW = {
   correctionPrompt: "",
 };
 
-function errorMessage(scope: string, error: unknown): string {
-  return `${scope}: ${error instanceof Error ? error.message : String(error)}`;
-}
-
-function turnKey(sessionId: string, turnId?: string): string {
-  return `${sessionId}:${turnId ?? "active"}`;
-}
-
-function renderPrompt(sections: CognitiveContextSection[]): string {
-  if (sections.length === 0) return "";
-  return `## NTOX Cognitive Context\n\n${sections.map((section) => section.content.trim()).join("\n\n")}`;
-}
-
 export class NtoxCognitiveLayer implements CognitiveLayer {
   private readonly options: Required<Omit<CognitiveLayerOptions, "embed">>;
   private readonly embed: CognitiveEmbedder;
@@ -184,6 +180,7 @@ export class NtoxCognitiveLayer implements CognitiveLayer {
   private readonly theoryMemory: TheoryMemory;
   private readonly mistakes: MistakeJournal;
   private readonly procedureStore?: ProcedureStore;
+  private readonly playbookStore?: PlaybookStore;
   private readonly pendingSteps = new Map<string, PendingStep>();
   private readonly toolOutcomes = new Map<string, CognitiveToolResult[]>();
   private readonly recentToolFailures = new Map<string, CognitiveToolResult[]>();
@@ -198,6 +195,7 @@ export class NtoxCognitiveLayer implements CognitiveLayer {
       mistakesEnabled: options.mistakesEnabled ?? true,
       strategyEnabled: options.strategyEnabled ?? true,
       storeEnabled: options.storeEnabled ?? true,
+      ...normalizePlaybookOptions(options),
       proceduresEnabled: options.proceduresEnabled ?? false,
       memoryRetrievalCount: Math.max(1, options.memoryRetrievalCount ?? 5),
       maxToolOutcomesPerTurn: Math.max(1, options.maxToolOutcomesPerTurn ?? 20),
@@ -209,6 +207,7 @@ export class NtoxCognitiveLayer implements CognitiveLayer {
     this.theoryMemory = services.theoryMemory ?? new TheoryMemory();
     this.mistakes = services.mistakes ?? new MistakeJournal();
     this.procedureStore = services.procedureStore;
+    this.playbookStore = services.playbookStore;
     this.eventLog = services.eventLog;
     this.runId = services.runId ?? `run_${randomUUID().slice(0, 8)}`;
     this.kernel.setEnabled(this.options.cognitionEnabled);
@@ -226,10 +225,15 @@ export class NtoxCognitiveLayer implements CognitiveLayer {
     strategyEnabled?: boolean;
     storeEnabled?: boolean;
     proceduresEnabled?: boolean;
+    playbookEnabled?: boolean;
+    playbookHoldoutRatio?: number;
     memoryRetrievalCount?: number;
   }): void {
     if (flags.memoryRetrievalCount !== undefined) {
       flags = { ...flags, memoryRetrievalCount: Math.max(1, flags.memoryRetrievalCount) };
+    }
+    if (flags.playbookHoldoutRatio !== undefined) {
+      flags = { ...flags, playbookHoldoutRatio: Math.max(0, Math.min(1, flags.playbookHoldoutRatio)) };
     }
     Object.assign(this.options, flags);
     if (flags.cognitionEnabled !== undefined) this.kernel.setEnabled(flags.cognitionEnabled);
@@ -291,11 +295,20 @@ export class NtoxCognitiveLayer implements CognitiveLayer {
       }
     }
 
+    const playbook: Playbook.PlaybookStepOutcome =
+      this.options.playbookEnabled && this.playbookStore
+        ? preparePlaybookStep(this.playbookStore, this.options, { ...input, includeSections })
+        : { content: "", holdout: false, errors: [] };
+    const playbookIncluded = Boolean(playbook.content);
+    const playbookHoldout = playbook.holdout;
+    errors.push(...playbook.errors);
+    if (playbook.content) sections.push({ name: "playbook", content: playbook.content });
+
     const failures = includeSections ? (this.recentToolFailures.get(input.sessionId) ?? []) : [];
     let recoveryIncluded = false;
     if (failures.length > 0) {
       recoveryIncluded = true;
-      sections.push({ name: "recovery", content: this.renderToolRecovery(failures) });
+      sections.push({ name: "recovery", content: renderToolRecovery(failures) });
       this.recentToolFailures.delete(input.sessionId);
     }
 
@@ -334,6 +347,8 @@ export class NtoxCognitiveLayer implements CognitiveLayer {
       userMessage: input.userMessage,
       embedding,
       embeddingModel: embedded?.model,
+      ...(playbook.beacon === undefined ? {} : { playbookBeacon: playbook.beacon }),
+      ...(playbookHoldout ? { playbookHoldout: true } : {}),
     });
 
     const context: CognitiveStepContext = {
@@ -351,29 +366,50 @@ export class NtoxCognitiveLayer implements CognitiveLayer {
         correctionIncluded,
         recoveryIncluded,
         proceduresIncluded,
+        playbookIncluded,
+        playbookHoldout,
         errors,
       },
     };
-    const recordError = this.record({
-      ...(input.runId === undefined ? {} : { runId: input.runId }),
-      ...(input.turnId === undefined ? {} : { turnId: input.turnId }),
-      kind: "beforeStep",
-      payload: {
-        sessionId: input.sessionId,
-        userMessage: input.userMessage,
-        queryType,
-        sectionNames: sections.map((section) => section.name),
-        diagnostics: { ...context.diagnostics, errors: [...errors] },
-      },
-      ...(input.policyDecision === undefined ? {} : { policyDecision: input.policyDecision }),
-      ...(input.modelCallIds === undefined ? {} : { modelCallIds: input.modelCallIds }),
-      attribution: {
-        ...emptyAttribution(),
-        activeSections: sections.map((section) => section.name),
-        ...input.attribution,
-      },
-    });
-    if (recordError) errors.push(recordError);
+    const recordContext = (activeSections: CognitiveContextSection[]) => {
+      const recordError = this.record({
+        ...(input.runId === undefined ? {} : { runId: input.runId }),
+        ...(input.turnId === undefined ? {} : { turnId: input.turnId }),
+        kind: "beforeStep",
+        payload: {
+          sessionId: input.sessionId,
+          userMessage: input.userMessage,
+          queryType,
+          sectionNames: sections.map((section) => section.name),
+          diagnostics: { ...context.diagnostics, errors: [...errors] },
+          playbookHoldout,
+          playbookBulletIds: playbook.beacon?.bulletIds ?? [],
+        },
+        ...(input.policyDecision === undefined ? {} : { policyDecision: input.policyDecision }),
+        ...(input.modelCallIds === undefined ? {} : { modelCallIds: input.modelCallIds }),
+        attribution: {
+          ...emptyAttribution(),
+          activeSections: activeSections.map((section) => section.name),
+          playbookIds: playbook.beacon?.bulletIds ?? [],
+          ...input.attribution,
+        },
+      });
+      if (recordError) errors.push(recordError);
+    };
+    if (input.deferPlaybookActivation) {
+      let confirmed = false;
+      context.confirmPrompt = (prompt) => {
+        if (confirmed) return;
+        confirmed = true;
+        try {
+          playbook.beacon = playbook.confirmPrompt?.(prompt);
+        } catch (error) {
+          errors.push(errorMessage("playbook-activation", error));
+        }
+        context.diagnostics.playbookIncluded = playbook.beacon?.fired === true;
+        recordContext(sections.filter((section) => prompt.includes(section.content)));
+      };
+    } else recordContext(sections);
     return context;
   }
 
@@ -417,6 +453,7 @@ export class NtoxCognitiveLayer implements CognitiveLayer {
     let episode: Episode | undefined;
     let memoryId: string | undefined;
     let mistakeId: string | undefined;
+    let playbookCredit: Playbook.PlaybookLearning["playbookCredit"];
     let theoryUpdated = false;
     let compiledPatterns: { name: string; abstract: boolean }[] = [];
     let review = { ...EMPTY_REVIEW, gaps: [] as string[] };
@@ -438,7 +475,7 @@ export class NtoxCognitiveLayer implements CognitiveLayer {
 
     if (this.options.theoryEnabled && this.options.storeEnabled) {
       try {
-        const learningEpisode = episode ?? this.createEpisode(turn, userMessage, embedded);
+        const learningEpisode = episode ?? createEpisode(turn, userMessage, embedded);
         this.theoryMemory.processEpisode(learningEpisode);
         theoryUpdated = true;
       } catch (error) {
@@ -478,6 +515,12 @@ export class NtoxCognitiveLayer implements CognitiveLayer {
       }
     }
 
+    if (this.options.playbookEnabled && this.playbookStore && pending?.playbookHoldout !== true) {
+      const outcome = applyPlaybookCredit(this.playbookStore, this.options, turn);
+      playbookCredit = outcome.credit;
+      errors.push(...outcome.errors);
+    }
+
     const outcomes = this.toolOutcomes.get(key) ?? [];
     const failures = outcomes.filter((outcome) => !outcome.success).slice(-3);
     if (failures.length > 0) {
@@ -495,6 +538,7 @@ export class NtoxCognitiveLayer implements CognitiveLayer {
       compiledPatterns,
       toolOutcomes: outcomes,
       review,
+      ...(playbookCredit === undefined ? {} : { playbookCredit }),
       errors,
     };
     const recordError = this.record({
@@ -544,47 +588,6 @@ export class NtoxCognitiveLayer implements CognitiveLayer {
       errors.push(errorMessage("embedding", error));
       return localEmbedder.embedSync(text);
     }
-  }
-
-  private createEpisode(turn: CognitiveTurnResult, userMessage: string, embedded: EmbeddedVector | null): Episode {
-    return {
-      id: `turn_${randomUUID().slice(0, 8)}`,
-      timestamp: Date.now(),
-      sessionId: turn.sessionId,
-      userMessage,
-      assistantResponse: turn.assistantResponse,
-      summary: userMessage.replace(/\s+/g, " ").trim().slice(0, 120),
-      embedding: embedded?.vector ?? [],
-      ...(embedded ? { embeddingModel: embedded.model } : {}),
-    };
-  }
-
-  private renderToolRecovery(failures: CognitiveToolResult[]): string {
-    const lines = failures.map((failure) => {
-      const detail = failure.error ? `: ${failure.error.slice(0, 240)}` : "";
-      return `- ${failure.toolName} failed${detail}\n  Next step: ${this.nextToolRecoveryStep(failure)}`;
-    });
-    return `## Tool Recovery Guidance\n${lines.join("\n")}`;
-  }
-
-  private nextToolRecoveryStep(failure: CognitiveToolResult): string {
-    const error = `${failure.error ?? ""} ${Object.values(failure.metadata ?? {}).join(" ")}`.toLowerCase();
-    if (/enoent|no such file|cannot find path|not found/.test(error)) {
-      return "Verify the path or discover the file before retrying.";
-    }
-    if (/permission|access denied|eperm|eacces/.test(error)) {
-      return "Check permissions or choose an allowed location before retrying.";
-    }
-    if (/timeout|timed out|aborted/.test(error)) {
-      return "Retry with a narrower command or inspect partial output first.";
-    }
-    if (/parsererror|commandnotfound|not recognized|syntax/.test(error)) {
-      return "Correct the command syntax for this shell before retrying.";
-    }
-    if (/test|assert|expect|failed/.test(error)) {
-      return "Inspect the failing assertion or logs, then change the smallest relevant code path.";
-    }
-    return "Change inputs or use a fallback; do not repeat the same call unchanged.";
   }
 }
 

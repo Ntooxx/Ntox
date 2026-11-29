@@ -1,7 +1,7 @@
 import type { StrategyVariant } from "./bandit.js";
 
 export type ContextKind =
-  "memory" | "durable" | "correction" | "pattern" | "theory" | "skill" | "recovery" | "identity";
+  "memory" | "durable" | "correction" | "pattern" | "theory" | "skill" | "recovery" | "identity" | "playbook";
 
 export interface ContextItem {
   kind: ContextKind;

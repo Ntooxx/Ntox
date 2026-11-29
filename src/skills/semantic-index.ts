@@ -77,31 +77,35 @@ export class SkillSemanticIndex {
     query: number[],
     queryModel: string | undefined,
     limit: number = 5,
+    options: { cacheOnly?: boolean } = {},
   ): Promise<SkillSemanticMatch[]> {
     if (!query.length || !queryModel || queryModel === LOCAL_HASH_TAG) return [];
     const cache = this.load();
     if (cache.model !== queryModel || cache.dim !== query.length) {
+      if (options.cacheOnly) return [];
       cache.model = queryModel;
       cache.dim = query.length;
       cache.entries = {};
     }
 
     let embedded = 0;
-    for (const candidate of candidates) {
-      if (embedded >= this.maxEmbedsPerCall) break;
-      const hash = contentHash(candidate);
-      const entry = cache.entries[candidate.name];
-      if (entry?.contentHash === hash) continue;
-      embedded += 1;
-      try {
-        const result = await this.embedder.embed(`${candidate.name}: ${candidate.description}`);
-        if (!result || result.model !== queryModel || result.vector.length !== query.length) continue;
-        cache.entries[candidate.name] = { vector: result.vector, contentHash: hash };
-      } catch {
-        /* skip skills whose embedding failed */
+    if (!options.cacheOnly) {
+      for (const candidate of candidates) {
+        if (embedded >= this.maxEmbedsPerCall) break;
+        const hash = contentHash(candidate);
+        const entry = cache.entries[candidate.name];
+        if (entry?.contentHash === hash) continue;
+        embedded += 1;
+        try {
+          const result = await this.embedder.embed(`${candidate.name}: ${candidate.description}`);
+          if (!result || result.model !== queryModel || result.vector.length !== query.length) continue;
+          cache.entries[candidate.name] = { vector: result.vector, contentHash: hash };
+        } catch {
+          /* skip skills whose embedding failed */
+        }
       }
+      if (embedded > 0) this.save();
     }
-    if (embedded > 0) this.save();
 
     const matches: SkillSemanticMatch[] = [];
     for (const candidate of candidates) {

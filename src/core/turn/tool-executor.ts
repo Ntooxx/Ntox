@@ -138,6 +138,7 @@ export async function executeToolBatch(
   callbacks: AgentCallbacks,
   budget: ToolCallBudget,
   repeatWatch: RepeatWatch,
+  maxResultChars?: number,
 ): Promise<void> {
   const prepared: PreparedToolCall[] = toolCalls.map((tc) => {
     let args: Record<string, unknown> = {};
@@ -202,7 +203,7 @@ export async function executeToolBatch(
 
   const batchTokens = new Set<string>();
   for (const group of groups) {
-    for (const content of await runToolGroup(ctx, group, toolContext, failedToolCalls, callbacks)) {
+    for (const content of await runToolGroup(ctx, group, toolContext, failedToolCalls, callbacks, maxResultChars)) {
       for (const token of resultTokens(content)) batchTokens.add(token);
     }
   }
@@ -241,6 +242,7 @@ export async function runToolGroup(
   toolContext: ToolContext,
   failedToolCalls: Map<string, string>,
   callbacks: AgentCallbacks,
+  maxResultChars?: number,
 ): Promise<string[]> {
   const results: ToolResult[] = new Array(group.length);
   const untrusted = createUntrustedWrapper();
@@ -310,7 +312,7 @@ export async function runToolGroup(
       });
     }
     if (!result.success && !skipReason) failedToolCalls.set(item.key, result.error || "failed");
-    const resultContent = compressToolResult(result);
+    const resultContent = compressToolResult(result, maxResultChars);
     if (!skipReason) contents.push(toolResultSignature(result));
     if (ctx.currentTrace?.contextBudget) {
       const tokens = Math.ceil(resultContent.length / 4);
@@ -340,7 +342,7 @@ export async function runToolGroup(
   return contents;
 }
 
-export function compressToolResult(result: ToolResult): string {
+export function compressToolResult(result: ToolResult, maxChars: number = 12_000): string {
   if (
     !result.success &&
     result.error &&
@@ -354,9 +356,11 @@ export function compressToolResult(result: ToolResult): string {
     });
   }
   const json = JSON.stringify(result);
-  if (json.length <= 12_000) return json;
-  const head = json.slice(0, 8_000);
-  const tail = json.slice(-2_000);
+  if (json.length <= maxChars) return json;
+  const headChars = Math.max(400, Math.floor(maxChars * 0.68));
+  const tailChars = Math.max(200, Math.floor(maxChars * 0.17));
+  const head = json.slice(0, headChars);
+  const tail = json.slice(-tailChars);
   return JSON.stringify({
     success: result.success,
     data: `${head}\n\n... tool result compressed (${json.length} chars) ...\n\n${tail}`,

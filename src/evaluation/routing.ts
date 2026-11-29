@@ -6,7 +6,7 @@ export type RouteKind = "direct" | "grounded" | "agentic";
 export const ROUTING_MODES: readonly RoutingMode[] = ["legacy", "auto", "direct", "grounded", "agentic"] as const;
 
 export const DEFAULT_DIRECT_SYSTEM_PROMPT =
-  "Answer the user's question directly and concisely from what you already know. Do not call tools, do not search the web, and do not emit tool-call syntax unless the user explicitly asks for an external action.";
+  "Answer the user's question directly and concisely from what you already know. For math, logic, or multi-step questions, double-check your calculation step by step before giving the final answer. Do not call tools, do not search the web, and do not emit tool-call syntax unless the user explicitly asks for an external action.";
 
 export interface RoutingSignals {
   freshness: boolean;
@@ -33,7 +33,7 @@ const RESEARCH_PATTERN =
 const MEMORY_PATTERN =
   /\b(remember|recall|you said|we decided|codename|last time|before|earlier|correction|wrong|instead|actually|rather|my |our |ricordi|ricorda|prima|detto|sbagliato)\b/i;
 const ACTION_PATTERN =
-  /\b(run|build|test|open|write|edit|create|install|execute|deploy|fetch|git|npm|docker|file|repository|repo|folder|path|command|shell|esegui|scrivi|leggi|cartella)\b/i;
+  /\b(read|list|grep|find|check|inspect|patch|fix|delete|remove|rename|run|build|test|open|write|edit|create|install|execute|deploy|fetch|git|npm|docker|file|repository|repo|folder|path|command|shell|src|esegui|scrivi|leggi|cartella)\b|\b[a-z0-9_.-]+\.(ts|tsx|js|jsx|mjs|cjs|json|md|py|rs|go|yml|yaml|toml|txt)\b/i;
 
 export function detectRoutingSignals(input: string): RoutingSignals {
   return {

@@ -3,7 +3,17 @@ import { resolve, relative, isAbsolute, join, dirname, basename } from "node:pat
 import type { NetworkPolicy, PolicyDecision, Tool, ToolContext, ToolResult, WorkspaceProfile } from "../types/index.js";
 import { checkpointTool } from "../tools/checkpoint.js";
 import { hasInteractiveApproval, requestInteractiveApproval } from "../tools/approval.js";
-import { CONFIG_PATH, EVENTS_DIR, NTOX_DIR, MEMORY_DIR, PROCEDURES_DIR, loadConfig, saveConfig } from "./config.js";
+import {
+  CONFIG_PATH,
+  EVENTS_DIR,
+  NTOX_DIR,
+  MEMORY_DIR,
+  PLAYBOOK_DELTA_PATH,
+  PLAYBOOK_PATH,
+  PROCEDURES_DIR,
+  loadConfig,
+  saveConfig,
+} from "./config.js";
 import { MEDIA_DIR } from "./media.js";
 
 export interface PolicyRuntime {
@@ -198,8 +208,9 @@ function argPath(args: Record<string, unknown>, key: string, fallback: string): 
 
 /**
  * Deciding layer for harness-authority-only stores: the procedural verification
- * boundary (NTOX_DIR/procedures, including the signing key) and the Phase 1 durable
- * event log (NTOX_DIR/events). Verdict is "deny" for every operation (read/write/cwd/
+ * boundary (NTOX_DIR/procedures, including the signing key), the scored playbook
+ * (NTOX_DIR/memory/playbook.json + delta log) and the Phase 1 durable event log
+ * (NTOX_DIR/events). Verdict is "deny" for every operation (read/write/cwd/
  * image/checkpoint) at any depth, with NO profile grant that can open either store.
  * Canonicalization failures fail closed, same as the memory verdict. These stores never
  * reach the model through the file surface; procedure content is rendered as untrusted
@@ -208,7 +219,7 @@ function argPath(args: Record<string, unknown>, key: string, fallback: string): 
 function protectedVerdict(path: string): MemoryVerdict {
   const canonical = canonicalize(path);
   if (!canonical) return "unresolved";
-  for (const root of [PROCEDURES_DIR, EVENTS_DIR]) {
+  for (const root of [PROCEDURES_DIR, EVENTS_DIR, PLAYBOOK_PATH, PLAYBOOK_DELTA_PATH]) {
     const canonicalRoot = canonicalize(root);
     if (!canonicalRoot) return "unresolved"; // protected root identity unknown -> fail closed
     if (withinCanonical(canonical, canonicalRoot)) return "deny";
@@ -217,7 +228,7 @@ function protectedVerdict(path: string): MemoryVerdict {
 }
 
 function protectedDenyReason(): string {
-  return "Protected store is harness-authority-only (procedure verification boundary or durable event log): agent access denied, no profile grant opens it";
+  return "Protected store is harness-authority-only (procedure verification boundary, scored playbook, or durable event log): agent access denied, no profile grant opens it";
 }
 
 function record(runtime: PolicyRuntime, tool: string, allowed: boolean, reason: string, path?: string): PolicyDecision {
